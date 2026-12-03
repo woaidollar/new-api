@@ -26,7 +26,7 @@ import { useTheme } from '@/context/theme-provider'
 import { isLikelyHtml } from '@/lib/content-format'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { CTA, Features, Hero, HowItWorks, Stats } from './components'
+import { GatewayHome } from './components/gateway-home'
 import { useHomePageContent } from './hooks'
 
 export function Home() {
@@ -60,11 +60,13 @@ export function Home() {
 
   if (!isLoaded) {
     return (
-      <PublicLayout showMainContainer={false}>
-        <main className='flex min-h-screen items-center justify-center'>
-          <div className='text-muted-foreground'>{t('Loading...')}</div>
-        </main>
-      </PublicLayout>
+      <div className='gateway-home-shell'>
+        <PublicLayout showMainContainer={false}>
+          <main className='flex min-h-screen items-center justify-center'>
+            <div className='text-muted-foreground'>{t('Loading...')}</div>
+          </main>
+        </PublicLayout>
+      </div>
     )
   }
 
@@ -121,13 +123,11 @@ export function Home() {
   }
 
   return (
-    <PublicLayout showMainContainer={false}>
-      <Hero isAuthenticated={isAuthenticated} />
-      <Stats />
-      <Features />
-      <HowItWorks />
-      <CTA isAuthenticated={isAuthenticated} />
-      <Footer />
-    </PublicLayout>
+    <div className='gateway-home-shell'>
+      <PublicLayout showMainContainer={false}>
+        <GatewayHome isAuthenticated={isAuthenticated} />
+        <Footer />
+      </PublicLayout>
+    </div>
   )
 }

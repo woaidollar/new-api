@@ -43,6 +43,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { cn } from '@/lib/utils'
 
@@ -54,8 +55,14 @@ import {
 } from '../constants'
 import type { PricingModel, PricingVendor, TokenUnit } from '../types'
 import { PricingSidebar } from './pricing-sidebar'
+import { SearchBar } from './search-bar'
 
 export interface PricingToolbarProps {
+  showRatios?: boolean
+  onRatiosChange?: (value: boolean) => void
+  searchValue?: string
+  onSearchChange?: (value: string) => void
+  onSearchClear?: () => void
   filteredCount: number
   totalCount?: number
   sortBy: string
@@ -103,15 +110,15 @@ export function PricingToolbar(props: PricingToolbarProps) {
   ]
 
   return (
-    <div className='bg-card rounded-xl border p-3'>
+    <div className='pricing-toolbar bg-card rounded-xl border p-3'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex items-center gap-2'>
+        <div className='flex min-w-0 flex-1 items-center gap-2'>
           <Button
             type='button'
             variant='outline'
             size='sm'
             onClick={() => setMobileFiltersOpen(true)}
-            className='gap-1.5 xl:hidden'
+            className='gap-1.5 lg:hidden'
           >
             <Filter className='size-4' />
             {t('Filter')}
@@ -122,35 +129,46 @@ export function PricingToolbar(props: PricingToolbarProps) {
             )}
           </Button>
 
-          <div className='text-muted-foreground flex items-baseline gap-1 text-sm'>
-            <span className='text-foreground font-semibold tabular-nums'>
-              {props.filteredCount.toLocaleString()}
-            </span>
-            <span>{props.filteredCount === 1 ? t('model') : t('models')}</span>
-            {props.totalCount != null &&
-              props.filteredCount !== props.totalCount && (
-                <span className='text-muted-foreground/60 text-xs'>
-                  / {props.totalCount.toLocaleString()}
-                </span>
+          {props.onSearchChange && props.onSearchClear ? (
+            <SearchBar
+              value={props.searchValue ?? ''}
+              onChange={props.onSearchChange}
+              onClear={props.onSearchClear}
+              placeholder={t(
+                'Search model name, provider, endpoint, or tag...'
               )}
-          </div>
+              className='min-w-[180px] flex-1'
+            />
+          ) : (
+            <span className='text-muted-foreground text-sm'>
+              {props.filteredCount} {t('models')}
+            </span>
+          )}
         </div>
 
         <div className='flex min-w-0 flex-wrap items-center gap-2'>
-          <ToggleGroup
-            value={[props.showRechargePrice ? 'recharge' : 'standard']}
-            onValueChange={(values) => {
-              if (values.length > 0) {
-                props.onRechargePriceChange(values[0] === 'recharge')
+          <div className='flex items-center gap-2 text-xs'>
+            <Switch
+              checked={props.showRechargePrice}
+              onCheckedChange={(checked) =>
+                props.onRechargePriceChange(checked)
               }
-            }}
-            variant='outline'
-            size='sm'
-            aria-label={t('Price display mode')}
-          >
-            <ToggleGroupItem value='standard'>{t('Standard')}</ToggleGroupItem>
-            <ToggleGroupItem value='recharge'>{t('Recharge')}</ToggleGroupItem>
-          </ToggleGroup>
+              aria-label={t('Recharge')}
+              className='data-checked:bg-emerald-500'
+            />
+            {t('Recharge')}
+          </div>
+          {props.onRatiosChange && (
+            <div className='flex items-center gap-2 text-xs'>
+              <Switch
+                checked={props.showRatios ?? false}
+                onCheckedChange={(checked) => props.onRatiosChange?.(checked)}
+                aria-label={t('Ratio mode')}
+                className='data-checked:bg-emerald-500'
+              />
+              {t('Ratio')}
+            </div>
+          )}
           <ToggleGroup
             value={[props.tokenUnit]}
             onValueChange={(values) => {
@@ -216,7 +234,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <SheetContent
           side='left'
-          className={sideDrawerContentClassName('sm:max-w-md')}
+          className={sideDrawerContentClassName('pricing-details sm:max-w-md')}
         >
           <SheetHeader className={sideDrawerHeaderClassName()}>
             <SheetTitle>{t('Filter')}</SheetTitle>
@@ -243,7 +261,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
               models={props.models}
               hasActiveFilters={props.hasActiveFilters}
               onClearFilters={props.onClearFilters}
-              className='border-0 bg-transparent p-0 shadow-none'
+              className='w-full min-w-0 rounded-xl border bg-card p-4 shadow-none'
             />
           </div>
         </SheetContent>

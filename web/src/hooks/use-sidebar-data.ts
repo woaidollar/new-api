@@ -18,6 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import {
   Activity,
+  Frame,
   Box,
   ClipboardList,
   CreditCard,
@@ -55,8 +56,24 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
   return {
     navGroups: [
       {
+        id: 'access',
+        title: t('Access & API Calls'),
+        items: [
+          {
+            title: t('API Keys'),
+            url: '/keys',
+            icon: Key,
+          },
+          {
+            title: t('Usage Logs'),
+            url: '/usage-logs/common',
+            icon: FileText,
+          },
+        ],
+      },
+      {
         id: 'chat',
-        title: t('Chat'),
+        title: t('Online Workspace'),
         items: [
           {
             title: t('Playground'),
@@ -68,11 +85,16 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             icon: MessageSquare,
             type: 'chat-presets',
           },
+          {
+            title: t('Infinite Canvas'),
+            url: '/canvas',
+            icon: Frame,
+          },
         ],
       },
       {
         id: 'general',
-        title: t('General'),
+        title: t('Status & Monitoring'),
         items: [
           {
             title: t('Overview'),
@@ -83,16 +105,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Dashboard'),
             url: '/dashboard/models',
             icon: LayoutDashboard,
-          },
-          {
-            title: t('API Keys'),
-            url: '/keys',
-            icon: Key,
-          },
-          {
-            title: t('Usage Logs'),
-            url: '/usage-logs/common',
-            icon: FileText,
           },
           {
             title: t('Audit Logs'),
@@ -106,14 +118,19 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             configUrls: ['/usage-logs/drawing', '/usage-logs/task'],
             icon: ListTodo,
           },
+          {
+            title: t('Security & Access'),
+            url: '/security',
+            icon: ShieldCheck,
+          },
         ],
       },
       {
         id: 'personal',
-        title: t('Personal'),
+        title: t('Account & Funds'),
         items: [
           {
-            title: t('Wallet'),
+            title: t('Wallet / Top Up'),
             url: '/wallet',
             icon: Wallet,
           },
@@ -121,11 +138,6 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Profile'),
             url: '/profile',
             icon: User,
-          },
-          {
-            title: t('Security & Access'),
-            url: '/security',
-            icon: ShieldCheck,
           },
         ],
       },

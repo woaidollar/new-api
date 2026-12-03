@@ -29,6 +29,9 @@ For commercial licensing, please contact support@quantumnous.com
 
 @import './theme.css';
 @import './theme-presets.css';
+@import './workspace-shell.css';
+@import './auth-shell.css';
+@import './pricing-catalog.css';
 
 @layer base {
   :root {

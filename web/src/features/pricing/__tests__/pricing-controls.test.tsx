@@ -25,6 +25,7 @@ import {
   PricingToolbar,
   type PricingToolbarProps,
 } from '../components/pricing-toolbar'
+import { SearchBar } from '../components/search-bar'
 import { filterByQuotaType } from '../lib/filters'
 import type { PricingModel } from '../types'
 
@@ -221,8 +222,8 @@ describe('pricing controls', () => {
       }
       expect(filterByQuotaType(models, 'all')).toEqual([model])
       expect(
-        screen.getByRole('button', { name: /^All Models\s*1$/ })
-      ).toBeVisible()
+        screen.queryByRole('button', { name: /^All Models/ })
+      ).not.toBeInTheDocument()
     }
   )
 
@@ -272,8 +273,8 @@ describe('pricing controls', () => {
     )
 
     expect(
-      screen.getByRole('button', { name: /^All Vendors\s*3$/ })
-    ).toBeVisible()
+      screen.queryByRole('button', { name: /^All Vendors\s*\d/ })
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Vendor A\s*2$/ })).toBeVisible()
     expect(screen.getByRole('button', { name: /^Vendor B\s*1$/ })).toBeVisible()
     expect(screen.getByRole('button', { name: /^Chat\s*2$/ })).toBeVisible()
@@ -290,8 +291,8 @@ describe('pricing controls', () => {
 
     rerender(<PricingSidebar {...sidebarProps} models={[models[1]]} />)
     expect(
-      screen.getByRole('button', { name: /^All Vendors\s*1$/ })
-    ).toBeVisible()
+      screen.queryByRole('button', { name: /^All Vendors\s*\d/ })
+    ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Vendor A\s*1$/ })).toBeVisible()
     expect(screen.queryByRole('button', { name: /^Vendor B\s*1$/ })).toBeNull()
     expect(screen.getByRole('button', { name: /^Chat\s*1$/ })).toBeVisible()
@@ -322,17 +323,10 @@ describe('pricing controls', () => {
     const props = toolbarProps()
     const user = userEvent.setup()
     const { rerender } = render(<PricingToolbar {...props} />)
-    await user.click(screen.getByRole('button', { name: 'Recharge' }))
+    await user.click(screen.getByRole('switch', { name: 'Recharge' }))
     expect(props.onRechargePriceChange).toHaveBeenCalledWith(true)
     rerender(<PricingToolbar {...props} showRechargePrice />)
-    expect(screen.getByRole('button', { name: 'Recharge' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-    expect(screen.getByRole('button', { name: 'Standard' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
+    expect(screen.getByRole('switch', { name: 'Recharge' })).toBeChecked()
   })
 
   it('switches to table view with the keyboard and exposes the selected view', async () => {
@@ -410,4 +404,142 @@ describe('pricing controls', () => {
     await user.keyboard('{Escape}')
     expect(await screen.findByRole('button', { name: /Filter/ })).toHaveFocus()
   })
+})
+
+describe('catalog search controls', () => {
+  it('focuses search with the keyboard shortcut and clears it through its button', async () => {
+    const onClear = vi.fn()
+    const onChange = vi.fn()
+    render(<SearchBar value='gpt' onChange={onChange} onClear={onClear} />)
+    const user = userEvent.setup()
+    await user.keyboard('{Control>}k{/Control}')
+    expect(screen.getByRole('textbox', { name: 'Search models' })).toHaveFocus()
+    await user.keyboard('4')
+    expect(onChange).toHaveBeenCalledWith('gpt4')
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(onClear).toHaveBeenCalledOnce()
+  })
+  it('keeps search in the toolbar and exposes filters in the mobile drawer', async () => {
+    render(
+      <PricingToolbar
+        {...toolbarProps()}
+        searchValue=''
+        onSearchChange={vi.fn()}
+        onSearchClear={vi.fn()}
+      />
+    )
+    expect(screen.getByRole('textbox', { name: 'Search models' })).toBeVisible()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Filter' }))
+    expect(screen.getByRole('dialog', { name: 'Filter' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: /premium/ }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+  it('expands additional vendors and exposes the expanded state', async () => {
+    const models = Array.from({ length: 12 }, (_, id) => ({
+      id,
+      model_name: `m${id}`,
+      vendor_name: `vendor${id}`,
+      quota_type: 0,
+      model_ratio: 1,
+      completion_ratio: 1,
+      enable_groups: [],
+    }))
+    render(
+      <PricingSidebar
+        {...toolbarProps()}
+        models={models}
+        vendors={models.map((m) => ({ id: m.id, name: m.vendor_name }))}
+      />
+    )
+    expect(
+      screen.queryByRole('button', { name: /^vendor11\s*1$/ })
+    ).not.toBeInTheDocument()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(screen.getByRole('button', { name: /^vendor11\s*1$/ })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Less' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    )
+  })
+})
+
+it('toggles ratio display independently of recharge prices', async () => {
+  const onRatiosChange = vi.fn()
+  const props = toolbarProps()
+  render(
+    <PricingToolbar
+      {...props}
+      showRatios={false}
+      onRatiosChange={onRatiosChange}
+    />
+  )
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('switch', { name: 'Ratio mode' }))
+  expect(onRatiosChange).toHaveBeenCalledWith(true)
+  expect(props.onRechargePriceChange).not.toHaveBeenCalled()
+})
+
+it.each([
+  ['vendorFilter', 'Vendor A', 'onVendorChange', /^Vendor A/],
+  ['groupFilter', 'premium', 'onGroupChange', /^premium/],
+  ['tagFilter', 'creative', 'onTagChange', /^creative/],
+  ['quotaTypeFilter', 'token', 'onQuotaTypeChange', /^Token-based/],
+  ['endpointTypeFilter', 'openai', 'onEndpointTypeChange', /^Chat/],
+] as const)(
+  'clears the selected %s when it is clicked again',
+  async (filter, value, callback, name) => {
+    const onChange = vi.fn()
+    const props = {
+      ...toolbarProps(),
+      [filter]: value,
+      [callback]: onChange,
+      vendors: [{ id: 1, name: 'Vendor A' }],
+      tags: ['creative'],
+      models: [
+        {
+          id: 1,
+          model_name: 'sample',
+          vendor_name: 'Vendor A',
+          quota_type: 0,
+          model_ratio: 1,
+          completion_ratio: 1,
+          enable_groups: ['premium'],
+          tags: 'creative',
+          supported_endpoint_types: ['openai'],
+        },
+      ],
+    }
+    const { rerender } = render(<PricingSidebar {...props} />)
+    const user = userEvent.setup()
+    expect(screen.getByRole('button', { name })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    await user.click(screen.getByRole('button', { name }))
+    expect(onChange).toHaveBeenCalledWith('all')
+    rerender(<PricingSidebar {...props} {...{ [filter]: 'all' }} />)
+    expect(screen.getByRole('button', { name })).toHaveAttribute(
+      'aria-pressed',
+      'false'
+    )
+    await user.click(screen.getByRole('button', { name }))
+    expect(onChange).toHaveBeenLastCalledWith(value)
+  }
+)
+
+it('omits the marked all-options and group heading while keeping group choices', () => {
+  render(<PricingSidebar {...toolbarProps()} />)
+  for (const name of [
+    /^All Vendors\s*0$/,
+    /^All Tags/,
+    /^All Models/,
+    /^All Types/,
+    /^Groups$/,
+  ]) {
+    expect(screen.queryByRole('button', { name })).not.toBeInTheDocument()
+  }
+  expect(screen.getByRole('button', { name: /^premium/ })).toBeVisible()
 })

@@ -153,8 +153,7 @@ export type DataTableToolbarProps<TData> = {
  *   wraps to the next line — still right-aligned — matching the
  *   collapsed/expanded states from the user's reference design.
  *
- * No background panel, no row separators — relies on whitespace and the
- * adjacent table border for visual hierarchy.
+ * An opaque panel groups the filters separately from the table.
  */
 export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
   const { t } = useTranslation()
@@ -251,6 +250,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
 
   const searchInput = (
     <Input
+      aria-label={placeholder}
       placeholder={placeholder}
       value={searchValue}
       onChange={handleSearchChange}
@@ -351,7 +351,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
     return (
       <DataTableMobileFilterPanel
         compact
-        className={props.className}
+        className={cn('workspace-table-toolbar', props.className)}
         actions={
           <>
             {props.leftActions}
@@ -376,7 +376,12 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
 
   if (hasLeftActions) {
     return (
-      <div className={cn('flex flex-col gap-2', props.className)}>
+      <div
+        className={cn(
+          'workspace-table-toolbar flex flex-col gap-3',
+          props.className
+        )}
+      >
         <div className='flex flex-wrap items-center gap-2 sm:gap-3'>
           {props.customSearch !== undefined ? props.customSearch : searchInput}
           {props.additionalSearch}
@@ -409,7 +414,7 @@ export function DataTableToolbar<TData>(props: DataTableToolbarProps<TData>) {
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-2 sm:gap-3',
+        'workspace-table-toolbar flex flex-wrap items-center gap-3',
         props.className
       )}
     >

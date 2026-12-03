@@ -47,7 +47,11 @@ export function Security() {
   let content: ReactNode
   if (loading) {
     content = (
-      <div role='status' aria-label={t('Loading...')} className='space-y-4'>
+      <div
+        role='status'
+        aria-label={t('Loading...')}
+        className='space-y-[25px]'
+      >
         <Skeleton className='h-28 w-full' />
         <Skeleton className='h-52 w-full' />
         <Skeleton className='h-52 w-full' />
@@ -73,8 +77,8 @@ export function Security() {
     )
   } else {
     content = (
-      <div className='grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
-        <div className='min-w-0 space-y-4 sm:space-y-6'>
+      <div className='grid gap-[25px] xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.46fr)] xl:items-start'>
+        <div className='min-w-0 space-y-[25px]'>
           <section
             aria-labelledby='security-authentication'
             className='space-y-3'
@@ -100,14 +104,17 @@ export function Security() {
               <AccountBindings profile={profile} onUpdate={refreshProfile} />
             </TitledCard>
           </section>
-          <section aria-labelledby='security-access' className='space-y-4'>
+          <section aria-labelledby='security-access' className='space-y-[25px]'>
             <h3 id='security-access' className='text-sm font-semibold'>
               {t('Sessions & Access')}
             </h3>
             <LoginSessionsCard />
             <AccessTokensCard />
           </section>
-          <section aria-labelledby='security-account' className='space-y-4'>
+          <section
+            aria-labelledby='security-account'
+            className='space-y-[25px]'
+          >
             <h3 id='security-account' className='text-sm font-semibold'>
               {t('Account Actions')}
             </h3>
@@ -116,7 +123,7 @@ export function Security() {
         </div>
         <aside
           aria-labelledby='security-verification'
-          className='min-w-0 space-y-4 sm:space-y-6 xl:sticky xl:top-0'
+          className='min-w-0 space-y-[25px] xl:sticky xl:top-0'
         >
           <div className='space-y-3'>
             <h3 id='security-verification' className='text-sm font-semibold'>
@@ -125,7 +132,10 @@ export function Security() {
             <PasskeyCard loading={loading} />
             <TwoFACard loading={loading} />
           </div>
-          <section aria-labelledby='security-privacy' className='space-y-4'>
+          <section
+            aria-labelledby='security-privacy'
+            className='space-y-[25px]'
+          >
             <h3 id='security-privacy' className='text-sm font-semibold'>
               {t('Privacy')}
             </h3>

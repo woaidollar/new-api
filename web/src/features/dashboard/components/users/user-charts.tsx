@@ -157,7 +157,7 @@ export function UserCharts(props: UserChartsProps) {
   )
 
   return (
-    <div className='space-y-3'>
+    <div className='space-y-[25px]'>
       <div className='flex items-center gap-1.5 overflow-x-auto pb-1 sm:gap-2'>
         <Tabs
           value={String(selectedRange)}
@@ -223,7 +223,7 @@ export function UserCharts(props: UserChartsProps) {
         )}
       </div>
 
-      <div className='grid gap-3'>
+      <div className='grid gap-[25px]'>
         {USER_CHARTS.map((chart) => {
           const spec = chartData[chart.specKey]
 

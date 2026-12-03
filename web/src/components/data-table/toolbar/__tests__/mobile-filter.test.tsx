@@ -152,9 +152,13 @@ it.each([
   setMobileViewport(testCase.mobile)
   render(<Fixture collapsibleOnMobile={testCase.collapsibleOnMobile} />)
 
-  expect(screen.getByPlaceholderText('Search channels')).toBeVisible()
-  expect(screen.getByRole('textbox', { name: 'Model' })).toBeVisible()
-  expect(screen.getByRole('button', { name: /^Status/ })).toBeVisible()
+  const search = screen.getByRole('textbox', { name: 'Search channels' })
+  expect(search).toBeVisible()
+  const panel = search.closest('.workspace-table-toolbar')
+  expect(panel).toContainElement(screen.getByRole('textbox', { name: 'Model' }))
+  expect(panel).toContainElement(
+    screen.getByRole('button', { name: /^Status/ })
+  )
   expect(
     screen.queryByRole('button', { name: /^(Collapse|Expand)$/ })
   ).not.toBeInTheDocument()

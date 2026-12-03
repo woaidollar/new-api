@@ -44,6 +44,7 @@ import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
 import type { PricingModel, PriceType, TokenUnit } from '../types'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
+import { ModelPricingRatios } from './model-pricing-ratios'
 
 export interface ModelCardProps {
   model: PricingModel
@@ -51,6 +52,7 @@ export interface ModelCardProps {
   priceRate?: number
   usdExchangeRate?: number
   tokenUnit?: TokenUnit
+  showRatios?: boolean
   showRechargePrice?: boolean
   selectedGroup?: string
   perf?: ModelPerfBadgeData
@@ -270,7 +272,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   }
 
   return (
-    <Card className='hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
+    <Card className='pricing-model-card hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
       <CardHeader className='flex flex-row items-start gap-3'>
         <div
           aria-hidden
@@ -344,7 +346,11 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
             </span>
           )}
           <div className='grid grid-cols-[repeat(auto-fit,minmax(88px,1fr))] gap-x-3 gap-y-2'>
-            {priceSummary}
+            {props.showRatios ? (
+              <ModelPricingRatios model={props.model} />
+            ) : (
+              priceSummary
+            )}
           </div>
         </div>
         {(groups.length > 0 || endpoints.length > 0) && (

@@ -33,12 +33,15 @@ import type { PricingModel } from '../types'
 import { CachedPriceCell } from './cached-price-cell'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
 import { ModelPriceCell, type ModelPriceCellOptions } from './model-price-cell'
+import { ModelPricingRatios } from './model-pricing-ratios'
 
 // ----------------------------------------------------------------------------
 // Pricing Table Columns
 // ----------------------------------------------------------------------------
 
-export type PricingColumnsOptions = ModelPriceCellOptions
+export type PricingColumnsOptions = ModelPriceCellOptions & {
+  showRatios?: boolean
+}
 
 export function usePricingColumns(
   options: PricingColumnsOptions = {}
@@ -86,11 +89,17 @@ export function usePricingColumns(
       accessorKey: 'price',
       meta: { label: t('Price') },
       header: ({ column }) => (
-        <DataTableColumnHeader column={column} title={t('Price')} />
+        <DataTableColumnHeader
+          column={column}
+          title={t(options.showRatios ? 'Ratio' : 'Price')}
+        />
       ),
-      cell: ({ row }) => (
-        <ModelPriceCell model={row.original} options={options} />
-      ),
+      cell: ({ row }) =>
+        options.showRatios ? (
+          <ModelPricingRatios model={row.original} />
+        ) : (
+          <ModelPriceCell model={row.original} options={options} />
+        ),
       size: 180,
       enableSorting: false,
     },
@@ -99,9 +108,12 @@ export function usePricingColumns(
     {
       id: 'cached_price',
       header: t('Cached'),
-      cell: ({ row }) => (
-        <CachedPriceCell model={row.original} options={options} />
-      ),
+      cell: ({ row }) =>
+        options.showRatios ? (
+          <span>—</span>
+        ) : (
+          <CachedPriceCell model={row.original} options={options} />
+        ),
       size: 110,
       enableSorting: false,
     },

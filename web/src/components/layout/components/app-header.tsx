@@ -21,6 +21,7 @@ import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { Search } from '@/components/search'
+import { SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import { SystemUpdateAction } from '@/features/system-update/system-update-action'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
@@ -88,8 +89,8 @@ type AppHeaderProps = {
    */
   showConfigDrawer?: boolean
   /**
-   * Whether to show profile dropdown
-   * @default true
+   * Whether to show profile dropdown (the workspace account lives in the sidebar)
+   * @default false
    */
   showProfileDropdown?: boolean
 }
@@ -102,8 +103,11 @@ export function AppHeader({
   rightContent,
   showNotifications = true,
   showConfigDrawer = true,
-  showProfileDropdown = true,
+  showProfileDropdown = false,
 }: AppHeaderProps) {
+  const { state, isMobile, isNarrow } = useSidebar()
+  const compactBrand = isNarrow || (state === 'collapsed' && !isMobile)
+
   // Prioritize dynamically generated links from backend
   const dynamicLinks = useTopNavLinks()
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
@@ -112,43 +116,48 @@ export function AppHeader({
   const notifications = useNotifications()
 
   return (
-    <Header>
-      <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1'>
-        <SystemBrand variant='inline' />
-        <SystemUpdateAction presentation='version' />
-      </div>
-
-      {leftContent ? (
-        <div className='ms-2 flex items-center'>{leftContent}</div>
-      ) : null}
-
-      {rightContent ?? (
-        <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
-          {showTopNav && (
-            <div className='me-1 hidden lg:block'>
-              <TopNav links={links} />
-            </div>
-          )}
-          {showSearch && (
-            <Search className='w-8 flex-none [&>span]:hidden sm:[&>span]:inline' />
-          )}
-          {showNotifications && (
-            <NotificationPopover
-              open={notifications.popoverOpen}
-              onOpenChange={notifications.setPopoverOpen}
-              unreadCount={notifications.unreadCount}
-              activeTab={notifications.activeTab}
-              onTabChange={notifications.setActiveTab}
-              notice={notifications.notice}
-              announcements={notifications.announcements}
-              loading={notifications.loading}
-            />
-          )}
-          <LanguageSwitcher />
-          {showConfigDrawer && <ConfigDrawer />}
-          {showProfileDropdown && <ProfileDropdown />}
+    <Header showSidebarTrigger={false} className='workspace-header'>
+      {!isNarrow && (
+        <div className='workspace-brand' data-compact={compactBrand}>
+          <SystemBrand variant='inline' compact={compactBrand} />
         </div>
       )}
+      <div className='workspace-header-main @container/system-brand flex min-w-0 flex-1 items-center gap-2'>
+        <SidebarTrigger variant='ghost' className='size-8 shrink-0' />
+        <SystemUpdateAction presentation='version' />
+
+        {leftContent ? (
+          <div className='ms-2 flex items-center'>{leftContent}</div>
+        ) : null}
+
+        {rightContent ?? (
+          <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
+            {showTopNav && (
+              <div className='me-1 hidden xl:block'>
+                <TopNav links={links} />
+              </div>
+            )}
+            {showSearch && (
+              <Search className='w-8 flex-none sm:w-40 lg:w-40 xl:w-40 [&>span]:hidden sm:[&>span]:inline' />
+            )}
+            {showNotifications && (
+              <NotificationPopover
+                open={notifications.popoverOpen}
+                onOpenChange={notifications.setPopoverOpen}
+                unreadCount={notifications.unreadCount}
+                activeTab={notifications.activeTab}
+                onTabChange={notifications.setActiveTab}
+                notice={notifications.notice}
+                announcements={notifications.announcements}
+                loading={notifications.loading}
+              />
+            )}
+            <LanguageSwitcher />
+            {showConfigDrawer && <ConfigDrawer />}
+            {showProfileDropdown && <ProfileDropdown />}
+          </div>
+        )}
+      </div>
     </Header>
   )
 }

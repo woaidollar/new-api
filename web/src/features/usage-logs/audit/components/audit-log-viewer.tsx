@@ -119,7 +119,6 @@ export function AuditLogViewer(props: {
           query.isError ? t('Failed to load audit records') : t('No records')
         }
         hideMobile={props.accessOnly}
-        paginationInFooter={!props.accessOnly}
         className='h-auto min-h-0 flex-1'
         applyHeaderSize
         getColumnClassName={() => 'py-2'}

@@ -23,6 +23,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { SidebarLeftIcon } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { Menu } from 'lucide-react'
 import * as React from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -59,6 +60,8 @@ type SidebarContextProps = {
   openMobile: boolean
   setOpenMobile: (open: boolean) => void
   isMobile: boolean
+  isNarrow: boolean
+  mobileRail: boolean
   toggleSidebar: () => void
 }
 
@@ -75,6 +78,7 @@ function useSidebar() {
 
 function SidebarProvider({
   defaultOpen = true,
+  persistentMobileRail = false,
   open: openProp,
   onOpenChange: setOpenProp,
   className,
@@ -82,12 +86,15 @@ function SidebarProvider({
   children,
   ...props
 }: React.ComponentProps<'div'> & {
+  persistentMobileRail?: boolean
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }) {
-  const isMobile = useIsMobile()
+  const isNarrow = useIsMobile()
   const [openMobile, setOpenMobile] = React.useState(false)
+  const mobileRail = persistentMobileRail && isNarrow
+  const isMobile = isNarrow && (!persistentMobileRail || openMobile)
 
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
@@ -110,8 +117,8 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    return isMobile ? setOpenMobile((open) => !open) : setOpen((open) => !open)
-  }, [isMobile, setOpen, setOpenMobile])
+    return isNarrow ? setOpenMobile((open) => !open) : setOpen((open) => !open)
+  }, [isNarrow, setOpen, setOpenMobile])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -131,7 +138,7 @@ function SidebarProvider({
 
   // We add a state so that we can do data-state="expanded" or "collapsed".
   // This makes it easier to style the sidebar with Tailwind classes.
-  const state = open ? 'expanded' : 'collapsed'
+  const state = !mobileRail && open ? 'expanded' : 'collapsed'
 
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
@@ -139,11 +146,23 @@ function SidebarProvider({
       open,
       setOpen,
       isMobile,
+      isNarrow,
+      mobileRail,
       openMobile,
       setOpenMobile,
       toggleSidebar,
     }),
-    [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar]
+    [
+      state,
+      open,
+      setOpen,
+      isMobile,
+      isNarrow,
+      mobileRail,
+      openMobile,
+      setOpenMobile,
+      toggleSidebar,
+    ]
   )
 
   return (
@@ -182,9 +201,12 @@ function Sidebar({
   variant?: 'sidebar' | 'floating' | 'inset'
   collapsible?: 'offcanvas' | 'icon' | 'none'
 }) {
-  const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
+  const { isMobile, mobileRail, state, openMobile, setOpenMobile } =
+    useSidebar()
 
-  if (collapsible === 'none') {
+  const iconCollapseMode = mobileRail ? 'icon' : collapsible
+
+  if (collapsible === 'none' && !mobileRail) {
     return (
       <div
         data-slot='sidebar'
@@ -207,7 +229,10 @@ function Sidebar({
           data-sidebar='sidebar'
           data-slot='sidebar'
           data-mobile='true'
-          className='bg-sidebar text-sidebar-foreground pointer-events-auto z-60 w-(--sidebar-width) p-0 [&>button]:hidden'
+          className={cn(
+            'bg-sidebar text-sidebar-foreground pointer-events-auto z-60 w-(--sidebar-width) p-0 [&>button]:hidden',
+            className
+          )}
           style={
             {
               '--sidebar-width': SIDEBAR_WIDTH_MOBILE,
@@ -227,9 +252,13 @@ function Sidebar({
 
   return (
     <div
-      className='group peer text-sidebar-foreground hidden md:block'
+      className={cn(
+        'group peer text-sidebar-foreground',
+        mobileRail ? 'block' : 'hidden md:block'
+      )}
+      data-mobile-rail={mobileRail}
       data-state={state}
-      data-collapsible={state === 'collapsed' ? collapsible : ''}
+      data-collapsible={state === 'collapsed' ? iconCollapseMode : ''}
       data-variant={variant}
       data-side={side}
       data-slot='sidebar'
@@ -251,6 +280,7 @@ function Sidebar({
         data-side={side}
         className={cn(
           'fixed top-[var(--app-header-height,0px)] bottom-0 z-10 hidden h-[calc(100svh-var(--app-header-height,0px))] w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear data-[side=left]:left-0 data-[side=left]:group-data-[collapsible=offcanvas]:left-[calc(var(--sidebar-width)*-1)] data-[side=right]:right-0 data-[side=right]:group-data-[collapsible=offcanvas]:right-[calc(var(--sidebar-width)*-1)] md:flex',
+          mobileRail && 'flex',
           // Adjust the padding for floating and inset variants.
           variant === 'floating' || variant === 'inset'
             ? 'p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+(--spacing(4))+2px)]'
@@ -276,7 +306,7 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar } = useSidebar()
+  const { toggleSidebar, isNarrow } = useSidebar()
 
   return (
     <Button
@@ -291,7 +321,11 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
+      {isNarrow ? (
+        <Menu aria-hidden='true' />
+      ) : (
+        <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
+      )}
       <span className='sr-only'>Toggle Sidebar</span>
     </Button>
   )
@@ -303,6 +337,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
   return (
     <button
       data-sidebar='rail'
+      type='button'
       data-slot='sidebar-rail'
       aria-label='Toggle Sidebar'
       tabIndex={-1}
@@ -737,5 +772,7 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  // Shared context hook is part of the standard Sidebar component API.
+  // eslint-disable-next-line react/only-export-components
   useSidebar,
 }

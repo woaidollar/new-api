@@ -17,7 +17,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
-import { User, Wallet, LogOut, Settings, ShieldCheck } from 'lucide-react'
+import {
+  User,
+  Wallet,
+  LogOut,
+  Settings,
+  ShieldCheck,
+  ChevronsUpDown,
+} from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -36,11 +43,19 @@ import { useIsSidebarModuleVisible } from '@/hooks/use-sidebar-config'
 import { useUserDisplay } from '@/hooks/use-user-display'
 import { getUserAvatarFallback, getUserAvatarStyle } from '@/lib/avatar'
 import { ROLE } from '@/lib/roles'
+import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 const avatarFallbackClassName = 'font-semibold text-white'
 
-export function ProfileDropdown() {
+type ProfileDropdownProps = {
+  variant?: 'avatar' | 'sidebar'
+  compact?: boolean
+  onNavigate?: () => void
+}
+
+export function ProfileDropdown(props: ProfileDropdownProps = {}) {
+  const sidebar = props.variant === 'sidebar'
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [open, setOpen] = useDialogState()
@@ -60,9 +75,21 @@ export function ProfileDropdown() {
     <>
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger
-          render={<Button variant='ghost' className='relative size-6 p-0' />}
+          aria-label={`${t('Profile')}: ${displayName}`}
+          render={
+            <Button
+              variant='ghost'
+              className={cn(
+                'relative p-0',
+                sidebar
+                  ? 'workspace-account-trigger h-12 w-full gap-3 rounded-lg px-2 text-start'
+                  : 'size-6',
+                sidebar && props.compact && 'justify-center px-0'
+              )}
+            />
+          }
         >
-          <Avatar className='size-6'>
+          <Avatar className={sidebar ? 'size-9 shrink-0' : 'size-6'}>
             <AvatarFallback
               className={`${avatarFallbackClassName} text-[11px]`}
               style={avatarFallbackStyle}
@@ -70,8 +97,29 @@ export function ProfileDropdown() {
               {avatarFallback}
             </AvatarFallback>
           </Avatar>
+          {sidebar && !props.compact && (
+            <>
+              <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
+                <span className='truncate text-sm font-medium'>
+                  {displayName}
+                </span>
+                <span className='text-muted-foreground truncate text-xs'>
+                  {roleLabel}
+                </span>
+              </span>
+              <ChevronsUpDown
+                className='text-muted-foreground size-4 shrink-0'
+                aria-hidden='true'
+              />
+            </>
+          )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align='end' sideOffset={8} className='w-56'>
+        <DropdownMenuContent
+          align={sidebar ? 'start' : 'end'}
+          side={sidebar ? 'top' : 'bottom'}
+          sideOffset={8}
+          className='w-56'
+        >
           <div className='flex items-center gap-2 px-1.5 py-1.5'>
             <Avatar className='size-8'>
               <AvatarFallback
@@ -103,20 +151,35 @@ export function ProfileDropdown() {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem onClick={() => navigate({ to: '/profile' })}>
+          <DropdownMenuItem
+            onClick={() => {
+              props.onNavigate?.()
+              void navigate({ to: '/profile' })
+            }}
+          >
             <User className='size-4' />
             {t('Profile')}
           </DropdownMenuItem>
 
           {isSecurityVisible && (
-            <DropdownMenuItem onClick={() => navigate({ to: '/security' })}>
+            <DropdownMenuItem
+              onClick={() => {
+                props.onNavigate?.()
+                void navigate({ to: '/security' })
+              }}
+            >
               <ShieldCheck className='size-4' />
               {t('Security & Access')}
             </DropdownMenuItem>
           )}
 
           {isWalletVisible && (
-            <DropdownMenuItem onClick={() => navigate({ to: '/wallet' })}>
+            <DropdownMenuItem
+              onClick={() => {
+                props.onNavigate?.()
+                void navigate({ to: '/wallet' })
+              }}
+            >
               <Wallet className='size-4' />
               {t('Wallet')}
             </DropdownMenuItem>
@@ -124,12 +187,13 @@ export function ProfileDropdown() {
 
           {isSuperAdmin && (
             <DropdownMenuItem
-              onClick={() =>
-                navigate({
+              onClick={() => {
+                props.onNavigate?.()
+                void navigate({
                   to: '/system-settings/site/$section',
                   params: { section: 'system-info' },
                 })
-              }
+              }}
             >
               <Settings className='size-4' />
               {t('System Settings')}

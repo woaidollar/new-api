@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { motion, useReducedMotion, type Variants } from 'motion/react'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 
 import {
   CARD_ITEM_VARIANTS,
@@ -132,7 +132,7 @@ export function TableStaggerContainer(props: StaggerContainerProps) {
   const shouldReduce = useReducedMotion()
 
   if (shouldReduce) {
-    return <>{props.children}</>
+    return props.children
   }
 
   return (
@@ -207,5 +207,20 @@ export function FadeIn(props: FadeInProps) {
     >
       {props.children}
     </motion.div>
+  )
+}
+
+interface SuspenseFadeInProps {
+  children: ReactNode
+  fallback: ReactNode
+  delay?: number
+}
+
+/** Keep the loading fallback visible while only the resolved content animates. */
+export function SuspenseFadeIn(props: SuspenseFadeInProps) {
+  return (
+    <Suspense fallback={props.fallback}>
+      <FadeIn delay={props.delay}>{props.children}</FadeIn>
+    </Suspense>
   )
 }

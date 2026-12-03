@@ -496,7 +496,7 @@ function CodeSamplesSection(props: {
   })
 
   return (
-    <section>
+    <section className='pricing-detail-panel'>
       <SectionTitle icon={ScrollText}>{t('Code samples')}</SectionTitle>
 
       <div className='flex flex-wrap items-center gap-2'>
@@ -562,7 +562,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
   if (params.length === 0) return null
 
   return (
-    <section>
+    <section className='pricing-detail-panel'>
       <SectionTitle icon={Sigma}>{t('Supported parameters')}</SectionTitle>
       <StaticDataTable
         className={tableStyles.sectionContainer}
@@ -672,7 +672,7 @@ function RateLimitsSection(props: { model: PricingModel }) {
   if (limits.length === 0) return null
 
   return (
-    <section>
+    <section className='pricing-detail-panel'>
       <SectionTitle icon={Gauge}>{t('Rate limits')}</SectionTitle>
       <StaticDataTable
         className={tableStyles.sectionContainer}
@@ -727,7 +727,7 @@ function RateLimitsSection(props: { model: PricingModel }) {
 function AuthSection() {
   const { t } = useTranslation()
   return (
-    <section>
+    <section className='pricing-detail-panel'>
       <SectionTitle icon={KeyRound}>{t('Authentication')}</SectionTitle>
       <div className='border-border/60 bg-muted/20 flex items-start gap-2 rounded-lg border p-3'>
         <ChevronRight className='text-muted-foreground mt-0.5 size-3.5 shrink-0' />

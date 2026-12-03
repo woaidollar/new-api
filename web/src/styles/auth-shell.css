@@ -1,0 +1,111 @@
+/* Shared authentication canvas: opaque forms over a subtle full-page grid. */
+.auth-shell {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--background);
+  background-image:
+    linear-gradient(
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--foreground) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in oklch, var(--primary) 8%, transparent),
+      transparent 65%
+    );
+  background-size:
+    40px 40px,
+    40px 40px,
+    100% 100%;
+}
+.auth-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 32px;
+}
+.auth-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.auth-navigation {
+  font-size: 14px;
+  margin-inline-end: 12px;
+}
+.auth-navigation a {
+  color: var(--muted-foreground);
+}
+.auth-navigation a:hover {
+  color: var(--foreground);
+}
+.auth-main {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  padding: clamp(24px, 5vh, 64px) 24px 64px;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  padding: 36px 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 16px 60px -28px rgb(0 0 0 / 20%);
+}
+.auth-card h2 {
+  text-align: center;
+}
+.auth-card
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+.auth-card [data-slot='input-group'] {
+  min-height: 44px;
+  background-color: color-mix(in oklch, var(--muted) 45%, var(--card));
+  border-radius: 10px;
+}
+.auth-card form {
+  row-gap: 18px;
+}
+.auth-card button[type='submit'] {
+  min-height: 44px;
+  border-radius: 10px;
+}
+.auth-card p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .auth-header {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+  .auth-brand {
+    max-width: 100%;
+  }
+  .auth-header-actions {
+    flex-wrap: wrap;
+    margin-inline-start: auto;
+  }
+  .auth-navigation {
+    margin-inline-end: 0;
+  }
+  .auth-main {
+    padding: 16px 16px 32px;
+  }
+  .auth-card {
+    padding: 28px 20px;
+    border-radius: 16px;
+  }
+}

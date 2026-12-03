@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useLocation } from '@tanstack/react-router'
-import { ChevronRight } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { type ReactNode, useState, useEffect } from 'react'
 
 import { Badge } from '@/components/ui/badge'
@@ -63,50 +63,65 @@ import { ChatPresetsItem } from './chat-presets-item'
 export function NavGroup({ title, items }: NavGroupProps) {
   const { state, isMobile } = useSidebar()
   const href = useLocation({ select: (location) => location.href })
+  const [expanded, setExpanded] = useState(true)
+  const iconOnly = state === 'collapsed' && !isMobile
 
   return (
-    <SidebarGroup className='px-2 py-1'>
-      <SidebarGroupLabel className='text-muted-foreground/70 px-2 text-[11px] font-medium tracking-wider uppercase'>
-        {title}
-      </SidebarGroupLabel>
-      <SidebarMenu>
-        {items.map((item) => {
-          const key = `${item.title}-${item.url || item.type}`
+    <Collapsible
+      open={iconOnly || expanded}
+      onOpenChange={setExpanded}
+      render={<SidebarGroup className='workspace-nav-group px-2 py-1' />}
+    >
+      <CollapsibleTrigger
+        render={<SidebarGroupLabel render={<button type='button' />} />}
+        className='workspace-nav-heading'
+      >
+        <span className='truncate'>{title}</span>
+        <ChevronDown
+          aria-hidden='true'
+          className={expanded ? 'size-4' : 'size-4 -rotate-90'}
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <SidebarMenu>
+          {items.map((item) => {
+            const key = `${item.title}-${item.url || item.type}`
 
-          // Special handling: dynamic chat presets list
-          if (item.type === 'chat-presets') {
-            return <ChatPresetsItem key={key} item={item as NavChatPresets} />
-          }
+            // Special handling: dynamic chat presets list
+            if (item.type === 'chat-presets') {
+              return <ChatPresetsItem key={key} item={item as NavChatPresets} />
+            }
 
-          // If no sub-items, render regular link
-          if (!item.items) {
+            // If no sub-items, render regular link
+            if (!item.items) {
+              return (
+                <SidebarMenuLink key={key} item={item as NavLink} href={href} />
+              )
+            }
+
+            // In collapsed state on non-mobile, render dropdown menu
+            if (state === 'collapsed' && !isMobile) {
+              return (
+                <SidebarMenuCollapsedDropdown
+                  key={key}
+                  item={item as NavCollapsible}
+                  href={href}
+                />
+              )
+            }
+
+            // Render collapsible menu
             return (
-              <SidebarMenuLink key={key} item={item as NavLink} href={href} />
-            )
-          }
-
-          // In collapsed state on non-mobile, render dropdown menu
-          if (state === 'collapsed' && !isMobile) {
-            return (
-              <SidebarMenuCollapsedDropdown
+              <SidebarMenuCollapsible
                 key={key}
                 item={item as NavCollapsible}
                 href={href}
               />
             )
-          }
-
-          // Render collapsible menu
-          return (
-            <SidebarMenuCollapsible
-              key={key}
-              item={item as NavCollapsible}
-              href={href}
-            />
-          )
-        })}
-      </SidebarMenu>
-    </SidebarGroup>
+          })}
+        </SidebarMenu>
+      </CollapsibleContent>
+    </Collapsible>
   )
 }
 

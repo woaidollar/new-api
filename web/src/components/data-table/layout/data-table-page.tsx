@@ -211,7 +211,7 @@ export type DataTablePageProps<TData> = {
 
   /**
    * Render pagination via `PageFooterPortal` (sticks to page footer).
-   * Defaults to `true`. Set `false` to render inline below the table.
+   * Defaults to `false`, joining pagination to the table. Set `true` to opt into the page footer.
    */
   paginationInFooter?: boolean
 
@@ -228,7 +228,8 @@ export type DataTablePageProps<TData> = {
 
   /**
    * Make the desktop table consume the available page height and scroll inside
-   * the table body while keeping the header fixed. Defaults to `true`.
+   * the table body while keeping the header fixed. Defaults to `false` so
+   * the page title, filters and rows scroll together.
    */
   fixedHeight?: boolean
 
@@ -335,32 +336,61 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
     <DataTableViewModeToggle value={viewMode} onChange={setViewMode} />
   ) : undefined
 
+  const joinedPagination =
+    props.showPagination !== false && props.paginationInFooter !== true
   const toolbarNode = renderToolbar(props, viewToggle)
-  const mobileNode = renderMobile(props, showMobile, cardViewActive, viewMode)
-  const desktopNode = renderDesktop(props, showMobile, cardViewActive, viewMode)
+  const mobileNode = renderMobile(
+    props,
+    showMobile,
+    cardViewActive,
+    viewMode,
+    joinedPagination
+  )
+  const desktopNode = renderDesktop(
+    props,
+    showMobile,
+    cardViewActive,
+    viewMode,
+    joinedPagination
+  )
   const paginationNode = renderPagination(props)
 
   return (
     <>
       <div
         className={cn(
-          props.fixedHeight !== false
-            ? 'flex h-full min-h-0 flex-col gap-2.5 sm:gap-3'
-            : 'space-y-2.5 sm:space-y-3',
+          props.fixedHeight === true
+            ? 'flex h-full min-h-0 flex-col gap-[25px]'
+            : 'space-y-[25px]',
           props.className
         )}
       >
         {toolbarNode}
-        {mobileNode}
-        {desktopNode}
-        {props.afterTable}
+        <div
+          data-slot='data-table-surface'
+          className={cn(
+            'min-w-0',
+            props.fixedHeight === true && 'flex min-h-0 flex-1 flex-col',
+            joinedPagination &&
+              'bg-background overflow-hidden rounded-lg border'
+          )}
+        >
+          {mobileNode}
+          {desktopNode}
+          {props.afterTable && (
+            <div className={joinedPagination ? 'px-3 py-2' : undefined}>
+              {props.afterTable}
+            </div>
+          )}
+          {props.paginationInFooter !== true && paginationNode}
+        </div>
       </div>
 
       {/* Bulk actions are typically a fixed-position toolbar; let the consumer
           handle its own visibility, we just gate it to non-mobile. */}
       {(!showMobile || props.showMobileBulkActions) && props.bulkActions}
 
-      {paginationNode}
+      {props.paginationInFooter === true && paginationNode}
     </>
   )
 }
@@ -402,10 +432,15 @@ function renderPagination<TData>(
     />
   )
 
-  return props.paginationInFooter !== false ? (
+  return props.paginationInFooter === true ? (
     <PageFooterPortal>{pagination}</PageFooterPortal>
   ) : (
-    <div className='pt-2'>{pagination}</div>
+    <div
+      data-slot='data-table-pagination'
+      className='shrink-0 border-t px-3 py-2.5 sm:px-4'
+    >
+      {pagination}
+    </div>
   )
 }
 
@@ -413,7 +448,8 @@ function renderMobile<TData>(
   props: DataTablePageProps<TData>,
   showMobile: boolean,
   cardViewActive: boolean,
-  viewMode: DataTableViewMode
+  viewMode: DataTableViewMode,
+  joinedPagination: boolean
 ): React.ReactNode {
   if (!showMobile) {
     return null
@@ -450,7 +486,8 @@ function renderMobile<TData>(
           containerClassName={cn(
             'transition-opacity duration-150',
             isFetchingOnly && 'pointer-events-none opacity-60',
-            props.tableClassName
+            props.tableClassName,
+            joinedPagination && 'rounded-none border-0'
           )}
           getRowClassName={(row) =>
             props.getRowClassName?.(row, { isMobile: false })
@@ -487,21 +524,32 @@ function renderMobile<TData>(
     }
   }
 
-  return <div className='min-h-0 flex-1 overflow-y-auto'>{mobileContent}</div>
+  return (
+    <div
+      className={
+        props.fixedHeight === true
+          ? 'min-h-0 flex-1 overflow-y-auto'
+          : undefined
+      }
+    >
+      {mobileContent}
+    </div>
+  )
 }
 
 function renderDesktop<TData>(
   props: DataTablePageProps<TData>,
   showMobile: boolean,
   cardViewActive: boolean,
-  viewMode: DataTableViewMode
+  viewMode: DataTableViewMode,
+  joinedPagination: boolean
 ): React.ReactNode {
   if (showMobile) {
     return null
   }
 
   const isFetchingOnly = props.isFetching && !props.isLoading
-  const fixedHeight = props.fixedHeight !== false
+  const fixedHeight = props.fixedHeight === true
 
   if (cardViewActive && viewMode === DATA_TABLE_VIEW_MODES.CARD) {
     return (
@@ -552,7 +600,8 @@ function renderDesktop<TData>(
         fixedHeight && 'min-h-0 flex-1',
         'transition-opacity duration-150',
         isFetchingOnly && 'pointer-events-none opacity-60',
-        props.tableClassName
+        props.tableClassName,
+        joinedPagination && 'rounded-none border-0'
       )}
       getRowClassName={(row) =>
         props.getRowClassName?.(row, { isMobile: false })

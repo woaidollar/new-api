@@ -127,60 +127,85 @@ export function About() {
 
   if (isLoading) {
     return (
-      <PublicLayout>
-        <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
-          <Skeleton className='h-8 w-[45%]' />
-          <Skeleton className='h-4 w-full' />
-          <Skeleton className='h-4 w-[90%]' />
-          <Skeleton className='h-4 w-[80%]' />
-        </div>
+      <PublicLayout
+        showMainContainer={false}
+        headerProps={{ compactOnScroll: false }}
+      >
+        <main className='about-page min-h-svh px-4 pt-20 pb-6'>
+          <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
+            <Skeleton className='h-8 w-[45%]' />
+            <Skeleton className='h-4 w-full' />
+            <Skeleton className='h-4 w-[90%]' />
+            <Skeleton className='h-4 w-[80%]' />
+          </div>
+        </main>
       </PublicLayout>
     )
   }
 
   if (!hasContent) {
     return (
-      <PublicLayout>
-        <EmptyAboutState />
+      <PublicLayout
+        showMainContainer={false}
+        headerProps={{ compactOnScroll: false }}
+      >
+        <main className='about-page min-h-svh px-4 pt-20 pb-6'>
+          <EmptyAboutState />
+        </main>
       </PublicLayout>
     )
   }
 
   if (isUrl) {
     return (
-      <PublicLayout showMainContainer={false}>
-        <iframe
-          src={rawContent}
-          className='h-[calc(100vh-3.5rem)] w-full border-0'
-          title={t('About')}
-          sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
-        />
+      <PublicLayout
+        showMainContainer={false}
+        headerProps={{ compactOnScroll: false }}
+      >
+        <main className='about-page min-h-svh pt-16'>
+          <iframe
+            src={rawContent}
+            className='block h-[calc(100dvh-4rem)] w-full border-0'
+            title={t('About')}
+            sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
+          />
+        </main>
       </PublicLayout>
     )
   }
 
   if (contentIsHtml) {
     return (
-      <PublicLayout showMainContainer={false}>
-        <RichContent
-          mode='html'
-          htmlVariant='isolated'
-          content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
-        />
+      <PublicLayout
+        showMainContainer={false}
+        headerProps={{ compactOnScroll: false }}
+      >
+        <main className='about-page min-h-svh pt-16'>
+          <RichContent
+            mode='html'
+            htmlVariant='isolated'
+            content={rawContent}
+            className='prose-neutral dark:prose-invert max-w-none'
+          />
+        </main>
       </PublicLayout>
     )
   }
 
   return (
-    <PublicLayout>
-      <div className='mx-auto max-w-6xl px-4 py-8'>
-        <RichContent
-          mode='markdown'
-          content={rawContent}
-          className='prose-neutral dark:prose-invert max-w-none'
-        />
-      </div>
+    <PublicLayout
+      showMainContainer={false}
+      headerProps={{ compactOnScroll: false }}
+    >
+      <main className='about-page min-h-svh px-4 pt-20 pb-6'>
+        <div className='mx-auto max-w-6xl px-4 py-8'>
+          <RichContent
+            mode='markdown'
+            content={rawContent}
+            className='prose-neutral dark:prose-invert max-w-none'
+          />
+        </div>
+      </main>
     </PublicLayout>
   )
 }

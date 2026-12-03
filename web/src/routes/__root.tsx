@@ -23,6 +23,7 @@ import {
   Outlet,
   redirect,
   useNavigate,
+  useRouterState,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useEffect } from 'react'
@@ -45,6 +46,9 @@ import { resolveLegacyRoute } from '@/lib/legacy-route'
 import { useAuthStore } from '@/stores/auth-store'
 
 function RootComponent() {
+  const isHome = useRouterState({
+    select: (state) => state.location.pathname === '/',
+  })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -97,10 +101,13 @@ function RootComponent() {
       <NavigationProgress />
       <Outlet />
       <Toaster closeButton duration={5000} position='top-center' richColors />
-      {import.meta.env.MODE === 'development' && (
+      {import.meta.env.MODE === 'development' && !isHome && (
         <>
-          <ReactQueryDevtools buttonPosition='bottom-left' />
-          <TanStackRouterDevtools position='bottom-right' />
+          <ReactQueryDevtools buttonPosition='bottom-right' />
+          <TanStackRouterDevtools
+            position='bottom-right'
+            toggleButtonProps={{ style: { bottom: '4.5rem' } }}
+          />
         </>
       )}
     </ThemeCustomizationProvider>

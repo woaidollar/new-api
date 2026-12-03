@@ -239,3 +239,10 @@ describe('overview setup guide', () => {
     ).not.toBeInTheDocument()
   })
 })
+
+it('keeps the overview panels 25px apart', async () => {
+  const { container } = await renderOverview()
+  expect(container.querySelector('[data-slot="overview-panels"]')).toHaveClass(
+    'gap-[25px]'
+  )
+})
