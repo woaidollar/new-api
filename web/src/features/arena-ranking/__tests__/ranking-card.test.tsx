@@ -60,6 +60,7 @@ const snapshot: ArenaSnapshot = {
       rating: 1502.1806,
     },
     { model_name: 'GPT Example 5', organization: 'openai', rating: 1502.0628 },
+    { model_name: 'Hidden Model 6', organization: 'other', rating: 1501.9 },
   ],
   published_at: '2026-11-22',
   fetched_at: '2026-12-05T12:00:00Z',
@@ -97,6 +98,7 @@ test('successful Arena response displays five scores, publication date and unava
   expect(screen.getByText('Meta Example 3')).toBeInTheDocument()
   const table = screen.getByRole('table')
   expect(within(table).getAllByRole('row')).toHaveLength(6)
+  expect(within(table).queryByText('Hidden Model 6')).not.toBeInTheDocument()
   expect(within(table).getByText('1,507')).toBeInTheDocument()
   expect(within(table).getByText('1,504.1')).toBeInTheDocument()
   expect(screen.getByText('2026/11/22')).toHaveAttribute(

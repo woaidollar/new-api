@@ -37,7 +37,7 @@ export function ArenaRankingCard() {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const query = useArenaRanking()
-  const models = query.data?.models ?? []
+  const models = (query.data?.models ?? []).slice(0, 5)
   const hasData = models.length > 0
   const stale = hasData && (query.isError || query.data?.stale)
   const columns: StaticDataTableColumn<ArenaModel>[] = [
