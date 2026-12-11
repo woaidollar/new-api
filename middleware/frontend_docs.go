@@ -12,9 +12,13 @@ import (
 func ServeDocsPages(frontendFS static.ServeFileSystem) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		requestPath := c.Request.URL.Path
-		if requestPath == "/docs" {
-			c.Redirect(http.StatusPermanentRedirect, "/docs/")
-			c.Abort()
+		if requestPath == "/docs" || requestPath == "/docs/" {
+			if !frontendFS.Exists("/", "/docs/") {
+				c.AbortWithStatus(http.StatusNotFound)
+				return
+			}
+			c.Request.URL.Path = "/docs/"
+			c.Next()
 			return
 		}
 		if !strings.HasPrefix(requestPath, "/docs/") {

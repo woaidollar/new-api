@@ -11,12 +11,12 @@ withDefaults(
 
 const { lang } = useData()
 const label = computed(() => (lang.value.startsWith('en') ? 'Console' : '控制台'))
-const href = ref('/dashboard/overview')
+const href = ref('/dashboard')
 
 onMounted(() => {
   const { hostname, port } = window.location
   if ((hostname === 'localhost' || hostname === '127.0.0.1') && port !== '13002') {
-    href.value = 'http://127.0.0.1:13002/dashboard/overview'
+    href.value = 'http://127.0.0.1:13002/dashboard'
   }
 })
 </script>

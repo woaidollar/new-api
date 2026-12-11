@@ -47,15 +47,21 @@ func TestServeDocsPagesDoesNotFallBackToTheApplication(t *testing.T) {
 	require.Equal(t, http.StatusNotFound, response.Code)
 }
 
-func TestServeDocsPagesRedirectsDocsRoot(t *testing.T) {
+func TestServeDocsPagesServesDocsRootWithOrWithoutTrailingSlash(t *testing.T) {
 	gin.SetMode(gin.TestMode)
+	frontendDir := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(frontendDir, "docs"), 0o755))
+	require.NoError(t, os.WriteFile(filepath.Join(frontendDir, "docs", "index.html"), []byte("docs home"), 0o644))
+	frontendFS := static.LocalFile(frontendDir, false)
 	router := gin.New()
-	router.NoRoute(ServeDocsPages(static.LocalFile(t.TempDir(), false)))
+	router.NoRoute(ServeDocsPages(frontendFS), ServeFrontendFiles(frontendFS))
 
-	request := httptest.NewRequest(http.MethodGet, "/docs", nil)
-	response := httptest.NewRecorder()
-	router.ServeHTTP(response, request)
+	for _, path := range []string{"/docs", "/docs/"} {
+		request := httptest.NewRequest(http.MethodGet, path, nil)
+		response := httptest.NewRecorder()
+		router.ServeHTTP(response, request)
 
-	require.Equal(t, http.StatusPermanentRedirect, response.Code)
-	require.Equal(t, "/docs/", response.Header().Get("Location"))
+		require.Equal(t, http.StatusOK, response.Code, path)
+		require.Equal(t, "docs home", response.Body.String(), path)
+	}
 }
