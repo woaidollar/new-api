@@ -12,6 +12,20 @@ withDefaults(
 const { lang } = useData()
 const label = computed(() => (lang.value.startsWith('en') ? 'Console' : '控制台'))
 const href = ref('/dashboard')
+const openConsole = (event: MouseEvent) => {
+  event.stopPropagation()
+  if (
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return
+  }
+  event.preventDefault()
+  window.location.assign(href.value)
+}
 
 onMounted(() => {
   const { hostname, port } = window.location
@@ -26,6 +40,7 @@ onMounted(() => {
     class="docs-console-link"
     :class="{ 'docs-console-link--mobile': placement === 'mobile' }"
     :href="href"
+    @click="openConsole"
   >
     {{ label }}
   </a>

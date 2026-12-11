@@ -1,13 +1,18 @@
 package middleware
 
 import (
+	"strings"
+
 	"github.com/gin-gonic/gin"
 )
 
 func Cache() func(c *gin.Context) {
 	return func(c *gin.Context) {
-		if c.Request.RequestURI == "/" {
-			c.Header("Cache-Control", "no-cache")
+		requestPath := c.Request.URL.Path
+		isDocsHTML := strings.HasPrefix(requestPath, "/docs/") &&
+			strings.HasSuffix(requestPath, ".html")
+		if requestPath == "/" || isDocsHTML {
+			c.Header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
 		} else {
 			c.Header("Cache-Control", "max-age=604800") // one week
 		}

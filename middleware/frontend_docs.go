@@ -13,12 +13,21 @@ func ServeDocsPages(frontendFS static.ServeFileSystem) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		requestPath := c.Request.URL.Path
 		if requestPath == "/docs" || requestPath == "/docs/" {
-			if !frontendFS.Exists("/", "/docs/") {
+			const docsIndexPath = "/docs/index.html"
+			file, err := frontendFS.Open(docsIndexPath)
+			if err != nil {
 				c.AbortWithStatus(http.StatusNotFound)
 				return
 			}
-			c.Request.URL.Path = "/docs/"
-			c.Next()
+			defer file.Close()
+			info, err := file.Stat()
+			if err != nil {
+				c.AbortWithStatus(http.StatusNotFound)
+				return
+			}
+			c.Header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+			c.Abort()
+			http.ServeContent(c.Writer, c.Request, "index.html", info.ModTime(), file)
 			return
 		}
 		if !strings.HasPrefix(requestPath, "/docs/") {

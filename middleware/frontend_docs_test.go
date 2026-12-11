@@ -63,5 +63,12 @@ func TestServeDocsPagesServesDocsRootWithOrWithoutTrailingSlash(t *testing.T) {
 
 		require.Equal(t, http.StatusOK, response.Code, path)
 		require.Equal(t, "docs home", response.Body.String(), path)
+		require.Empty(t, response.Header().Get("Location"), path)
+		require.Equal(
+			t,
+			"no-store, no-cache, must-revalidate, max-age=0",
+			response.Header().Get("Cache-Control"),
+			path,
+		)
 	}
 }

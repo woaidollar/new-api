@@ -258,6 +258,19 @@ func TestWebCacheHeadersDoNotLeakOntoPluginRoutes(t *testing.T) {
 	fallbackResponse := performPluginRequest(outer, http.MethodGet, "/unknown")
 	assert.Equal(t, "max-age=604800", fallbackResponse.Header().Get("Cache-Control"))
 	assert.NotEmpty(t, fallbackResponse.Header().Get("Cache-Version"))
+
+	docsPageResponse := performPluginRequest(
+		outer,
+		http.MethodGet,
+		"/docs/guide/quick-start.html?refresh=1",
+	)
+	assert.Equal(
+		t,
+		"no-store, no-cache, must-revalidate, max-age=0",
+		docsPageResponse.Header().Get("Cache-Control"),
+	)
+	docsAssetResponse := performPluginRequest(outer, http.MethodGet, "/docs/assets/theme.js")
+	assert.Equal(t, "max-age=604800", docsAssetResponse.Header().Get("Cache-Control"))
 }
 
 func TestPluginInnerContextImportsRequestMetadataAndTrustedProxyConfig(t *testing.T) {
