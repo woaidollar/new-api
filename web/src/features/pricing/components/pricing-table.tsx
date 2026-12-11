@@ -111,7 +111,9 @@ export function PricingTable(props: PricingTableProps) {
         )}
       />
 
-      {!isLoading && models.length > 0 && <DataTablePagination table={table} />}
+      {!isLoading && models.length > 0 && (
+        <DataTablePagination table={table} joined />
+      )}
     </div>
   )
 }

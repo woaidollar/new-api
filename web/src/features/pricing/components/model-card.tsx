@@ -23,7 +23,9 @@ import { useTranslation } from 'react-i18next'
 import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card'
+import { useGroupLabel } from '@/hooks/use-group-label'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
@@ -38,6 +40,7 @@ import {
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
 import { isTokenBasedModel } from '../lib/model-helpers'
+import { getModelTagLabel, isDeprecatedModelTag } from '../lib/model-tag-label'
 import { withBasePricing } from '../lib/plugin-pricing'
 import { formatPrice, formatRequestPrice } from '../lib/price'
 import { taskPriceLabel, taskUsageUnitLabel } from '../lib/task-price-display'
@@ -47,6 +50,7 @@ import { ModelPerfBadge, type ModelPerfBadgeData } from './model-perf-badge'
 import { ModelPricingRatios } from './model-pricing-ratios'
 
 export interface ModelCardProps {
+  appearance?: 'marketplace'
   model: PricingModel
   onClick: (modelName: string) => void
   priceRate?: number
@@ -64,12 +68,16 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
   const priceRate = props.priceRate ?? 1
   const usdExchangeRate = props.usdExchangeRate ?? 1
   const showRechargePrice = props.showRechargePrice ?? false
+  const groupLabel = useGroupLabel()
   // Prices summarise the model-level price when ordinary requests pay it.
   const model = useMemo(() => withBasePricing(props.model), [props.model])
   const isTokenBased = isTokenBasedModel(model)
   const tokenUnitLabel = tokenUnit === 'K' ? '1K' : '1M'
-  const tags = parseTags(props.model.tags)
+  const tags = parseTags(props.model.tags).filter(
+    (tag) => !isDeprecatedModelTag(tag)
+  )
   const groups = props.model.enable_groups || []
+  const localizedGroups = groups.map((group) => groupLabel(group))
   const endpoints = props.model.supported_endpoint_types || []
   const modelIconKey = props.model.icon || props.model.vendor_icon
   const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 28) : null
@@ -181,11 +189,12 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                 </div>
               )
             })}
-          {dynamicSummary.isTimePricing && (
-            <span className='text-muted-foreground col-span-full text-xs'>
-              {t('Current period price')}
-            </span>
-          )}
+          {dynamicSummary.isTimePricing &&
+            props.appearance !== 'marketplace' && (
+              <span className='text-muted-foreground col-span-full text-xs'>
+                {t('Current period price')}
+              </span>
+            )}
           {dynamicSummary.isMixedBilling && (
             <span className='text-muted-foreground col-span-full text-xs'>
               {t('Token or per-call pricing')}
@@ -271,6 +280,90 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
     )
   }
 
+  if (props.appearance === 'marketplace') {
+    const displayedGroup = props.selectedGroup ?? groups[0]
+    return (
+      <Card className='pricing-model-card marketplace-model-card'>
+        <CardHeader className='marketplace-model-header'>
+          <div className='marketplace-model-icon' aria-hidden='true'>
+            {modelIcon || initial}
+          </div>
+          <div className='min-w-0 flex-1'>
+            <h3 title={props.model.model_name}>{props.model.model_name}</h3>
+            <p>{props.model.vendor_name || t('Unknown vendor')}</p>
+          </div>
+          <CopyButton
+            value={props.model.model_name}
+            tooltip={t('Copy model name')}
+            className='size-8 shrink-0'
+            iconClassName='size-4'
+          />
+        </CardHeader>
+        <CardContent className='marketplace-model-body'>
+          <p className='marketplace-model-description'>
+            {resolveLocalizedDescription(
+              props.model.description,
+              i18n.language
+            ) || t('No description available.')}
+          </p>
+          <div className='marketplace-model-tags' aria-label={t('Tags')}>
+            {tags.map((tag) => (
+              <span key={tag}>
+                {getModelTagLabel(
+                  tag,
+                  i18n.resolvedLanguage || i18n.language,
+                  t
+                )}
+              </span>
+            ))}
+          </div>
+        </CardContent>
+        <div
+          className='marketplace-model-prices'
+          role='group'
+          aria-label={t('Pricing')}
+        >
+          <ModelBillingModeBadge
+            model={props.model}
+            appearance='caption'
+            labelKey={
+              dynamicSummary?.isTimePricing ? 'Current period price' : undefined
+            }
+            className='marketplace-billing-mode'
+          />
+          <div className='grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-3'>
+            {props.showRatios ? (
+              <ModelPricingRatios model={props.model} />
+            ) : (
+              priceSummary
+            )}
+          </div>
+        </div>
+        <CardFooter className='marketplace-model-footer'>
+          <div className='min-w-0 flex-1'>
+            <span title={localizedGroups.join(', ')}>
+              {displayedGroup ? groupLabel(displayedGroup) : '—'}
+              {groups.length > 1 && (
+                <span className='text-muted-foreground'>
+                  {' '}
+                  +{groups.length - 1}
+                </span>
+              )}
+            </span>
+          </div>
+          <Button
+            variant='ghost'
+            size='sm'
+            onClick={() => props.onClick(props.model.model_name)}
+          >
+            {t('Details')}
+            <ChevronRight aria-hidden='true' className='size-4' />
+          </Button>
+        </CardFooter>
+      </Card>
+    )
+  }
+
   return (
     <Card className='pricing-model-card hover:ring-foreground/20 h-full min-w-0 gap-3 transition-colors'>
       <CardHeader className='flex flex-row items-start gap-3'>
@@ -310,7 +403,10 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
       <CardContent className='flex flex-1 flex-col gap-3'>
         <div className='flex min-w-0 flex-col gap-1.5'>
           <p className='text-muted-foreground line-clamp-2 text-[13px] leading-5 break-words'>
-            {props.model.description || t('No description available.')}
+            {resolveLocalizedDescription(
+              props.model.description,
+              i18n.language
+            ) || t('No description available.')}
           </p>
           {tags.length > 0 && (
             <div
@@ -366,13 +462,13 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
                   {t('Groups')}
                 </dt>
                 <dd className='flex min-w-0 items-baseline gap-1'>
-                  <span className='truncate' title={groups.join(', ')}>
-                    {groups[0]}
+                  <span className='truncate' title={localizedGroups.join(', ')}>
+                    {localizedGroups[0]}
                   </span>
                   {groups.length > 1 && (
                     <span
                       className='text-muted-foreground shrink-0'
-                      title={groups.slice(1).join(', ')}
+                      title={localizedGroups.slice(1).join(', ')}
                     >
                       +{groups.length - 1}
                     </span>

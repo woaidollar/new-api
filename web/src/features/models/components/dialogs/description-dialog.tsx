@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Dialog } from '@/components/dialog'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 
 type DescriptionDialogProps = {
   open: boolean
@@ -34,7 +35,7 @@ export function DescriptionDialog({
   modelName,
   description,
 }: DescriptionDialogProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <Dialog
       open={open}
@@ -48,7 +49,7 @@ export function DescriptionDialog({
       <ScrollArea className='max-h-96'>
         <div className='space-y-2 pr-4'>
           <p className='text-foreground text-sm leading-relaxed break-words whitespace-pre-wrap'>
-            {description}
+            {resolveLocalizedDescription(description, i18n.language)}
           </p>
         </div>
       </ScrollArea>

@@ -77,6 +77,7 @@ export function GatewayBackdrop(props: {
   useEffect(() => {
     const element = video.current
     if (!element) return
+    if (props.scene === 'video') element.currentTime = 0
     let visible = true
     const updatePlayback = () => {
       if (

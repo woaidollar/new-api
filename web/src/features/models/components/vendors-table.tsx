@@ -40,6 +40,7 @@ import {
 import { useTableUrlState } from '@/hooks/use-table-url-state'
 import { formatTimestampToDate } from '@/lib/format'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { createServerError } from '@/lib/server-error-message'
 
 import { searchVendors } from '../api'
@@ -52,7 +53,7 @@ import { useModels } from './models-provider'
 const route = getRouteApi('/_authenticated/models/$section')
 
 export function VendorsTable() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { setCurrentVendor, setOpen } = useModels()
   const [operation, setOperation] = useState<VendorOperation | null>(null)
@@ -146,9 +147,15 @@ export function VendorsTable() {
       cell: ({ row }) => (
         <p
           className='text-muted-foreground line-clamp-2 max-w-lg break-words whitespace-normal'
-          title={row.original.description}
+          title={resolveLocalizedDescription(
+            row.original.description,
+            i18n.language
+          )}
         >
-          {row.original.description || '—'}
+          {resolveLocalizedDescription(
+            row.original.description,
+            i18n.language
+          ) || '—'}
         </p>
       ),
     },

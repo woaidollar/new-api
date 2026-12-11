@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { translateServerText } from '@/lib/server-error-message'
 
 export interface GroupDetailSource {
@@ -31,11 +32,12 @@ export interface GroupDetailSource {
  */
 export function formatGroupDetail(
   group: GroupDetailSource,
-  t: (key: string, options?: Record<string, unknown>) => string
+  t: (key: string, options?: Record<string, unknown>) => string,
+  language = 'en'
 ): string {
   const description = group.desc
-    ? translateServerText(t, group.desc)
-    : (group.description ?? '')
+    ? translateServerText(t, resolveLocalizedDescription(group.desc, language))
+    : resolveLocalizedDescription(group.description, language)
   if (!group.ratio) return description
   const value = typeof group.ratio === 'number' ? group.ratio : t('Auto')
   return `${description} · ${t('Ratio: {{value}}', { value })}`

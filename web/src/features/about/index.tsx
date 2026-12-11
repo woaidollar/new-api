@@ -129,10 +129,13 @@ export function About() {
     return (
       <PublicLayout
         showMainContainer={false}
-        headerProps={{ compactOnScroll: false }}
+        headerProps={{
+          compactOnScroll: false,
+          className: 'public-wide-header',
+        }}
       >
-        <main className='about-page min-h-svh px-4 pt-20 pb-6'>
-          <div className='mx-auto flex max-w-4xl flex-col gap-4 py-12'>
+        <main className='about-page min-h-svh pt-20 pb-6'>
+          <div className='public-wide-container flex flex-col gap-4 py-12'>
             <Skeleton className='h-8 w-[45%]' />
             <Skeleton className='h-4 w-full' />
             <Skeleton className='h-4 w-[90%]' />
@@ -147,10 +150,15 @@ export function About() {
     return (
       <PublicLayout
         showMainContainer={false}
-        headerProps={{ compactOnScroll: false }}
+        headerProps={{
+          compactOnScroll: false,
+          className: 'public-wide-header',
+        }}
       >
-        <main className='about-page min-h-svh px-4 pt-20 pb-6'>
-          <EmptyAboutState />
+        <main className='about-page min-h-svh pt-20 pb-6'>
+          <div className='public-wide-container'>
+            <EmptyAboutState />
+          </div>
         </main>
       </PublicLayout>
     )
@@ -160,15 +168,20 @@ export function About() {
     return (
       <PublicLayout
         showMainContainer={false}
-        headerProps={{ compactOnScroll: false }}
+        headerProps={{
+          compactOnScroll: false,
+          className: 'public-wide-header',
+        }}
       >
         <main className='about-page min-h-svh pt-16'>
-          <iframe
-            src={rawContent}
-            className='block h-[calc(100dvh-4rem)] w-full border-0'
-            title={t('About')}
-            sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
-          />
+          <div className='public-wide-container'>
+            <iframe
+              src={rawContent}
+              className='block h-[calc(100dvh-4rem)] w-full border-0'
+              title={t('About')}
+              sandbox='allow-forms allow-popups allow-popups-to-escape-sandbox allow-scripts'
+            />
+          </div>
         </main>
       </PublicLayout>
     )
@@ -178,15 +191,20 @@ export function About() {
     return (
       <PublicLayout
         showMainContainer={false}
-        headerProps={{ compactOnScroll: false }}
+        headerProps={{
+          compactOnScroll: false,
+          className: 'public-wide-header',
+        }}
       >
         <main className='about-page min-h-svh pt-16'>
-          <RichContent
-            mode='html'
-            htmlVariant='isolated'
-            content={rawContent}
-            className='prose-neutral dark:prose-invert max-w-none'
-          />
+          <div className='public-wide-container'>
+            <RichContent
+              mode='html'
+              htmlVariant='isolated'
+              content={rawContent}
+              className='prose-neutral dark:prose-invert max-w-none'
+            />
+          </div>
         </main>
       </PublicLayout>
     )
@@ -195,10 +213,10 @@ export function About() {
   return (
     <PublicLayout
       showMainContainer={false}
-      headerProps={{ compactOnScroll: false }}
+      headerProps={{ compactOnScroll: false, className: 'public-wide-header' }}
     >
-      <main className='about-page min-h-svh px-4 pt-20 pb-6'>
-        <div className='mx-auto max-w-6xl px-4 py-8'>
+      <main className='about-page min-h-svh pt-20 pb-6'>
+        <div className='public-wide-container py-8'>
           <RichContent
             mode='markdown'
             content={rawContent}

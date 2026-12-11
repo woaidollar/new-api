@@ -133,8 +133,12 @@ export function AppHeader({
         {rightContent ?? (
           <div className='ms-auto flex shrink-0 items-center gap-1 sm:gap-2'>
             {showTopNav && (
-              <div className='me-1 hidden xl:block'>
+              <div className='workspace-top-nav me-1 hidden items-center xl:flex'>
                 <TopNav links={links} />
+                <span
+                  className='workspace-top-nav-divider'
+                  aria-hidden='true'
+                />
               </div>
             )}
             {showSearch && (

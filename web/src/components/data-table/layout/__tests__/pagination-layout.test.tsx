@@ -36,6 +36,7 @@ function Fixture(props: {
   empty?: boolean
   showPagination?: boolean
   fixedHeight?: boolean
+  joinedPagination?: boolean
 }) {
   const table = useReactTable({
     data: props.empty ? [] : rows,
@@ -52,6 +53,7 @@ function Fixture(props: {
           table={table}
           columns={columns}
           compactPagination
+          joinedPagination={props.joinedPagination}
           emptyTitle='No records'
           showPagination={props.showPagination}
           fixedHeight={props.fixedHeight}
@@ -110,6 +112,38 @@ it('keeps mobile cards and pagination together in the page scroll area', () => {
     )
     expect(next.closest('[data-slot="section-page-scroll"]')).not.toBeNull()
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it('uses one mobile outer frame and keeps the joined five-button pager', async () => {
+  const matchMedia = window.matchMedia
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    ...matchMedia(query),
+    matches: query === '(max-width: 640px)',
+  }))
+  try {
+    render(<Fixture joinedPagination />)
+    const surface = screen
+      .getByText('First record')
+      .closest('[data-slot="data-table-surface"]')
+    const mobileList = screen
+      .getByText('First record')
+      .closest('[data-slot="mobile-card-list"]')
+    expect(surface).toHaveClass('border', 'rounded-lg')
+    expect(mobileList).not.toHaveClass('border', 'rounded-lg')
+    expect(
+      screen.getByText('1', { selector: '[aria-current="page"]' })
+    ).toBeVisible()
+    for (const label of [
+      'Go to first page',
+      'Go to previous page',
+      'Go to next page',
+      'Go to last page',
+    ]) {
+      expect(screen.getByRole('button', { name: label })).toBeVisible()
+    }
   } finally {
     vi.unstubAllGlobals()
   }

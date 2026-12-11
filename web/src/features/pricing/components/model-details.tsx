@@ -56,7 +56,9 @@ import {
   getSuccessRateTextClass,
 } from '@/features/performance-metrics/lib/format'
 import { PluginIcon } from '@/features/task-plugins/components/plugin-icon'
+import { useGroupLabel } from '@/hooks/use-group-label'
 import { getLobeIcon } from '@/lib/lobe-icon'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { requireServerSuccess } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 import { useSystemConfigStore } from '@/stores/system-config-store'
@@ -80,6 +82,7 @@ import {
 } from '../lib/dynamic-price'
 import { parseTags } from '../lib/filters'
 import { getAvailableGroups, isTokenBasedModel } from '../lib/model-helpers'
+import { getModelTagLabel, isDeprecatedModelTag } from '../lib/model-tag-label'
 import {
   withBasePricing,
   withOrdinaryPricing,
@@ -520,11 +523,16 @@ function ModelBackendSignalsSection(props: { model: PricingModel }) {
 }
 
 function ModelBackendProviderSection(props: { model: PricingModel }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const groupLabel = useGroupLabel()
   const model = props.model
   const groups = normalizeCatalogItems(model.enable_groups)
   const endpoints = normalizeCatalogItems(model.supported_endpoint_types)
   const tags = parseTags(model.tags)
+    .filter((tag) => !isDeprecatedModelTag(tag))
+    .map((tag) =>
+      getModelTagLabel(tag, i18n.resolvedLanguage || i18n.language, t)
+    )
   const cells: React.ReactNode[] = []
 
   if (model.vendor_name) {
@@ -544,7 +552,7 @@ function ModelBackendProviderSection(props: { model: PricingModel }) {
   if (groups.length > 0) {
     cells.push(
       <CatalogInfoCell key='groups' label={t('Groups')}>
-        <CatalogPillList items={groups} />
+        <CatalogPillList items={groups.map((group) => groupLabel(group))} />
       </CatalogInfoCell>
     )
   }
@@ -600,11 +608,13 @@ function ModelBackendDetailsSection(props: { model: PricingModel }) {
 // ----------------------------------------------------------------------------
 
 function ModelHeader(props: { model: PricingModel }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const model = props.model
   const modelIconKey = model.icon || model.vendor_icon
   const modelIcon = modelIconKey ? getLobeIcon(modelIconKey, 20) : null
-  const description = model.description || model.vendor_description || null
+  const description =
+    resolveLocalizedDescription(model.description, i18n.language) ||
+    resolveLocalizedDescription(model.vendor_description, i18n.language)
 
   return (
     <header className='pb-4'>
@@ -1530,14 +1540,14 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
       <ModelHeader model={props.model} />
 
       <Tabs defaultValue='overview' className='gap-4'>
-        <TabsList className='bg-card grid w-full grid-cols-3 gap-1 rounded-lg border p-1 group-data-horizontal/tabs:h-auto'>
+        <TabsList className='model-details-tabs-list grid w-full grid-cols-3 gap-1 rounded-xl border-0 p-1.5 group-data-horizontal/tabs:h-auto'>
           {TAB_VALUES.map((value) => {
             const Icon = TAB_META[value].icon
             return (
               <TabsTrigger
                 key={value}
                 value={value}
-                className='h-8 min-w-0 gap-1.5 rounded-md px-3 text-xs sm:text-sm'
+                className='model-details-tabs-trigger h-9 min-w-0 gap-1.5 rounded-lg border-0 px-3 text-xs sm:text-sm'
               >
                 <Icon className='size-3.5' />
                 <span className='truncate'>{t(TAB_META[value].labelKey)}</span>
@@ -1547,7 +1557,7 @@ export function ModelDetailsContent(props: ModelDetailsContentProps) {
         </TabsList>
 
         <TabsContent value='overview' className='space-y-6 outline-none'>
-          <section className='bg-card space-y-5 rounded-xl border p-4 shadow-sm'>
+          <section className='bg-card space-y-5 rounded-xl border p-4'>
             <SectionTitle>{t('Pricing')}</SectionTitle>
             <GroupPricingSection
               model={props.model}

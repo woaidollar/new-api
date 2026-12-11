@@ -20,9 +20,9 @@ For commercial licensing, please contact support@quantumnous.com
    Define on the drawer too, because mobile sheets render outside the shell. */
 .workspace-shell,
 .workspace-sidebar {
-  --workspace-nav-background: #fff;
-  --workspace-nav-border: #e5e7eb;
-  --workspace-group-border: #eef0f4;
+  --workspace-nav-background: #fbfbfb;
+  --workspace-nav-border: #e8e8e8;
+  --workspace-group-border: #e8e8e8;
   --workspace-nav-text: #52525b;
   --workspace-nav-heading: #94a3b8;
   --workspace-nav-active: #2563eb;
@@ -47,6 +47,9 @@ For commercial licensing, please contact support@quantumnous.com
   background: color-mix(in oklch, var(--background) 92%, transparent);
   border-bottom: 1px solid var(--workspace-group-border);
   backdrop-filter: blur(12px);
+}
+:root:not(.dark) .workspace-shell > header {
+  background: var(--workspace-nav-background);
 }
 .workspace-shell > .workspace-header > div {
   padding-inline: 0;
@@ -84,6 +87,11 @@ For commercial licensing, please contact support@quantumnous.com
   height: 100%;
   padding-inline: 1.5rem;
 }
+.workspace-top-nav-divider {
+  height: 22px;
+  margin-inline-start: 16px;
+  border-inline-start: 1px solid var(--workspace-nav-border);
+}
 .workspace-shell > header nav {
   gap: 0.25rem;
 }
@@ -111,6 +119,69 @@ For commercial licensing, please contact support@quantumnous.com
 .workspace-sidebar [data-sidebar='content'] {
   padding: 0 0.75rem;
   overscroll-behavior: contain;
+}
+.workspace-sidebar .workspace-search-header {
+  padding: 12px 12px 0;
+}
+.workspace-sidebar .workspace-sidebar-search {
+  flex: none;
+  width: 100%;
+  height: 36px;
+  padding-inline: 12px 48px;
+  border: 1px solid var(--workspace-nav-border);
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--muted-foreground);
+  box-shadow: 0 1px 2px #00000005;
+}
+.workspace-sidebar .workspace-sidebar-search > svg {
+  left: 12px;
+}
+.workspace-sidebar .workspace-sidebar-search > span {
+  margin-inline-start: 24px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: color-mix(
+    in srgb,
+    var(--workspace-nav-border) 75%,
+    var(--workspace-nav-text)
+  );
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-sidebar .workspace-sidebar-search > kbd {
+  display: flex;
+  font-weight: 400;
+  color: color-mix(
+    in srgb,
+    var(--workspace-nav-border) 75%,
+    var(--workspace-nav-text)
+  );
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+}
+.workspace-search-header[data-compact='true'] .workspace-sidebar-search {
+  height: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.workspace-search-header[data-compact='true'] .workspace-sidebar-search > svg {
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 20px;
+  height: 20px;
+}
+.workspace-search-header[data-compact='true'] .workspace-sidebar-search > span,
+.workspace-search-header[data-compact='true'] .workspace-sidebar-search > kbd {
+  display: none;
+}
+.workspace-sidebar .workspace-sidebar-search:hover {
+  background: var(--workspace-nav-hover);
+  color: var(--workspace-nav-text);
 }
 .workspace-sidebar .workspace-nav-group {
   padding: 1.25rem 0 0.75rem;
@@ -142,6 +213,7 @@ For commercial licensing, please contact support@quantumnous.com
   padding-inline: 0.75rem;
   color: var(--workspace-nav-text);
   font-size: 0.875rem;
+  font-weight: 400;
   gap: 0.75rem;
 }
 .workspace-sidebar [data-sidebar='menu-button']:hover {
@@ -157,11 +229,16 @@ For commercial licensing, please contact support@quantumnous.com
   height: 1.25rem;
   stroke-width: 1.5;
 }
+/* Phosphor Light paths already include their outline; avoid adding a stroke. */
+.workspace-sidebar [data-sidebar='menu-button'] > svg:not(.lucide) {
+  stroke-width: 0;
+}
 .workspace-sidebar [data-sidebar='menu'] {
   gap: 0;
 }
 .group[data-collapsible='icon'] .workspace-sidebar [data-sidebar='content'] {
   padding-inline: 0.75rem;
+  padding-top: 0;
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -171,7 +248,7 @@ For commercial licensing, please contact support@quantumnous.com
 .group[data-collapsible='icon']
   .workspace-sidebar
   .workspace-nav-group:first-child {
-  padding-top: 1rem;
+  padding-top: 0;
 }
 .group[data-collapsible='icon'] .workspace-sidebar .workspace-nav-heading {
   display: none;
@@ -288,6 +365,56 @@ body {
   height: calc(100svh - var(--app-header-height));
 }
 
+/* Shared segmented navigation for dashboard views and task logs. */
+.workspace-shell .workspace-section-tabs {
+  --workspace-tab-background: #f3f3f3;
+  --workspace-tab-border: #ebebeb;
+  --workspace-tab-text: #737373;
+  --workspace-tab-active-background: #fff;
+  --workspace-tab-active-border: #d4d4d4;
+  --workspace-tab-active-text: #171717;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--workspace-tab-border);
+  border-radius: 10px;
+  background: var(--workspace-tab-background);
+}
+.workspace-shell .workspace-section-tabs > button,
+.workspace-shell .workspace-section-tabs [data-slot='tabs-trigger'] {
+  height: auto;
+  min-height: 32px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--workspace-tab-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  box-shadow: none;
+}
+.workspace-shell .workspace-section-tabs > button:hover,
+.workspace-shell .workspace-section-tabs [data-slot='tabs-trigger']:hover {
+  color: var(--workspace-tab-active-text);
+}
+.workspace-shell .workspace-section-tabs > button[data-active],
+.workspace-shell
+  .workspace-section-tabs
+  [data-slot='tabs-trigger'][data-active] {
+  border-color: var(--workspace-tab-active-border);
+  background: var(--workspace-tab-active-background);
+  color: var(--workspace-tab-active-text);
+  box-shadow: 0 1px 2px #0000001a;
+}
+.dark .workspace-shell .workspace-section-tabs {
+  --workspace-tab-background: var(--muted);
+  --workspace-tab-border: var(--border);
+  --workspace-tab-text: var(--muted-foreground);
+  --workspace-tab-active-background: var(--background);
+  --workspace-tab-active-border: var(--input);
+  --workspace-tab-active-text: var(--foreground);
+}
+
 /* Refine console tables without changing column widths or scroll behavior. */
 .workspace-shell [data-slot='table'] {
   --table-header: color-mix(in oklch, var(--muted) 65%, var(--background));
@@ -355,21 +482,10 @@ body {
   background-color: var(--table-header);
 }
 
-/* The grid belongs to the light workspace canvas, never to its surfaces. */
+/* Use one flat background across the light workspace canvas. */
 :root:not(.dark) .workspace-shell [data-slot='sidebar-inset'] {
-  background-color: #f8fafc;
-  background-image:
-    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
-    radial-gradient(
-      ellipse at 40% 0%,
-      rgba(59, 130, 246, 0.09),
-      transparent 65%
-    );
-  background-size:
-    32px 32px,
-    32px 32px,
-    100% 100%;
+  background-color: #fbfbfb;
+  background-image: none;
 }
 
 :root:not(.dark) .workspace-shell [data-slot='card'] {
@@ -391,7 +507,7 @@ body {
   background-color: var(--card);
 }
 
-/* Neutral translucent panels need an opaque base over the workspace grid.
+/* Neutral translucent panels need an opaque base over the workspace canvas.
    Match base utilities only, not hover/dark variants or status colors. */
 :root:not(.dark)
   .workspace-shell
@@ -462,4 +578,78 @@ body {
 }
 .workspace-flow-filters [data-slot='popover-trigger'] {
   min-height: 36px;
+}
+
+/* A continuous pager frame with neutral current-page text. */
+.joined-pagination {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--foreground);
+}
+.joined-pagination > :is(button, span) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+.joined-pagination > :is(button, span) + :is(button, span) {
+  border-left: 1px solid var(--border);
+}
+.joined-pagination > button:disabled {
+  opacity: 1;
+  color: color-mix(in oklch, var(--foreground) 15%, var(--background));
+}
+.joined-pagination > button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -3px;
+}
+.joined-pagination > .joined-pagination-current {
+  width: 42px;
+  background: transparent;
+}
+
+/* Overview cards use the page canvas, with clean borders in both themes.
+   Override the shared workspace rules that otherwise restore solid card fills. */
+.workspace-shell
+  [data-slot='overview-panels']
+  :is(div, section, article, ol, dl)[class*='rounded-']:not(
+    [data-slot='skeleton'],
+    [data-slot='icon-badge']
+  ) {
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none;
+}
+
+/* Remove the guide overlays and the balance panel's gradient fill. */
+.workspace-shell
+  [data-slot='overview-panels']
+  :is(
+    [class*='bg-[linear-gradient'],
+    [class*='bg-[radial-gradient'],
+    [class*='bg-linear-']
+  ) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+.workspace-shell
+  [data-slot='overview-panels']
+  a.rounded-xl.border:not(:focus-visible) {
+  background-color: transparent;
+  box-shadow: none;
 }

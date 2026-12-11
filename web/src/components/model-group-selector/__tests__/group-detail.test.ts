@@ -53,4 +53,22 @@ describe('model group selector group detail', () => {
       'No ratio'
     )
   })
+
+  test.each([
+    ['zh-CN', '适合日常对话'],
+    ['en-US', 'For everyday chat'],
+  ])('selects the %s administrator description', (language, expected) => {
+    expect(
+      formatGroupDetail(
+        {
+          desc: JSON.stringify({
+            zhCN: '适合日常对话',
+            en: 'For everyday chat',
+          }),
+        },
+        (key) => key,
+        language
+      )
+    ).toBe(expected)
+  })
 })

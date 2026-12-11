@@ -63,10 +63,12 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
+import { useGroupLabel } from '@/hooks/use-group-label'
 import { useStatus } from '@/hooks/use-status'
 import { getUserModels, getUserGroups } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { handleServerError } from '@/lib/handle-server-error'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import {
   requireServerSuccess,
   translateServerText,
@@ -106,7 +108,8 @@ export function ApiKeysMutateDrawer({
   onOpenChange,
   currentRow,
 }: ApiKeyMutateDrawerProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const groupLabel = useGroupLabel()
   const isUpdate = !!currentRow
   const currentRowId = currentRow?.id
   const { triggerRefresh } = useApiKeys()
@@ -166,11 +169,16 @@ export function ApiKeysMutateDrawer({
     () =>
       Object.entries(groupsData?.data || {}).map(([key, info]) => ({
         value: key,
-        label: key,
-        desc: info.desc ? translateServerText(t, info.desc) : key,
+        label: groupLabel(key),
+        desc: info.desc
+          ? translateServerText(
+              t,
+              resolveLocalizedDescription(info.desc, i18n.language)
+            )
+          : '',
         ratio: info.ratio,
       })),
-    [groupsData, t]
+    [groupsData, t, i18n.language, groupLabel]
   )
   const backendHasAuto = groups.some((g) => g.value === 'auto')
   const availableAutoGroupNames = useMemo(

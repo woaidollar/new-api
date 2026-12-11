@@ -37,6 +37,7 @@ import { Button } from '@/components/ui/button'
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -207,6 +208,16 @@ export function VendorMutateDialog(props: {
                             <FormControl>
                               <Textarea rows={4} {...field} />
                             </FormControl>
+                            <FormDescription>
+                              {t(
+                                'Enter plain text or a JSON object using zhCN, zhTW, en, fr, ru, ja, vi. Optional default sets the fallback; otherwise English, Simplified Chinese, then another translation is used.'
+                              )}
+                              <code className='mt-1 block break-words'>
+                                {
+                                  '{"zhCN":"中文介绍","en":"English description"}'
+                                }
+                              </code>
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}

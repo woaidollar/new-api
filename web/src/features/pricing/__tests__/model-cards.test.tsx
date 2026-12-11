@@ -19,6 +19,8 @@ For commercial licensing, please contact support@quantumnous.com
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { createInstance } from 'i18next'
+import { I18nextProvider } from 'react-i18next'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createJSONStorage } from 'zustand/middleware'
 
@@ -31,8 +33,13 @@ import {
 import { CachedPriceCell } from '../components/cached-price-cell'
 import { ModelCard } from '../components/model-card'
 import { ModelCardGrid } from '../components/model-card-grid'
+import { ModelDetailsContent } from '../components/model-details'
 import { ModelPerfBadge } from '../components/model-perf-badge'
+import { extractAllTags } from '../lib/filters'
 import type { PricingModel } from '../types'
+
+// The chart renderer requires a browser canvas; descriptions do not use it.
+vi.mock('@visactor/react-vchart', () => ({ VChart: () => null }))
 
 function pricingModel(overrides: Partial<PricingModel> = {}): PricingModel {
   return {
@@ -82,6 +89,109 @@ afterEach(() => {
 })
 
 describe('model cards', () => {
+  it('keeps model detail tabs full-width and switches the active section', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ModelDetailsContent
+          model={pricingModel()}
+          groupRatio={{ default: 1, premium: 3 }}
+          usableGroup={{}}
+          endpointMap={{}}
+          autoGroups={[]}
+          priceRate={1}
+          usdExchangeRate={1}
+          tokenUnit='M'
+        />
+      </QueryClientProvider>
+    )
+
+    const tabs = screen.getByRole('tablist')
+    expect(tabs).toHaveClass('model-details-tabs-list', 'w-full')
+    const pricingTab = within(tabs).getByRole('tab', {
+      name: 'Pricing and description',
+    })
+    const performanceTab = within(tabs).getByRole('tab', {
+      name: 'Performance',
+    })
+    expect(pricingTab).toHaveAttribute('aria-selected', 'true')
+    await userEvent.setup().click(performanceTab)
+    expect(performanceTab).toHaveAttribute('aria-selected', 'true')
+  })
+
+  it('updates an open detail view and uses the vendor translation when the model has no introduction', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'en',
+      fallbackLng: 'en',
+      resources: { en: { translation: {} } },
+    })
+    const model = pricingModel({
+      vendor_description: JSON.stringify({
+        en: 'Vendor introduction',
+        zhTW: '供應商介紹',
+      }),
+    })
+    render(
+      <QueryClientProvider client={queryClient}>
+        <I18nextProvider i18n={language}>
+          <ModelDetailsContent
+            model={model}
+            groupRatio={{ default: 1 }}
+            usableGroup={{}}
+            endpointMap={{}}
+            autoGroups={[]}
+            priceRate={1}
+            usdExchangeRate={1}
+            tokenUnit='M'
+          />
+        </I18nextProvider>
+      </QueryClientProvider>
+    )
+    expect(screen.getByText('Vendor introduction')).toBeVisible()
+    await act(async () => {
+      await language.changeLanguage('zhTW')
+    })
+    expect(screen.getByText('供應商介紹')).toBeVisible()
+    expect(screen.queryByText('Vendor introduction')).not.toBeInTheDocument()
+  })
+
+  it('updates the visible description when language changes without replacing model data', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'en',
+      fallbackLng: 'en',
+      resources: { en: { translation: {} } },
+    })
+    const model = pricingModel({
+      description: JSON.stringify({
+        en: 'English model introduction',
+        zhCN: '中文模型介绍',
+        ja: '日本語のモデル紹介',
+      }),
+    })
+    render(
+      <I18nextProvider i18n={language}>
+        <ModelCard model={model} onClick={vi.fn()} />
+      </I18nextProvider>
+    )
+    expect(screen.getByText('English model introduction')).toBeVisible()
+    await act(async () => {
+      await language.changeLanguage('zhCN')
+    })
+    expect(screen.getByText('中文模型介绍')).toBeVisible()
+    expect(
+      screen.queryByText('English model introduction')
+    ).not.toBeInTheDocument()
+    await act(async () => {
+      await language.changeLanguage('ja')
+    })
+    expect(screen.getByText('日本語のモデル紹介')).toBeVisible()
+    await act(async () => {
+      await language.changeLanguage('fr')
+    })
+    expect(screen.getByText('English model introduction')).toBeVisible()
+  })
+
   it('shows separate generic and image cache prices including a free image cache', () => {
     render(
       <CachedPriceCell
@@ -191,11 +301,157 @@ describe('model cards', () => {
     const request = vi.spyOn(api, 'get')
     render(
       <QueryClientProvider client={queryClient}>
-        <ModelCardGrid models={[pricingModel()]} onModelClick={vi.fn()} />
+        <ModelCardGrid
+          appearance='marketplace'
+          models={[pricingModel()]}
+          onModelClick={vi.fn()}
+        />
       </QueryClientProvider>
     )
     expect(screen.getByRole('heading', { name: 'example-model' })).toBeVisible()
     expect(request).not.toHaveBeenCalled()
+  })
+
+  it('translates marketplace capability tags and keeps context-size tags literal', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'zhCN',
+      resources: {
+        zhCN: { translation: { '1M': '1个月', Reasoning: '推理' } },
+      },
+    })
+    render(
+      <I18nextProvider i18n={language}>
+        <ModelCard
+          appearance='marketplace'
+          model={pricingModel({ tags: 'reasoning,1M' })}
+          onClick={vi.fn()}
+        />
+      </I18nextProvider>
+    )
+    expect(screen.getByText('1M')).toBeVisible()
+    expect(screen.getByText('推理')).toBeVisible()
+    expect(screen.queryByText('1个月')).not.toBeInTheDocument()
+  })
+
+  it('translates Chinese video and image tags in simplified, traditional, and English', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'zhCN',
+      resources: {
+        zhCN: { translation: { Video: '视频', Image: '图片' } },
+        zhTW: { translation: { Video: '影片', Image: '圖片' } },
+        en: { translation: { Video: 'Video', Image: 'Image' } },
+      },
+    })
+    render(
+      <I18nextProvider i18n={language}>
+        <ModelCard
+          appearance='marketplace'
+          model={pricingModel({ tags: '视频,图片' })}
+          onClick={vi.fn()}
+        />
+      </I18nextProvider>
+    )
+
+    expect(screen.getByText('视频')).toBeVisible()
+    expect(screen.getByText('图片')).toBeVisible()
+    await act(() => language.changeLanguage('zhTW'))
+    expect(screen.getByText('影片')).toBeVisible()
+    expect(screen.getByText('圖片')).toBeVisible()
+    await act(() => language.changeLanguage('en'))
+    expect(screen.getByText('Video')).toBeVisible()
+    expect(screen.getByText('Image')).toBeVisible()
+  })
+
+  it('uses English model tag labels when the interface language is unsupported', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'fr',
+      fallbackLng: 'en',
+      resources: {
+        en: { translation: { Audio: 'Audio', Reasoning: 'Reasoning' } },
+        fr: { translation: { Reasoning: 'Raisonnement' } },
+      },
+    })
+    render(
+      <I18nextProvider i18n={language}>
+        <ModelCard
+          appearance='marketplace'
+          model={pricingModel({ tags: 'reasoning,音频' })}
+          onClick={vi.fn()}
+        />
+      </I18nextProvider>
+    )
+    expect(screen.getByText('Reasoning')).toBeVisible()
+    expect(screen.getByText('Audio')).toBeVisible()
+    expect(screen.queryByText('Raisonnement')).not.toBeInTheDocument()
+  })
+
+  it('hides deprecated tags from marketplace cards and available tag filters', async () => {
+    const language = createInstance()
+    await language.init({
+      lng: 'en',
+      resources: { en: { translation: { Deprecated: 'Deprecated' } } },
+    })
+    const model = pricingModel({ tags: 'reasoning,Deprecated,1M' })
+    render(
+      <I18nextProvider i18n={language}>
+        <ModelCard appearance='marketplace' model={model} onClick={vi.fn()} />
+      </I18nextProvider>
+    )
+
+    expect(screen.getByText('Reasoning')).toBeVisible()
+    expect(screen.getByText('1M')).toBeVisible()
+    expect(screen.queryByText('Deprecated')).not.toBeInTheDocument()
+    expect(extractAllTags([model])).toEqual(['1m', 'reasoning'])
+  })
+
+  it('uses the first supported selected group for marketplace prices and opens model details', async () => {
+    const openDetails = vi.fn()
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ModelCardGrid
+          appearance='marketplace'
+          models={[pricingModel({ cache_ratio: 0 })]}
+          selectedGroups={['unavailable', 'premium']}
+          showRechargePrice
+          priceRate={3}
+          usdExchangeRate={6}
+          tokenUnit='M'
+          onModelClick={openDetails}
+        />
+      </QueryClientProvider>
+    )
+    expect(screen.getByText('Input').parentElement).toHaveTextContent(
+      /\$3\s*\/\s*1M/
+    )
+    expect(screen.getByText('Output').parentElement).toHaveTextContent(
+      /\$9\s*\/\s*1M/
+    )
+    expect(screen.getByText('Cached').parentElement).toHaveTextContent(
+      /\$0\s*\/\s*1M/
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Details' }))
+    expect(openDetails).toHaveBeenCalledWith('example-model')
+  })
+
+  it('replaces the marketplace dynamic billing label with the current period label for time-based prices', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-09-07T08:59:59+08:00'))
+    render(
+      <ModelCard
+        appearance='marketplace'
+        model={pricingModel({
+          billing_mode: 'tiered_expr',
+          billing_expr:
+            'hour("Asia/Shanghai") >= 9 && hour("Asia/Shanghai") < 12 ? tier("peak", p * 3 + c * 9) : tier("off_peak", p * 1.5 + c * 4.5)',
+        })}
+        onClick={vi.fn()}
+      />
+    )
+    expect(screen.getAllByText('Current period price')).toHaveLength(1)
+    expect(screen.queryByText('Dynamic Pricing')).not.toBeInTheDocument()
   })
 
   it('keeps group, endpoint and tag overflow counts with their own metadata', () => {
@@ -542,25 +798,36 @@ describe('model cards', () => {
     expect(onModelClick).toHaveBeenLastCalledWith('example-model')
   })
 
-  it('paginates the model cards and disables navigation at both boundaries', async () => {
-    const models = Array.from({ length: 21 }, (_, index) =>
-      pricingModel({ id: index + 1, model_name: `model-${index + 1}` })
-    )
-    const user = userEvent.setup()
-    render(
-      <QueryClientProvider client={queryClient}>
-        <ModelCardGrid models={models} onModelClick={vi.fn()} />
-      </QueryClientProvider>
-    )
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
-    await user.click(screen.getByRole('button', { name: 'Next page' }))
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: 'model-21' })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Previous page' }))
-    expect(screen.getByRole('heading', { name: 'model-1' })).toBeVisible()
-  })
+  it.each([undefined, 'marketplace'] as const)(
+    'paginates %s model cards and disables navigation at both boundaries',
+    async (appearance) => {
+      const models = Array.from({ length: 21 }, (_, index) =>
+        pricingModel({ id: index + 1, model_name: `model-${index + 1}` })
+      )
+      const user = userEvent.setup()
+      render(
+        <QueryClientProvider client={queryClient}>
+          <ModelCardGrid
+            appearance={appearance}
+            models={models}
+            onModelClick={vi.fn()}
+          />
+        </QueryClientProvider>
+      )
+      const previousLabel =
+        appearance === 'marketplace' ? 'Go to previous page' : 'Previous page'
+      const nextLabel =
+        appearance === 'marketplace' ? 'Go to next page' : 'Next page'
+      expect(screen.getByRole('button', { name: previousLabel })).toBeDisabled()
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(20)
+      await user.click(screen.getByRole('button', { name: nextLabel }))
+      expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
+      expect(screen.getByRole('heading', { name: 'model-21' })).toBeVisible()
+      expect(screen.getByRole('button', { name: nextLabel })).toBeDisabled()
+      await user.click(screen.getByRole('button', { name: previousLabel }))
+      expect(screen.getByRole('heading', { name: 'model-1' })).toBeVisible()
+    }
+  )
 
   it('switches the card grid to three columns at the xl breakpoint instead of 2xl', () => {
     queryClient.setQueryData(['perf-metrics-summary', 24, ['example-model']], {
@@ -733,21 +1000,33 @@ describe('model cards', () => {
   })
 })
 
-it('switches a card from prices to configured ratios, preserving a free cache ratio', () => {
-  const model = pricingModel({
-    model_ratio: 2,
-    completion_ratio: 3,
-    cache_ratio: 0,
-  })
-  const { rerender } = render(<ModelCard model={model} onClick={vi.fn()} />)
-  expect(screen.queryByLabelText('Pricing Ratios')).not.toBeInTheDocument()
-  rerender(<ModelCard model={model} onClick={vi.fn()} showRatios />)
-  const ratios = screen.getByLabelText('Pricing Ratios')
-  expect(within(ratios).getByText('2×')).toBeVisible()
-  expect(within(ratios).getByText('3×')).toBeVisible()
-  expect(within(ratios).getByText('0×')).toBeVisible()
-  expect(within(ratios).queryByText(/\$/)).not.toBeInTheDocument()
-})
+it.each([undefined, 'marketplace'] as const)(
+  'switches %s cards from prices to configured ratios, preserving a free cache ratio',
+  (appearance) => {
+    const model = pricingModel({
+      model_ratio: 2,
+      completion_ratio: 3,
+      cache_ratio: 0,
+    })
+    const { rerender } = render(
+      <ModelCard appearance={appearance} model={model} onClick={vi.fn()} />
+    )
+    expect(screen.queryByLabelText('Pricing Ratios')).not.toBeInTheDocument()
+    rerender(
+      <ModelCard
+        appearance={appearance}
+        model={model}
+        onClick={vi.fn()}
+        showRatios
+      />
+    )
+    const ratios = screen.getByLabelText('Pricing Ratios')
+    expect(within(ratios).getByText('2×')).toBeVisible()
+    expect(within(ratios).getByText('3×')).toBeVisible()
+    expect(within(ratios).getByText('0×')).toBeVisible()
+    expect(within(ratios).queryByText(/\$/)).not.toBeInTheDocument()
+  }
+)
 
 it('does not present legacy ratios as expression pricing', () => {
   render(

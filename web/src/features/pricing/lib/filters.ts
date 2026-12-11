@@ -36,6 +36,7 @@ import {
   isUnconfiguredTaskUsageModel,
 } from './dynamic-price'
 import { isTokenBasedModel } from './model-helpers'
+import { isDeprecatedModelTag } from './model-tag-label'
 import { withBasePricing } from './plugin-pricing'
 import { calculateTokenPrice } from './price'
 
@@ -307,9 +308,11 @@ export function extractAllTags(models: PricingModel[]): string[] {
   models.forEach((model) => {
     if (model.tags) {
       const tags = parseTags(model.tags)
-      tags.forEach((tag) => {
-        tagSet.add(tag.toLowerCase())
-      })
+      tags
+        .filter((tag) => !isDeprecatedModelTag(tag))
+        .forEach((tag) => {
+          tagSet.add(tag.toLowerCase())
+        })
     }
   })
 

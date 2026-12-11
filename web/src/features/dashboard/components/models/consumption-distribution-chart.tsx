@@ -132,7 +132,7 @@ export function ConsumptionDistributionChart(
           </span>
         </div>
 
-        <div className='bg-muted/60 inline-flex h-7 w-full overflow-x-auto rounded-lg border p-0.5 sm:h-8 sm:w-auto'>
+        <div className='workspace-section-tabs inline-flex max-w-full flex-wrap items-center'>
           {CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map((item) => {
             const Icon = CHART_TYPE_ICONS[item.value]
             return (
@@ -140,11 +140,9 @@ export function ConsumptionDistributionChart(
                 key={item.value}
                 type='button'
                 onClick={() => setChartType(item.value)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors ${
-                  chartType === item.value
-                    ? 'bg-background text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                }`}
+                aria-pressed={chartType === item.value}
+                data-active={chartType === item.value || undefined}
+                className='inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap'
               >
                 <Icon className='size-3.5' />
                 {t(item.labelKey)}

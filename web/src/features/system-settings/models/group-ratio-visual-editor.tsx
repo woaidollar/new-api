@@ -79,8 +79,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { Textarea } from '@/components/ui/textarea'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatNumber } from '@/lib/format'
+import { parseGroupDisplayNames } from '@/lib/group-display-names'
+import {
+  isValidLocalizedDescription,
+  resolveLocalizedDescription,
+} from '@/lib/localized-description'
 
 import { safeJsonParse } from '../utils/json-parser'
 import { GroupSpecialUsableRulesEditor } from './group-special-usable-editor'
@@ -96,6 +102,7 @@ type GroupRatioVisualEditorProps = {
   onSectionChange: (section: GroupSettingsSection) => void
   defaultUseAutoGroupField: ReactNode
   groupRatio: string
+  groupDisplayNames: string
   topupGroupRatio: string
   userUsableGroups: string
   groupGroupRatio: string
@@ -112,6 +119,7 @@ type GroupPricingRow = {
   topupRatio: string
   selectable: boolean
   description: string
+  displayName: string
 }
 
 type RegistryEntry = {
@@ -159,25 +167,34 @@ function parseNestedRatioMap(
 function buildGroupPricingRows(
   groupRatio: string,
   userUsableGroups: string,
-  topupGroupRatio: string
+  topupGroupRatio: string,
+  groupDisplayNames: string
 ): GroupPricingRow[] {
   const ratioMap = parseRatioMap(groupRatio)
   const usableMap = parseUsableMap(userUsableGroups)
   const topupMap = parseRatioMap(topupGroupRatio)
+  const displayNames = parseGroupDisplayNames(groupDisplayNames) ?? {}
   const names = new Set([
     ...Object.keys(ratioMap),
     ...Object.keys(usableMap),
     ...Object.keys(topupMap),
   ])
 
-  return [...names].map((name) => ({
-    _id: createGroupPricingId(),
-    name,
-    ratio: String(normalizeRatio(ratioMap[name])),
-    topupRatio: Object.hasOwn(topupMap, name) ? String(topupMap[name]) : '',
-    selectable: Object.hasOwn(usableMap, name),
-    description: String(usableMap[name] ?? ''),
-  }))
+  return [...names].map((name) => {
+    const displayName = displayNames[name]
+    let displayNameValue = ''
+    if (typeof displayName === 'string') displayNameValue = displayName
+    else if (displayName) displayNameValue = JSON.stringify(displayName)
+    return {
+      _id: createGroupPricingId(),
+      name,
+      ratio: String(normalizeRatio(ratioMap[name])),
+      topupRatio: Object.hasOwn(topupMap, name) ? String(topupMap[name]) : '',
+      selectable: Object.hasOwn(usableMap, name),
+      description: String(usableMap[name] ?? ''),
+      displayName: displayNameValue,
+    }
+  })
 }
 
 function serializeGroupPricingRows(rows: GroupPricingRow[]) {
@@ -205,24 +222,75 @@ function serializeGroupPricingRows(rows: GroupPricingRow[]) {
   }
 }
 
-function groupPricingSignature(rows: GroupPricingRow[]): string {
+function groupPricingSignature(
+  rows: GroupPricingRow[],
+  groupDisplayNames: string
+): string {
   const serialized = serializeGroupPricingRows(rows)
+  const displayNames =
+    parseGroupDisplayNames(
+      serializeGroupDisplayNames(rows, groupDisplayNames)
+    ) ?? {}
   return JSON.stringify({
     groupRatio: parseRatioMap(serialized.GroupRatio),
     userUsableGroups: parseUsableMap(serialized.UserUsableGroups),
     topupGroupRatio: parseRatioMap(serialized.TopupGroupRatio),
+    groupDisplayNames: Object.fromEntries(
+      Object.entries(displayNames).sort(([left], [right]) =>
+        left.localeCompare(right)
+      )
+    ),
   })
+}
+
+function serializeGroupDisplayNames(
+  rows: GroupPricingRow[],
+  existing: string
+): string {
+  const labels: Record<string, string | Record<string, string>> = {
+    ...parseGroupDisplayNames(existing),
+  }
+  for (const row of rows) {
+    const name = row.name.trim()
+    const label = (row.displayName ?? '').trim()
+    if (!name) continue
+    if (!label) {
+      delete labels[name]
+      continue
+    }
+    if (label.startsWith('{')) {
+      try {
+        const parsed: unknown = JSON.parse(label)
+        labels[name] =
+          parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? (parsed as Record<string, string>)
+            : label
+      } catch {
+        labels[name] = label
+      }
+    } else {
+      labels[name] = label
+    }
+  }
+  return JSON.stringify(labels, null, 2)
 }
 
 function sourceGroupPricingSignature(
   groupRatio: string,
   userUsableGroups: string,
-  topupGroupRatio: string
+  topupGroupRatio: string,
+  groupDisplayNames: string
 ): string {
+  const displayNames = parseGroupDisplayNames(groupDisplayNames) ?? {}
   return JSON.stringify({
     groupRatio: parseRatioMap(groupRatio),
     userUsableGroups: parseUsableMap(userUsableGroups),
     topupGroupRatio: parseRatioMap(topupGroupRatio),
+    groupDisplayNames: Object.fromEntries(
+      Object.entries(displayNames).sort(([left], [right]) =>
+        left.localeCompare(right)
+      )
+    ),
   })
 }
 
@@ -271,6 +339,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
   onSectionChange,
   defaultUseAutoGroupField,
   groupRatio,
+  groupDisplayNames,
   topupGroupRatio,
   userUsableGroups,
   groupGroupRatio,
@@ -368,6 +437,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
       <TabsContent value='pricing' keepMounted>
         <GroupPricingTable
           groupRatio={groupRatio}
+          groupDisplayNames={groupDisplayNames}
           userUsableGroups={userUsableGroups}
           topupGroupRatio={topupGroupRatio}
           onChange={onChange}
@@ -473,6 +543,7 @@ export const GroupRatioVisualEditor = memo(function GroupRatioVisualEditor({
 
 type GroupPricingTableProps = {
   groupRatio: string
+  groupDisplayNames: string
   userUsableGroups: string
   topupGroupRatio: string
   onChange: (field: string, value: string) => void
@@ -481,6 +552,7 @@ type GroupPricingTableProps = {
 
 function GroupPricingTable({
   groupRatio,
+  groupDisplayNames,
   userUsableGroups,
   topupGroupRatio,
   onChange,
@@ -489,26 +561,36 @@ function GroupPricingTable({
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [rows, setRows] = useState<GroupPricingRow[]>(() =>
-    buildGroupPricingRows(groupRatio, userUsableGroups, topupGroupRatio)
+    buildGroupPricingRows(
+      groupRatio,
+      userUsableGroups,
+      topupGroupRatio,
+      groupDisplayNames
+    )
   )
 
   useEffect(() => {
     const incomingSignature = sourceGroupPricingSignature(
       groupRatio,
       userUsableGroups,
-      topupGroupRatio
+      topupGroupRatio,
+      groupDisplayNames
     )
     setRows((currentRows) => {
-      if (groupPricingSignature(currentRows) === incomingSignature) {
+      if (
+        groupPricingSignature(currentRows, groupDisplayNames) ===
+        incomingSignature
+      ) {
         return currentRows
       }
       return buildGroupPricingRows(
         groupRatio,
         userUsableGroups,
-        topupGroupRatio
+        topupGroupRatio,
+        groupDisplayNames
       )
     })
-  }, [groupRatio, userUsableGroups, topupGroupRatio])
+  }, [groupRatio, userUsableGroups, topupGroupRatio, groupDisplayNames])
 
   const emitRows = useCallback(
     (nextRows: GroupPricingRow[]) => {
@@ -517,8 +599,12 @@ function GroupPricingTable({
       onChange('GroupRatio', serialized.GroupRatio)
       onChange('UserUsableGroups', serialized.UserUsableGroups)
       onChange('TopupGroupRatio', serialized.TopupGroupRatio)
+      onChange(
+        'GroupDisplayNames',
+        serializeGroupDisplayNames(nextRows, groupDisplayNames)
+      )
     },
-    [onChange]
+    [groupDisplayNames, onChange]
   )
 
   const updateRow = useCallback(
@@ -551,6 +637,7 @@ function GroupPricingTable({
         topupRatio: '',
         selectable: true,
         description: '',
+        displayName: '',
       },
       ...rows,
     ])
@@ -591,7 +678,7 @@ function GroupPricingTable({
             <CardTitle>{t('Pricing groups')}</CardTitle>
             <CardDescription>
               {t(
-                'All group names live here. Ratio applies when calls are billed as this group; top-up ratio applies to users whose account is in this group.'
+                'Keep the group identifier for billing and routing. Enter its translated display name in the same row; the description stays separate.'
               )}
             </CardDescription>
           </div>
@@ -600,6 +687,12 @@ function GroupPricingTable({
             {t('Add group')}
           </Button>
         </div>
+        <p className='text-muted-foreground text-sm'>
+          {t(
+            'Display names and descriptions accept plain text or language JSON. For a display name, enter {{example}} in that group row.',
+            { example: '{"zhCN":"专用线路","en":"Dedicated route"}' }
+          )}
+        </p>
       </CardHeader>
       <CardContent>
         <div className='flex min-w-0 flex-col gap-4'>
@@ -658,14 +751,28 @@ function GroupPricingTable({
                 header: t('Group name'),
                 className: 'min-w-40',
                 cell: (row) => (
-                  <Input
-                    value={row.name}
-                    aria-label={t('Group name')}
-                    onChange={(event) =>
-                      updateRow(row._id, 'name', event.target.value)
-                    }
-                    aria-invalid={duplicateNames.includes(row.name.trim())}
-                  />
+                  <div className='min-w-48 space-y-2'>
+                    <Input
+                      value={row.name}
+                      aria-label={t('Group name')}
+                      onChange={(event) =>
+                        updateRow(row._id, 'name', event.target.value)
+                      }
+                      aria-invalid={duplicateNames.includes(row.name.trim())}
+                    />
+                    <Textarea
+                      rows={2}
+                      value={row.displayName}
+                      aria-label={t('Display name translations')}
+                      placeholder='{"zhCN":"新建分组","en":"New group"}'
+                      aria-invalid={
+                        !isValidLocalizedDescription(row.displayName)
+                      }
+                      onChange={(event) =>
+                        updateRow(row._id, 'displayName', event.target.value)
+                      }
+                    />
+                  </div>
                 ),
               },
               {
@@ -725,7 +832,11 @@ function GroupPricingTable({
                 className: 'min-w-56',
                 cell: (row) =>
                   row.selectable ? (
-                    <Input
+                    <Textarea
+                      rows={3}
+                      aria-invalid={
+                        !isValidLocalizedDescription(row.description)
+                      }
                       value={row.description}
                       aria-label={t('Group description')}
                       placeholder={t('Group description')}
@@ -1285,7 +1396,7 @@ function parseSpecialGroupKey(rawKey: string): {
 }
 
 function GroupDetailSheet(props: GroupDetailSheetProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const name = props.groupName
 
   const detail = useMemo(() => {
@@ -1395,7 +1506,10 @@ function GroupDetailSheet(props: GroupDetailSheetProps) {
                       {t('Description')}
                     </dt>
                     <dd className='text-right font-medium'>
-                      {detail.description}
+                      {resolveLocalizedDescription(
+                        detail.description,
+                        i18n.language
+                      )}
                     </dd>
                   </div>
                 )}

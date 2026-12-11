@@ -30,7 +30,11 @@ import { DataTablePagination } from '../pagination'
 const rows = [{ id: 1 }, { id: 2 }, { id: 3 }]
 const emptyRows: { id: number }[] = []
 
-function Fixture(props: { empty?: boolean; compact?: boolean }) {
+function Fixture(props: {
+  empty?: boolean
+  compact?: boolean
+  joined?: boolean
+}) {
   const table = useReactTable({
     data: props.empty ? emptyRows : rows,
     columns: [{ accessorKey: 'id' }],
@@ -38,8 +42,42 @@ function Fixture(props: { empty?: boolean; compact?: boolean }) {
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize: 2 } },
   })
-  return <DataTablePagination table={table} compact={props.compact} />
+  return (
+    <DataTablePagination
+      table={table}
+      compact={props.compact}
+      joined={props.joined}
+    />
+  )
 }
+it('joined controls keep a neutral current page and navigate to first and last pages', async () => {
+  render(<Fixture joined />)
+  const user = userEvent.setup()
+  const current = screen.getByText('1', { selector: '[aria-current="page"]' })
+  expect(current).toHaveClass('joined-pagination-current')
+  expect(
+    screen.getByRole('button', { name: 'Go to first page' })
+  ).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Go to last page' }))
+  expect(current).toHaveTextContent('2')
+  expect(screen.getByRole('button', { name: 'Go to next page' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Go to first page' }))
+  expect(current).toHaveTextContent('1')
+})
+it('joined controls show page one and disable all navigation for empty data', () => {
+  render(<Fixture joined empty />)
+  expect(
+    screen.getByText('1', { selector: '[aria-current="page"]' })
+  ).toBeVisible()
+  for (const name of [
+    'Go to first page',
+    'Go to previous page',
+    'Go to next page',
+    'Go to last page',
+  ]) {
+    expect(screen.getByRole('button', { name })).toBeDisabled()
+  }
+})
 it('moves between pages in compact mode and disables the boundary actions', async () => {
   const user = userEvent.setup()
   render(<Fixture compact />)

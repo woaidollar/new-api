@@ -22,6 +22,7 @@ export default defineConfig(({ envMode }) => {
       { target: serverUrl, changeOrigin: true },
     ])
   ) as Record<string, { target: string; changeOrigin: boolean }>
+  devProxy['/docs'] = { target: 'http://127.0.0.1:4174', changeOrigin: true }
 
   return {
     plugins: [pluginReact(), pluginTailwindcss({ optimize: false })],

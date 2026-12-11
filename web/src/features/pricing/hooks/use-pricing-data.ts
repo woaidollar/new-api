@@ -23,9 +23,21 @@ import { useStatus } from '@/hooks/use-status'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getPricing } from '../api'
+import { fetchDailyUsdCnyRate } from '../lib/daily-exchange-rate'
+
+const DAILY_RATE_REFRESH_INTERVAL = 24 * 60 * 60 * 1000
 
 export function usePricingData(enabled = true) {
   const { status } = useStatus()
+  const { data: dailyUsdCnyRate } = useQuery({
+    queryKey: ['pricing', 'daily-usd-cny-rate'],
+    queryFn: fetchDailyUsdCnyRate,
+    staleTime: DAILY_RATE_REFRESH_INTERVAL,
+    gcTime: 7 * DAILY_RATE_REFRESH_INTERVAL,
+    refetchInterval: DAILY_RATE_REFRESH_INTERVAL,
+    enabled,
+    retry: 1,
+  })
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['pricing'],
@@ -43,6 +55,7 @@ export function usePricingData(enabled = true) {
     () => Math.max((status?.usd_exchange_rate as number) ?? priceRate, 0.001),
     [status?.usd_exchange_rate, priceRate]
   )
+  const benchmarkUsdExchangeRate = dailyUsdCnyRate?.rate ?? usdExchangeRate
 
   const models = useMemo(() => {
     if (!data?.data || !data?.vendors) return []
@@ -64,11 +77,22 @@ export function usePricingData(enabled = true) {
     })
   }, [data])
 
+  const usableGroup = useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(data?.usable_group ?? {}).map(([group, desc]) => [
+          group,
+          { desc, ratio: data?.group_ratio?.[group] ?? 1 },
+        ])
+      ),
+    [data]
+  )
+
   return {
     models,
     vendors: data?.vendors ?? [],
     groupRatio: data?.group_ratio ?? {},
-    usableGroup: data?.usable_group ?? {},
+    usableGroup,
     endpointMap: data?.supported_endpoint ?? {},
     autoGroups: data?.auto_groups ?? [],
     modelOrder: data?.model_order,
@@ -77,5 +101,7 @@ export function usePricingData(enabled = true) {
     refetch,
     priceRate,
     usdExchangeRate,
+    benchmarkUsdExchangeRate,
+    benchmarkUsdExchangeRateDate: dailyUsdCnyRate?.date,
   }
 }

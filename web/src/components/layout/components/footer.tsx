@@ -35,6 +35,7 @@ interface FooterColumnProps {
 }
 
 interface FooterProps {
+  home?: boolean
   logo?: string
   name?: string
   columns?: FooterColumnProps[]
@@ -53,12 +54,12 @@ function FooterLinkItem(props: { link: FooterLink }) {
   const isExternal = props.link.href.startsWith('http')
   const label = t(props.link.text)
 
-  if (isExternal) {
+  if (isExternal || props.link.href.startsWith('#')) {
     return (
       <a
         href={props.link.href}
-        target='_blank'
-        rel='noopener noreferrer'
+        target={isExternal ? '_blank' : undefined}
+        rel={isExternal ? 'noopener noreferrer' : undefined}
         className='text-muted-foreground hover:text-foreground text-sm transition-colors duration-200'
       >
         {label}
@@ -151,6 +152,7 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
 
 export function Footer(props: FooterProps) {
   const { t } = useTranslation()
+  const { status } = useStatus()
   const {
     systemName,
     logo: systemLogo,
@@ -221,6 +223,108 @@ export function Footer(props: FooterProps) {
   )
 
   const displayColumns = props.columns ?? fallbackColumns
+
+  if (props.home) {
+    const docs =
+      typeof status?.docs_link === 'string' && status.docs_link
+        ? status.docs_link
+        : '#'
+    const columns = [
+      {
+        title: t('Products'),
+        links: [
+          { text: t('Model marketplace'), href: '/pricing' },
+          { text: t('Model reputation monitor'), href: '#' },
+          { text: t('Official service status'), href: '/status' },
+          { text: t('Dashboard'), href: '/dashboard/overview' },
+        ],
+      },
+      {
+        title: t('User guide'),
+        links: [
+          { text: t('Getting started'), href: docs },
+          { text: t('Help center'), href: '#' },
+          { text: t('About') + ' ' + displayName, href: '/about' },
+          { text: t('Troubleshooting'), href: '#' },
+        ],
+      },
+      {
+        title: t('Company and terms'),
+        links: [
+          { text: t('About') + ' ' + displayName, href: '/about' },
+          { text: t('Contact us'), href: '#contact' },
+          {
+            text: t('User Agreement'),
+            href: status?.user_agreement_enabled ? '/user-agreement' : '#',
+          },
+          {
+            text: t('Privacy Policy'),
+            href: status?.privacy_policy_enabled ? '/privacy-policy' : '#',
+          },
+          { text: t('Usage policy'), href: '#' },
+          { text: t('Service-specific terms'), href: '#' },
+        ],
+      },
+    ]
+    return (
+      <footer className={cn('gateway-footer', props.className)}>
+        <div className='gateway-container'>
+          <div className='gateway-footer-grid'>
+            <div className='gateway-footer-brand'>
+              <Link to='/'>
+                <img src={displayLogo} alt='' />
+                <strong>{displayName}</strong>
+              </Link>
+              <p>{t('One entry point for leading AI models worldwide.')}</p>
+            </div>
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h4>{column.title}</h4>
+                <ul>
+                  {column.links.map((link) => (
+                    <li key={link.text}>
+                      <FooterLinkItem link={link} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <h4>{t('Official community')}</h4>
+              <div className='gateway-footer-community'>
+                <a href='#'>{t('QQ community')}</a>
+                <span>{t('To be configured')}</span>
+                <small>{t('Discussion and Chinese-language support')}</small>
+              </div>
+              <div className='gateway-footer-community'>
+                <a href='#'>{t('Telegram announcement channel')}</a>
+                <span>{t('To be configured')}</span>
+                <small>
+                  {t('Product updates and maintenance announcements')}
+                </small>
+              </div>
+            </div>
+          </div>
+          <div className='gateway-footer-legal'>
+            <div>
+              {footerHtml ? (
+                <div
+                  className='custom-footer'
+                  dangerouslySetInnerHTML={{ __html: footerHtml }}
+                />
+              ) : (
+                <span>
+                  &copy; {currentYear} {displayName}.{' '}
+                  {props.copyright ?? t('footer.defaultCopyright')}
+                </span>
+              )}
+            </div>
+            <ProjectAttribution currentYear={currentYear} inline />
+          </div>
+        </div>
+      </footer>
+    )
+  }
 
   if (footerHtml) {
     return (

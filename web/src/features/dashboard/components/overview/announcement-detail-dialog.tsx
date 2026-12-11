@@ -1,3 +1,8 @@
+import { useTranslation } from 'react-i18next'
+
+import { Dialog } from '@/components/dialog'
+import { RichContent } from '@/components/rich-content'
+import { ScrollArea } from '@/components/ui/scroll-area'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -16,11 +21,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useTranslation } from 'react-i18next'
-
-import { Dialog } from '@/components/dialog'
-import { RichContent } from '@/components/rich-content'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { formatDateTimeObject } from '@/lib/time'
 
 interface AnnouncementDetailModalProps {
@@ -40,7 +41,7 @@ export function AnnouncementDetailModal({
   onOpenChange,
   announcement,
 }: AnnouncementDetailModalProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <Dialog
       open={open}
@@ -60,7 +61,13 @@ export function AnnouncementDetailModal({
           {announcement?.content && (
             <div>
               <h4 className='mb-2 font-medium'>{t('Content')}</h4>
-              <RichContent breaks content={announcement.content} />
+              <RichContent
+                breaks
+                content={resolveLocalizedDescription(
+                  announcement.content,
+                  i18n.language
+                )}
+              />
             </div>
           )}
           {announcement?.extra && (
@@ -70,7 +77,10 @@ export function AnnouncementDetailModal({
               </h4>
               <RichContent
                 breaks
-                content={announcement.extra}
+                content={resolveLocalizedDescription(
+                  announcement.extra,
+                  i18n.language
+                )}
                 className='text-muted-foreground'
               />
             </div>

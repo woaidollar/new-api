@@ -61,11 +61,17 @@ interface MobileCardListProps<TData> {
   emptyDescription?: string
   getRowKey?: (row: Row<TData>) => string | number
   getRowClassName?: (row: Row<TData>) => string | undefined
+  joined?: boolean
 }
 
-function ListSkeleton() {
+function ListSkeleton(props: { joined?: boolean }) {
   return (
-    <div className='divide-y overflow-hidden rounded-lg border'>
+    <div
+      className={cn(
+        'divide-y overflow-hidden',
+        !props.joined && 'rounded-lg border'
+      )}
+    >
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className='px-3 py-2.5'>
           <div className='flex items-center justify-between'>
@@ -88,9 +94,14 @@ function ListSkeleton() {
   )
 }
 
-function FallbackListSkeleton() {
+function FallbackListSkeleton(props: { joined?: boolean }) {
   return (
-    <div className='divide-y overflow-hidden rounded-lg border'>
+    <div
+      className={cn(
+        'divide-y overflow-hidden',
+        !props.joined && 'rounded-lg border'
+      )}
+    >
       {[1, 2, 3, 4, 5].map((i) => (
         <div key={i} className='space-y-1.5 px-3 py-2.5'>
           {[1, 2, 3].map((j) => (
@@ -124,6 +135,7 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
     emptyDescription,
     getRowKey,
     getRowClassName,
+    joined = false,
   } = props
   const { t } = useTranslation()
 
@@ -138,14 +150,18 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   )
 
   if (isLoading) {
-    return hasCompactMeta ? <ListSkeleton /> : <FallbackListSkeleton />
+    return hasCompactMeta ? (
+      <ListSkeleton joined={joined} />
+    ) : (
+      <FallbackListSkeleton joined={joined} />
+    )
   }
 
   const rows = table.getRowModel().rows
 
   if (!rows || rows.length === 0) {
     return (
-      <div className='rounded-lg border p-6'>
+      <div className={joined ? 'p-6' : 'rounded-lg border p-6'}>
         <Empty className='border-none p-0'>
           <EmptyHeader>
             <EmptyMedia variant='icon'>
@@ -160,7 +176,10 @@ export function MobileCardList<TData>(props: MobileCardListProps<TData>) {
   }
 
   return (
-    <div className='divide-y overflow-hidden rounded-lg border'>
+    <div
+      data-slot='mobile-card-list'
+      className={cn('divide-y overflow-hidden', !joined && 'rounded-lg border')}
+    >
       {enableRowSelection && (
         <label className='flex items-center gap-2 px-3 py-2 text-xs'>
           <Checkbox

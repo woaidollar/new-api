@@ -28,6 +28,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { useGroupLabel } from '@/hooks/use-group-label'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { cn } from '@/lib/utils'
 
@@ -39,6 +40,7 @@ import {
   getQuotaTypeLabels,
 } from '../constants'
 import { getModelQuotaType, parseTags } from '../lib/filters'
+import { getModelTagLabel, isDeprecatedModelTag } from '../lib/model-tag-label'
 import type { PricingModel, PricingVendor } from '../types'
 
 type FilterOption = {
@@ -150,7 +152,7 @@ function FilterSection(props: FilterSectionProps) {
             button.getBoundingClientRect().width
           )
         })
-      const gap = parseFloat(getComputedStyle(element).columnGap) || 8
+      const gap = Number.parseFloat(getComputedStyle(element).columnGap) || 8
       const remaining = props.options.map((option) => ({
         value: option.value,
         priority: option.priority,
@@ -272,7 +274,8 @@ function FilterSection(props: FilterSectionProps) {
 export const PricingSidebar = memo(function PricingSidebar(
   props: PricingSidebarProps
 ) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const groupLabel = useGroupLabel()
   const counts = useMemo(() => {
     const vendors = new Map<string, number>()
     const tags = new Map<string, number>()
@@ -286,7 +289,9 @@ export const PricingSidebar = memo(function PricingSidebar(
         )
       }
       for (const tag of new Set(
-        parseTags(model.tags).map((tag) => tag.toLowerCase())
+        parseTags(model.tags)
+          .filter((tag) => !isDeprecatedModelTag(tag))
+          .map((tag) => tag.toLowerCase())
       )) {
         tags.set(tag, (tags.get(tag) ?? 0) + 1)
       }
@@ -321,7 +326,7 @@ export const PricingSidebar = memo(function PricingSidebar(
 
   const groupOptions: FilterOption[] = props.groups.map((group) => ({
     value: group,
-    label: group,
+    label: groupLabel(group),
     suffix: formatGroupRatio(props.groupRatios?.[group]),
   }))
 
@@ -343,11 +348,13 @@ export const PricingSidebar = memo(function PricingSidebar(
     },
   ]
 
-  const tagOptions: FilterOption[] = props.tags.map((tag) => ({
-    value: tag,
-    label: tag,
-    count: counts.tags.get(tag.toLowerCase()) ?? 0,
-  }))
+  const tagOptions: FilterOption[] = props.tags
+    .filter((tag) => !isDeprecatedModelTag(tag))
+    .map((tag) => ({
+      value: tag,
+      label: getModelTagLabel(tag, i18n.resolvedLanguage || i18n.language, t),
+      count: counts.tags.get(tag.toLowerCase()) ?? 0,
+    }))
 
   const endpointOptions: FilterOption[] = Object.entries(endpointTypeLabels)
     .filter(([value]) => value !== ENDPOINT_TYPES.ALL)

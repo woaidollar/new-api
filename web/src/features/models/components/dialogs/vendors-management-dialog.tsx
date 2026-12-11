@@ -27,6 +27,7 @@ import { LoadingState } from '@/components/loading-state'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useDebounce } from '@/hooks/use-debounce'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 import { createServerError } from '@/lib/server-error-message'
 
 import { searchVendors } from '../../api'
@@ -38,7 +39,7 @@ export function VendorsManagementDialog(props: {
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [editing, setEditing] = useState(false)
@@ -112,7 +113,10 @@ export function VendorsManagementDialog(props: {
                   header: t('Description'),
                   cell: (item) => (
                     <span className='line-clamp-2'>
-                      {item.description || '—'}
+                      {resolveLocalizedDescription(
+                        item.description,
+                        i18n.language
+                      ) || '—'}
                     </span>
                   ),
                 },

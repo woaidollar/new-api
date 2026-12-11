@@ -16,8 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { ArrowUpDown, Check, Filter } from 'lucide-react'
-import { Fragment, useState } from 'react'
+import { Filter } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTableViewModeToggle } from '@/components/data-table'
@@ -29,31 +29,16 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { Switch } from '@/components/ui/switch'
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { cn } from '@/lib/utils'
 
-import {
-  getSortLabels,
-  MODEL_ORDER_SORTS,
-  type SortOption,
-  type ViewMode,
-} from '../constants'
+import type { ViewMode } from '../constants'
 import type { PricingModel, PricingVendor, TokenUnit } from '../types'
+import { PricingDisplayControls } from './pricing-display-controls'
 import { PricingSidebar } from './pricing-sidebar'
 import { SearchBar } from './search-bar'
 
@@ -96,18 +81,6 @@ export interface PricingToolbarProps {
 export function PricingToolbar(props: PricingToolbarProps) {
   const { t } = useTranslation()
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
-  const sortLabels = getSortLabels(t)
-  const sortEntries = Object.entries(sortLabels)
-  const sortGroups = [
-    {
-      id: 'order',
-      entries: sortEntries.filter(([value]) => MODEL_ORDER_SORTS.has(value)),
-    },
-    {
-      id: 'other',
-      entries: sortEntries.filter(([value]) => !MODEL_ORDER_SORTS.has(value)),
-    },
-  ]
 
   return (
     <div className='pricing-toolbar bg-card rounded-xl border p-3'>
@@ -147,82 +120,16 @@ export function PricingToolbar(props: PricingToolbarProps) {
         </div>
 
         <div className='flex min-w-0 flex-wrap items-center gap-2'>
-          <div className='flex items-center gap-2 text-xs'>
-            <Switch
-              checked={props.showRechargePrice}
-              onCheckedChange={(checked) =>
-                props.onRechargePriceChange(checked)
-              }
-              aria-label={t('Recharge')}
-              className='data-checked:bg-emerald-500'
-            />
-            {t('Recharge')}
-          </div>
-          {props.onRatiosChange && (
-            <div className='flex items-center gap-2 text-xs'>
-              <Switch
-                checked={props.showRatios ?? false}
-                onCheckedChange={(checked) => props.onRatiosChange?.(checked)}
-                aria-label={t('Ratio mode')}
-                className='data-checked:bg-emerald-500'
-              />
-              {t('Ratio')}
-            </div>
-          )}
-          <ToggleGroup
-            value={[props.tokenUnit]}
-            onValueChange={(values) => {
-              if (values[0] === 'M' || values[0] === 'K') {
-                props.onTokenUnitChange(values[0])
-              }
-            }}
-            variant='outline'
-            size='sm'
-            aria-label={t('Token unit')}
-          >
-            <ToggleGroupItem value='M'>/1M</ToggleGroupItem>
-            <ToggleGroupItem value='K'>/1K</ToggleGroupItem>
-          </ToggleGroup>
-
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type='button'
-                  variant='outline'
-                  size='sm'
-                  className='h-8 gap-1.5 px-3 text-xs'
-                />
-              }
-            >
-              <ArrowUpDown className='size-3.5' />
-              <span>{sortLabels[props.sortBy as SortOption] || t('Sort')}</span>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align='end' className='w-44'>
-              {sortGroups.map((group, index) => (
-                <Fragment key={group.id}>
-                  {index > 0 && <DropdownMenuSeparator />}
-                  <DropdownMenuGroup>
-                    {group.entries.map(([value, label]) => (
-                      <DropdownMenuItem
-                        key={value}
-                        onClick={() => props.onSortChange(value)}
-                        className='gap-2'
-                      >
-                        <Check
-                          className={cn(
-                            'size-4 shrink-0',
-                            props.sortBy === value ? 'opacity-100' : 'opacity-0'
-                          )}
-                        />
-                        {label}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuGroup>
-                </Fragment>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <PricingDisplayControls
+            showRechargePrice={props.showRechargePrice}
+            onRechargePriceChange={props.onRechargePriceChange}
+            showRatios={props.showRatios}
+            onRatiosChange={props.onRatiosChange}
+            tokenUnit={props.tokenUnit}
+            onTokenUnitChange={props.onTokenUnitChange}
+            sortBy={props.sortBy}
+            onSortChange={props.onSortChange}
+          />
 
           <DataTableViewModeToggle
             value={props.viewMode}
@@ -261,7 +168,7 @@ export function PricingToolbar(props: PricingToolbarProps) {
               models={props.models}
               hasActiveFilters={props.hasActiveFilters}
               onClearFilters={props.onClearFilters}
-              className='w-full min-w-0 rounded-xl border bg-card p-4 shadow-none'
+              className='bg-card w-full min-w-0 rounded-xl border p-4 shadow-none'
             />
           </div>
         </SheetContent>

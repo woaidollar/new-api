@@ -28,6 +28,8 @@ import {
   DEFAULT_CURRENCY_CONFIG,
 } from '@/stores/system-config-store'
 
+import { parseGroupDisplayNames } from './group-display-names'
+
 /**
  * Single source of truth for `/api/status`.
  *
@@ -94,6 +96,12 @@ export function mapStatusDataToConfig(
   return {
     systemName: (data.system_name as string | undefined) || DEFAULT_SYSTEM_NAME,
     logo: (data.logo as string | undefined) || DEFAULT_LOGO,
+    groupDisplayNames:
+      parseGroupDisplayNames(
+        typeof data.group_display_names === 'string'
+          ? data.group_display_names
+          : '{}'
+      ) ?? {},
     footerHtml: data.footer_html as string | undefined,
     demoSiteEnabled: data.demo_site_enabled as boolean | undefined,
     displayTokenStatEnabled: data.display_token_stat_enabled as

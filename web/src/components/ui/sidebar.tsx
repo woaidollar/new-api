@@ -20,10 +20,8 @@ For commercial licensing, please contact support@quantumnous.com
 
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { SidebarLeftIcon } from '@hugeicons/core-free-icons'
-import { HugeiconsIcon } from '@hugeicons/react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Menu } from 'lucide-react'
+import { Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import * as React from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -306,7 +304,12 @@ function SidebarTrigger({
   onClick,
   ...props
 }: React.ComponentProps<typeof Button>) {
-  const { toggleSidebar, isNarrow } = useSidebar()
+  const { toggleSidebar, isNarrow, openMobile, state } = useSidebar()
+  const expanded = isNarrow ? openMobile : state === 'expanded'
+  let ToggleIcon = expanded ? PanelLeftClose : PanelLeftOpen
+  if (isNarrow) {
+    ToggleIcon = openMobile ? X : Menu
+  }
 
   return (
     <Button
@@ -314,6 +317,7 @@ function SidebarTrigger({
       data-slot='sidebar-trigger'
       variant='ghost'
       size='icon-sm'
+      aria-expanded={expanded}
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
@@ -321,11 +325,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      {isNarrow ? (
-        <Menu aria-hidden='true' />
-      ) : (
-        <HugeiconsIcon icon={SidebarLeftIcon} strokeWidth={2} />
-      )}
+      <ToggleIcon strokeWidth={1.5} aria-hidden='true' />
       <span className='sr-only'>Toggle Sidebar</span>
     </Button>
   )

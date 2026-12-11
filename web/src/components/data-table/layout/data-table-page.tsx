@@ -208,6 +208,7 @@ export type DataTablePageProps<TData> = {
 
   /** Minimal previous/next pagination for narrow feature layouts. */
   compactPagination?: boolean
+  joinedPagination?: boolean
 
   /**
    * Render pagination via `PageFooterPortal` (sticks to page footer).
@@ -429,6 +430,7 @@ function renderPagination<TData>(
     <DataTablePagination
       table={props.table}
       compact={props.compactPagination}
+      joined={props.joinedPagination}
     />
   )
 
@@ -519,6 +521,7 @@ function renderMobile<TData>(
           emptyDescription={props.emptyDescription}
           getRowKey={props.mobileProps?.getRowKey}
           getRowClassName={mobileGetRowClassName}
+          joined={props.joinedPagination}
         />
       )
     }

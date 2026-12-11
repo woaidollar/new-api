@@ -64,6 +64,11 @@ import { toIntlLocale } from '@/i18n/languages'
 import dayjs from '@/lib/dayjs'
 import { formatTimestampRelative } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
+import {
+  isValidLocalizedDescription,
+  LOCALIZED_DESCRIPTION_ERROR,
+  resolveLocalizedDescription,
+} from '@/lib/localized-description'
 
 import { SettingsSwitchField } from '../components/settings-form-layout'
 import { SettingsSection } from '../components/settings-section'
@@ -86,12 +91,14 @@ const announcementSchema = z.object({
   content: z
     .string()
     .min(1, 'Content is required')
-    .max(500, 'Content must be less than 500 characters'),
+    .max(500, 'Content must be less than 500 characters')
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR),
   publishDate: z.string().min(1, 'Publish date is required'),
   type: z.enum(['default', 'ongoing', 'success', 'warning', 'error']),
   extra: z
     .string()
     .max(100, 'Extra must be less than 100 characters')
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
     .optional(),
 })
 
@@ -369,7 +376,11 @@ export function AnnouncementsSection({
               id: 'content',
               header: t('Content'),
               cellClassName: 'max-w-xs truncate',
-              cell: (announcement) => announcement.content,
+              cell: (announcement) =>
+                resolveLocalizedDescription(
+                  announcement.content,
+                  i18n.language
+                ),
             },
             {
               id: 'publish-date',
@@ -412,7 +423,11 @@ export function AnnouncementsSection({
               id: 'extra',
               header: t('Extra'),
               cellClassName: 'text-muted-foreground max-w-xs truncate',
-              cell: (announcement) => announcement.extra || '-',
+              cell: (announcement) =>
+                resolveLocalizedDescription(
+                  announcement.extra,
+                  i18n.language
+                ) || '-',
             },
             {
               id: 'actions',
@@ -481,6 +496,10 @@ export function AnnouncementsSection({
                   </FormControl>
                   <FormDescription>
                     {t('Maximum 500 characters. Supports Markdown and HTML.')}
+                    <br />
+                    {t(
+                      'Enter plain text or a JSON object using zhCN, zhTW, en, fr, ru, ja, vi. Optional default sets the fallback; otherwise English, Simplified Chinese, then another translation is used.'
+                    )}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

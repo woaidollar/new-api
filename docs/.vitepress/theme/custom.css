@@ -1,0 +1,135 @@
+.VPHome .VPFeatures .items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.VPHome .VPFeatures .item {
+  width: auto;
+  padding: 0;
+  min-width: 0;
+}
+
+:root {
+  --vp-c-brand-1: oklch(0.692 0.141 243.716);
+  --vp-c-brand-2: oklch(0.62 0.15 243.716);
+  --vp-c-brand-3: oklch(0.692 0.141 243.716);
+}
+
+.dark {
+  --vp-c-brand-1: oklch(0.54 0.142 248.516);
+  --vp-c-brand-2: oklch(0.48 0.15 248.516);
+  --vp-c-brand-3: oklch(0.54 0.142 248.516);
+}
+
+.VPNavBar .divider,
+.VPNavBar .divider-line {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.VPNavBar .divider-line {
+  background-color: var(--vp-c-divider) !important;
+}
+
+.docs-site-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  color: var(--vp-c-text-1);
+}
+
+.docs-site-brand__logo {
+  width: 28px;
+  height: 28px;
+  margin-right: 10px;
+  object-fit: contain;
+}
+
+.docs-site-brand__name {
+  overflow: hidden;
+  max-width: 220px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-site-brand__divider {
+  width: 1px;
+  height: 22px;
+  margin: 0 12px;
+  background: var(--vp-c-divider);
+}
+
+.docs-site-brand__label {
+  flex: 0 0 auto;
+  font-weight: 500;
+}
+
+.docs-console-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 20px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: oklch(0.692 0.141 243.716);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.docs-console-link:hover {
+  background: oklch(0.62 0.15 243.716);
+  color: #fff;
+}
+
+.docs-console-link--mobile {
+  display: flex;
+  width: 100%;
+  margin-left: 0;
+  margin-top: 24px;
+}
+
+.dark .docs-console-link {
+  background: oklch(0.54 0.142 248.516);
+}
+
+.dark .docs-console-link:hover {
+  background: oklch(0.48 0.15 248.516);
+}
+
+@media (max-width: 640px) {
+  .docs-site-brand__logo {
+    width: 24px;
+    height: 24px;
+    margin-right: 7px;
+  }
+
+  .docs-site-brand__name {
+    max-width: 112px;
+  }
+
+  .docs-site-brand__divider {
+    height: 18px;
+    margin: 0 8px;
+  }
+}
+
+@media (max-width: 767px) {
+  .docs-console-link:not(.docs-console-link--mobile) {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .VPHome .VPFeatures {
+    padding-inline: 20px;
+  }
+}

@@ -18,6 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { z } from 'zod'
 
+import {
+  isValidLocalizedDescription,
+  LOCALIZED_DESCRIPTION_ERROR,
+} from '@/lib/localized-description'
+
 import type { Model } from '../types'
 import { parseModelTags as parseTagsFromUtils } from './model-utils'
 
@@ -31,7 +36,10 @@ import { parseModelTags as parseTagsFromUtils } from './model-utils'
 export const modelFormSchema = z.object({
   id: z.number().optional(),
   model_name: z.string().min(1, 'Model name is required'),
-  description: z.string().default(''),
+  description: z
+    .string()
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
+    .default(''),
   icon: z.string().default(''),
   tags: z.array(z.string()).default([]),
   vendor_id: z.number(),
@@ -69,7 +77,10 @@ export const MODEL_FORM_DEFAULT_VALUES: ModelFormValues = {
 export const vendorFormSchema = z.object({
   id: z.number().optional(),
   name: z.string().min(1, 'Vendor name is required'),
-  description: z.string().default(''),
+  description: z
+    .string()
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
+    .default(''),
   icon: z.string().default(''),
   status: z.number().default(1),
 })

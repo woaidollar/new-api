@@ -21,19 +21,23 @@ import { useTranslation } from 'react-i18next'
 import { StatusBadge, type StatusVariant } from '@/components/status-badge'
 import { cn } from '@/lib/utils'
 
-import { getBillingModeLabelKey } from '../lib/billing-mode'
+import {
+  getBillingModeLabelKey,
+  type BillingModeLabelKey,
+} from '../lib/billing-mode'
 import { isDynamicPricingModel } from '../lib/dynamic-price'
 import type { PricingModel } from '../types'
 
 interface ModelBillingModeBadgeProps {
   model: PricingModel
+  labelKey?: BillingModeLabelKey | 'Current period price'
   appearance?: 'default' | 'caption'
   className?: string
 }
 
 export function ModelBillingModeBadge(props: ModelBillingModeBadgeProps) {
   const { t } = useTranslation()
-  const labelKey = getBillingModeLabelKey(props.model)
+  const labelKey = props.labelKey ?? getBillingModeLabelKey(props.model)
   const label = t(labelKey)
   const isCaption = props.appearance === 'caption'
   let variant: StatusVariant = 'purple'

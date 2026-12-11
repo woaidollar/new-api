@@ -29,6 +29,7 @@ import { StatusBadge } from '@/components/status-badge'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { parseTags } from '../lib/filters'
+import { getModelTagLabel, isDeprecatedModelTag } from '../lib/model-tag-label'
 import type { PricingModel } from '../types'
 import { CachedPriceCell } from './cached-price-cell'
 import { ModelBillingModeBadge } from './model-billing-mode-badge'
@@ -46,7 +47,7 @@ export type PricingColumnsOptions = ModelPriceCellOptions & {
 export function usePricingColumns(
   options: PricingColumnsOptions = {}
 ): ColumnDef<PricingModel>[] {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return [
     // Model column
@@ -151,13 +152,19 @@ export function usePricingColumns(
       accessorKey: 'tags',
       header: t('Tags'),
       cell: ({ row }) => {
-        const tags = parseTags(row.original.tags)
+        const tags = parseTags(row.original.tags).filter(
+          (tag) => !isDeprecatedModelTag(tag)
+        )
         return (
           <BadgeListCell
             items={tags.map((tag) => (
               <StatusBadge
                 key={tag}
-                label={tag}
+                label={getModelTagLabel(
+                  tag,
+                  i18n.resolvedLanguage || i18n.language,
+                  t
+                )}
                 autoColor={tag}
                 size='sm'
                 copyable={false}

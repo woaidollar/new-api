@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useGroupLabel } from '@/hooks/use-group-label'
 import { cn } from '@/lib/utils'
 
 import { StatusBadge, type StatusBadgeProps } from './status-badge'
@@ -79,6 +80,7 @@ function getGroupLabel(params: {
 }
 
 export function GroupBadge(props: GroupBadgeProps) {
+  const groupLabel = useGroupLabel()
   const { t } = useTranslation()
   const {
     group,
@@ -107,7 +109,10 @@ export function GroupBadge(props: GroupBadgeProps) {
     <StatusBadge
       {...badgeProps}
       copyable={copyable}
-      label={label}
+      copyText={props.copyText ?? groupName}
+      label={
+        isSpecialGroup || labelOverride ? label : groupLabel(groupName ?? '')
+      }
       showDot={showDot ?? (isSpecialGroup ? false : undefined)}
       variant={isSpecialGroup ? 'neutral' : undefined}
       autoColor={isSpecialGroup ? undefined : groupName}

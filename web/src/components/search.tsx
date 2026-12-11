@@ -16,33 +16,51 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { SearchIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { PiMagnifyingGlassLight as SearchIcon } from 'react-icons/pi'
 
 import { useSearch } from '@/context/search-provider'
 import { cn } from '@/lib/utils'
 
 import { Button } from './ui/button'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './ui/tooltip'
 
 type SearchProps = {
   className?: string
   type?: React.HTMLInputTypeAttribute
   placeholder?: string
+  onOpen?: () => void
+  tooltip?: string
 }
 
-export function Search({ className = '', placeholder }: SearchProps) {
+export function Search({
+  className = '',
+  placeholder,
+  onOpen,
+  tooltip,
+}: SearchProps) {
   const { t } = useTranslation()
   const { setOpen } = useSearch()
   const resolvedPlaceholder = placeholder ?? t('Search')
-  return (
+  const trigger = (
     <Button
+      render={tooltip ? <TooltipTrigger /> : undefined}
+      nativeButton
       variant='outline'
       className={cn(
         'bg-muted/25 group text-muted-foreground hover:bg-accent relative h-8 w-full flex-1 justify-start rounded-md text-sm font-normal shadow-none sm:w-40 sm:pe-12 md:flex-none lg:w-52 xl:w-64',
         className
       )}
-      onClick={() => setOpen(true)}
-      aria-label={resolvedPlaceholder}
+      onClick={() => {
+        onOpen?.()
+        setOpen(true)
+      }}
+      aria-label={tooltip ?? resolvedPlaceholder}
     >
       <SearchIcon
         aria-hidden='true'
@@ -55,5 +73,16 @@ export function Search({ className = '', placeholder }: SearchProps) {
         {t('K')}
       </kbd>
     </Button>
+  )
+  if (!tooltip) return trigger
+  return (
+    <TooltipProvider delay={0}>
+      <Tooltip>
+        {trigger}
+        <TooltipContent side='right' align='center'>
+          {tooltip}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   )
 }

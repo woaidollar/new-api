@@ -10,3 +10,8 @@ docs
 /web/node_modules
 /web/dist
 !THIRD-PARTY-LICENSES.md
+!docs/
+!docs/**
+docs/node_modules
+docs/.vitepress/cache
+docs/.vitepress/dist

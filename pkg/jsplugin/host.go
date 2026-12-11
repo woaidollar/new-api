@@ -14,6 +14,7 @@ import (
 // decided at admission.
 var reservedRouteNamespaces = []string{
 	"/assets",
+	"/docs",
 	"/setup",
 	"/v1/tasks",
 	"/console",

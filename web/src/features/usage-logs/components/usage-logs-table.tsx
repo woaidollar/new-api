@@ -229,6 +229,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
 
   return (
     <DataTablePage
+      joinedPagination
       table={table}
       compactPagination={isMobile && isCommon}
       columns={columns as ColumnDef<Record<string, unknown>>[]}

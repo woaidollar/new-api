@@ -119,12 +119,12 @@ export function ApiKeyGroupCombobox({
           <AutoGroupFlowBorder shouldReduceMotion={shouldReduceMotion} />
         )}
         <span className='flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3'>
-          <span className='min-w-0'>
+          <span className='min-w-0 flex-1'>
             <span className='block truncate font-medium'>
               {selectedOption?.label || placeholder || t('Select a group')}
             </span>
             {selectedOption?.desc && (
-              <span className='text-muted-foreground block truncate text-[11px] sm:text-xs'>
+              <span className='text-muted-foreground block max-w-full text-[10px] leading-snug [overflow-wrap:anywhere] break-words whitespace-normal sm:text-[11px]'>
                 {selectedOption.desc}
               </span>
             )}
@@ -192,7 +192,7 @@ export function ApiKeyGroupCombobox({
                         {option.label}
                       </span>
                       {option.desc && (
-                        <span className='text-muted-foreground block truncate text-xs'>
+                        <span className='text-muted-foreground block max-w-full text-[10px] leading-snug [overflow-wrap:anywhere] break-words whitespace-normal sm:text-xs'>
                           {option.desc}
                         </span>
                       )}

@@ -16,30 +16,30 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import {
-  Activity,
-  Frame,
-  Box,
-  ClipboardList,
-  CreditCard,
-  FileText,
-  FlaskConical,
-  Key,
-  LayoutDashboard,
-  ListTodo,
-  MessageSquare,
-  PlugZap,
-  Radio,
-  ServerCog,
-  Settings,
-  ShieldCheck,
-  Ticket,
-  User,
-  Users,
-  Wallet,
-  Workflow,
-} from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import {
+  PiHeartbeatLight as Activity,
+  PiFrameCornersLight as Frame,
+  PiCubeLight as Box,
+  PiClipboardTextLight as ClipboardList,
+  PiCreditCardLight as CreditCard,
+  PiFileTextLight as FileText,
+  PiFlaskLight as FlaskConical,
+  PiKeyLight as Key,
+  PiSquaresFourLight as LayoutDashboard,
+  PiListChecksLight as ListTodo,
+  PiChatCircleTextLight as MessageSquare,
+  PiPlugsLight as PlugZap,
+  PiBroadcastLight as Radio,
+  PiHardDrivesLight as ServerCog,
+  PiGearSixLight as Settings,
+  PiShieldCheckLight as ShieldCheck,
+  PiTicketLight as Ticket,
+  PiUserCircleLight as User,
+  PiUsersLight as Users,
+  PiWalletLight as Wallet,
+  PiTreeStructureLight as Workflow,
+} from 'react-icons/pi'
 
 import type { SidebarBadges, SidebarData } from '@/components/layout/types'
 import { ROLE } from '@/lib/roles'

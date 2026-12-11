@@ -16,7 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useTranslation } from 'react-i18next'
+
 import { Button } from '@/components/ui/button'
+import { resolveLocalizedDescription } from '@/lib/localized-description'
 
 import { useModels } from './models-provider'
 
@@ -31,7 +34,13 @@ export function DescriptionCell({
 }: DescriptionCellProps) {
   const { setOpen, setDescriptionData } = useModels()
 
-  if (!description) {
+  const { i18n } = useTranslation()
+  const displayedDescription = resolveLocalizedDescription(
+    description,
+    i18n.language
+  )
+
+  if (!displayedDescription) {
     return <span className='text-muted-foreground text-xs'>-</span>
   }
 
@@ -47,7 +56,7 @@ export function DescriptionCell({
         onClick={handleClick}
         className='text-muted-foreground hover:text-foreground block h-auto w-full cursor-pointer overflow-hidden p-0 text-left text-sm text-ellipsis whitespace-nowrap no-underline'
       >
-        {description}
+        {displayedDescription}
       </Button>
     </div>
   )

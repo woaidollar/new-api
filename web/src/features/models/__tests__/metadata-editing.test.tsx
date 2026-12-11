@@ -32,6 +32,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { pricingOptions } from '@/features/model-pricing/pricing'
 import { api } from '@/lib/api'
+import { LOCALIZED_DESCRIPTION_ERROR } from '@/lib/localized-description'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { DataTableRowActions } from '../components/data-table-row-actions'
@@ -662,5 +663,53 @@ describe('metadata editing', () => {
       'Unsaved metadata draft'
     )
     client.clear()
+  })
+})
+
+describe('multilingual model metadata', () => {
+  it('blocks malformed JSON and saves every translation unchanged after correction', async () => {
+    const original = JSON.stringify({
+      zhCN: '原介绍',
+      en: 'Original introduction',
+    })
+    vi.spyOn(api, 'get').mockImplementation(async (url) => {
+      if (url === '/api/models/7') {
+        return {
+          data: { success: true, data: { ...model, description: original } },
+        }
+      }
+      return { data: { success: true, data: { items: [] } } }
+    })
+    const put = vi
+      .spyOn(api, 'put')
+      .mockResolvedValue({ data: { success: true } })
+    const client = renderModelActions({ ...model, description: original })
+    const user = userEvent.setup()
+    try {
+      await user.click(screen.getByRole('button', { name: 'Edit' }))
+      const description = await screen.findByLabelText('Description')
+      expect(description).toHaveValue(original)
+      fireEvent.change(description, { target: { value: '{"en":' } })
+      await user.click(screen.getByRole('button', { name: 'Save metadata' }))
+      expect(await screen.findByText(LOCALIZED_DESCRIPTION_ERROR)).toBeVisible()
+      expect(description).toHaveAttribute('aria-invalid', 'true')
+      expect(put).not.toHaveBeenCalled()
+      const updated = JSON.stringify({
+        zhCN: '新介绍',
+        en: 'Updated introduction',
+        ja: '日本語',
+      })
+      fireEvent.change(description, { target: { value: updated } })
+      await user.click(screen.getByRole('button', { name: 'Save metadata' }))
+      await waitFor(() =>
+        expect(put).toHaveBeenCalledWith(
+          '/api/models/',
+          expect.objectContaining({ description: updated }),
+          expect.any(Object)
+        )
+      )
+    } finally {
+      client.clear()
+    }
   })
 })

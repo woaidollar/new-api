@@ -1163,7 +1163,7 @@ func TestNewAPIReservedKeysMatchHostRoutes(t *testing.T) {
 	SetTaskPluginProtocolRouter(outer)
 	SetVideoRouter(outer)
 	SetTaskRouter(outer)
-	keys := map[string]struct{}{"api": {}}
+	keys := map[string]struct{}{"api": {}, "docs": {}}
 	addFirstSegment := func(path string) {
 		first, _, _ := strings.Cut(strings.TrimPrefix(path, "/"), "/")
 		if first != "" && !strings.HasPrefix(first, ":") && !strings.HasPrefix(first, "*") {

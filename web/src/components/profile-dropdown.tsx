@@ -17,16 +17,16 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate } from '@tanstack/react-router'
-import {
-  User,
-  Wallet,
-  LogOut,
-  Settings,
-  ShieldCheck,
-  ChevronsUpDown,
-} from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import {
+  PiUserCircleLight as User,
+  PiWalletLight as Wallet,
+  PiGearSixLight as Settings,
+  PiShieldCheckLight as ShieldCheck,
+  PiSignOutLight as LogOut,
+  PiCaretUpDownLight as ChevronsUpDown,
+} from 'react-icons/pi'
 
 import { SignOutDialog } from '@/components/sign-out-dialog'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'

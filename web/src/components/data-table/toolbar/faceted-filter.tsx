@@ -16,8 +16,12 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type Column } from '@tanstack/react-table'
-import { Check as CheckIcon, PlusCircle as PlusCircledIcon } from 'lucide-react'
+import type { Column } from '@tanstack/react-table'
+import {
+  Check as CheckIcon,
+  ChevronsUpDown,
+  PlusCircle as PlusCircledIcon,
+} from 'lucide-react'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -41,6 +45,12 @@ import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
 type DataTableFacetedFilterProps<TData, TValue> = {
+  value?: string[]
+  onValueChange?: (values: string[]) => void
+  className?: string
+  countSummary?: boolean
+  /** Disable when the caller provides already-localized or literal labels. */
+  translateLabels?: boolean
   column?: Column<TData, TValue>
   title?: string
   options: {
@@ -56,13 +66,19 @@ type DataTableFacetedFilterProps<TData, TValue> = {
 
 function DataTableFacetedFilterInner<TData, TValue>({
   column,
+  value,
+  onValueChange,
+  className,
+  countSummary = false,
+  translateLabels = true,
   title,
   options,
   singleSelect = false,
 }: DataTableFacetedFilterProps<TData, TValue>) {
   const { t } = useTranslation()
   const facets = column?.getFacetedUniqueValues()
-  const filterValue = column?.getFilterValue() as string[] | undefined
+  const filterValue =
+    value ?? (column?.getFilterValue() as string[] | undefined)
   const selectedValues = new Set(filterValue)
 
   const handleOptionSelect = (optionValue: string) => {
@@ -72,21 +88,37 @@ function DataTableFacetedFilterInner<TData, TValue>({
       singleSelect
     )
 
-    column?.setFilterValue(
-      nextSelectedValues.length ? nextSelectedValues : undefined
-    )
+    if (onValueChange) {
+      onValueChange(nextSelectedValues)
+    } else {
+      column?.setFilterValue(
+        nextSelectedValues.length ? nextSelectedValues : undefined
+      )
+    }
   }
 
   return (
     <Popover>
       <PopoverTrigger
         render={
-          <Button variant='outline' size='sm' className='h-8 border-dashed' />
+          <Button
+            variant='outline'
+            size='sm'
+            className={cn('h-8 border-dashed', className)}
+          />
         }
       >
-        <PlusCircledIcon className='size-4' />
+        {!countSummary && <PlusCircledIcon className='size-4' />}
         {title}
-        {selectedValues?.size > 0 && (
+        {countSummary && selectedValues.size > 0 && (
+          <Badge
+            variant='secondary'
+            className='rounded-full px-1.5 font-normal'
+          >
+            {selectedValues.size}
+          </Badge>
+        )}
+        {!countSummary && selectedValues?.size > 0 && (
           <>
             <Separator orientation='vertical' className='mx-2 h-4' />
             <Badge
@@ -112,12 +144,15 @@ function DataTableFacetedFilterInner<TData, TValue>({
                       key={option.value}
                       className='rounded-sm px-1 font-normal'
                     >
-                      {t(option.label)}
+                      {translateLabels ? t(option.label) : option.label}
                     </Badge>
                   ))
               )}
             </div>
           </>
+        )}
+        {countSummary && (
+          <ChevronsUpDown className='ms-auto size-4 opacity-60' />
         )}
       </PopoverTrigger>
       <PopoverContent className='max-w-[360px] min-w-[200px] p-0' align='start'>
@@ -128,6 +163,7 @@ function DataTableFacetedFilterInner<TData, TValue>({
             <CommandGroup>
               {options.map((option) => {
                 const isSelected = selectedValues.has(option.value)
+                const optionCount = option.count ?? facets?.get(option.value)
                 return (
                   <CommandItem
                     key={option.value}
@@ -147,24 +183,21 @@ function DataTableFacetedFilterInner<TData, TValue>({
                       <span className='text-muted-foreground flex size-4 items-center justify-center'>
                         {option.iconNode}
                       </span>
-                    ) : option.icon ? (
-                      <option.icon className='text-muted-foreground size-4' />
                     ) : null}
+                    {!option.iconNode && option.icon && (
+                      <option.icon className='text-muted-foreground size-4' />
+                    )}
                     <span
                       className='min-w-0 flex-1 truncate'
-                      title={t(option.label)}
+                      title={translateLabels ? t(option.label) : option.label}
                     >
-                      {t(option.label)}
+                      {translateLabels ? t(option.label) : option.label}
                     </span>
-                    {typeof option.count === 'number' ? (
+                    {typeof optionCount === 'number' && (
                       <span className='text-muted-foreground ms-auto flex h-4 min-w-4 items-center justify-center font-mono text-xs'>
-                        {option.count}
+                        {optionCount}
                       </span>
-                    ) : facets?.get(option.value) ? (
-                      <span className='ms-auto flex h-4 w-4 items-center justify-center font-mono text-xs'>
-                        {facets.get(option.value)}
-                      </span>
-                    ) : null}
+                    )}
                   </CommandItem>
                 )
               })}
@@ -174,7 +207,11 @@ function DataTableFacetedFilterInner<TData, TValue>({
                 <CommandSeparator />
                 <CommandGroup>
                   <CommandItem
-                    onSelect={() => column?.setFilterValue(undefined)}
+                    onSelect={() =>
+                      onValueChange
+                        ? onValueChange([])
+                        : column?.setFilterValue(undefined)
+                    }
                     className='justify-center text-center'
                   >
                     {t('Clear filters')}
@@ -209,5 +246,5 @@ function getNextSelectedValues(
     nextSelectedValues.add(optionValue)
   }
 
-  return Array.from(nextSelectedValues)
+  return [...nextSelectedValues]
 }

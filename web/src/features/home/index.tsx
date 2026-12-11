@@ -32,10 +32,44 @@ import { useHomePageContent } from './hooks'
 export function Home() {
   const { i18n, t } = useTranslation()
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const shellRef = useRef<HTMLDivElement>(null)
   const { resolvedTheme } = useTheme()
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
   const { content, isLoaded, isUrl } = useHomePageContent()
+
+  useEffect(() => {
+    const shell = shellRef.current
+    const panel = shell?.querySelector('.gateway-content-panel')
+    const nav = shell?.querySelector('header nav')
+    if (!shell || !panel || !nav) return
+
+    let frame = 0
+    const updateHeaderTheme = () => {
+      const bounds = nav.getBoundingClientRect()
+      shell.dataset.headerOverContent = String(
+        panel.getBoundingClientRect().top <= bounds.top + bounds.height / 2
+      )
+    }
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(updateHeaderTheme)
+    }
+    const observer = new ResizeObserver(scheduleUpdate)
+    observer.observe(panel)
+    observer.observe(nav)
+    updateHeaderTheme()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    nav.addEventListener('transitionend', scheduleUpdate)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      nav.removeEventListener('transitionend', scheduleUpdate)
+    }
+  }, [isLoaded, content])
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -60,7 +94,7 @@ export function Home() {
 
   if (!isLoaded) {
     return (
-      <div className='gateway-home-shell'>
+      <div className='gateway-home-shell' ref={shellRef}>
         <PublicLayout showMainContainer={false}>
           <main className='flex min-h-screen items-center justify-center'>
             <div className='text-muted-foreground'>{t('Loading...')}</div>
@@ -123,10 +157,10 @@ export function Home() {
   }
 
   return (
-    <div className='gateway-home-shell'>
+    <div className='gateway-home-shell' ref={shellRef}>
       <PublicLayout showMainContainer={false}>
         <GatewayHome isAuthenticated={isAuthenticated} />
-        <Footer />
+        <Footer home />
       </PublicLayout>
     </div>
   )

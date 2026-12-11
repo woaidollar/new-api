@@ -25,12 +25,17 @@ import * as z from 'zod'
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form'
 import { Textarea } from '@/components/ui/textarea'
+import {
+  isValidLocalizedDescription,
+  LOCALIZED_DESCRIPTION_ERROR,
+} from '@/lib/localized-description'
 
 import { SettingsForm } from '../components/settings-form-layout'
 import { SettingsPageFormActions } from '../components/settings-page-context'
@@ -38,7 +43,10 @@ import { SettingsSection } from '../components/settings-section'
 import { useUpdateOption } from '../hooks/use-update-option'
 
 const noticeSchema = z.object({
-  Notice: z.string().optional(),
+  Notice: z
+    .string()
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
+    .optional(),
 })
 
 type NoticeFormValues = z.infer<typeof noticeSchema>
@@ -96,6 +104,11 @@ export function NoticeSection({ defaultValue }: NoticeSectionProps) {
                     {...field}
                   />
                 </FormControl>
+                <FormDescription>
+                  {t(
+                    'Enter plain text or a JSON object using zhCN, zhTW, en, fr, ru, ja, vi. Optional default sets the fallback; otherwise English, Simplified Chinese, then another translation is used.'
+                  )}
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

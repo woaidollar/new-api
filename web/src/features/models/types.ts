@@ -18,6 +18,11 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { z } from 'zod'
 
+import {
+  isValidLocalizedDescription,
+  LOCALIZED_DESCRIPTION_ERROR,
+} from '@/lib/localized-description'
+
 // ============================================================================
 // Model Types
 // ============================================================================
@@ -283,7 +288,10 @@ export interface PrefillGroupsResponse {
 export const modelFormSchema = z.object({
   id: z.number().optional(),
   model_name: z.string().min(1, 'Model name is required'),
-  description: z.string().default(''),
+  description: z
+    .string()
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
+    .default(''),
   icon: z.string().default(''),
   tags: z.array(z.string()).default([]),
   vendor_id: z.number().optional(),
@@ -305,7 +313,10 @@ export const vendorFormSchema = z.object({
     .trim()
     .min(1, 'Vendor name is required')
     .max(128, 'Vendor name and icon must not exceed 128 characters.'),
-  description: z.string().default(''),
+  description: z
+    .string()
+    .refine(isValidLocalizedDescription, LOCALIZED_DESCRIPTION_ERROR)
+    .default(''),
   icon: z
     .string()
     .max(128, 'Vendor name and icon must not exceed 128 characters.')

@@ -21,6 +21,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { JoinedPagination } from '@/components/data-table'
 import { Button } from '@/components/ui/button'
 import { getPerfMetricsSummary } from '@/features/performance-metrics/api'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -32,6 +33,8 @@ import { ModelCard } from './model-card'
 import type { ModelPerfBadgeData } from './model-perf-badge'
 
 export interface ModelCardGridProps {
+  appearance?: 'marketplace'
+  selectedGroups?: string[]
   gridClassName?: string
   models: PricingModel[]
   onModelClick: (modelName: string) => void
@@ -62,7 +65,7 @@ export const ModelCardGrid = memo(function ModelCardGrid(
     queryKey: ['perf-metrics-summary', 24, recentModels],
     queryFn: async () =>
       requireServerSuccess(await getPerfMetricsSummary(24, recentModels)),
-    enabled: recentModels.length > 0,
+    enabled: recentModels.length > 0 && props.appearance !== 'marketplace',
     staleTime: 60 * 1000,
     retry: false,
   })
@@ -111,7 +114,16 @@ export const ModelCardGrid = memo(function ModelCardGrid(
             priceRate={props.priceRate}
             usdExchangeRate={props.usdExchangeRate}
             showRechargePrice={props.showRechargePrice}
-            selectedGroup={props.selectedGroup}
+            appearance={props.appearance}
+            selectedGroup={
+              props.selectedGroups?.find((group) =>
+                model.enable_groups?.includes(group)
+              ) ??
+              props.selectedGroup ??
+              (props.appearance === 'marketplace'
+                ? model.enable_groups?.[0]
+                : undefined)
+            }
             perf={perfMap.get(model.model_name || '')}
             onClick={props.onModelClick}
           />
@@ -126,32 +138,40 @@ export const ModelCardGrid = memo(function ModelCardGrid(
               total: totalPages,
             })}
           </p>
-          <div className='flex items-center gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              disabled={currentPage <= 1}
-              className='gap-1.5'
-            >
-              <ChevronLeft className='size-4' />
-              {t('Previous page')}
-            </Button>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() =>
-                setPage((current) => Math.min(totalPages, current + 1))
-              }
-              disabled={currentPage >= totalPages}
-              className='gap-1.5'
-            >
-              {t('Next page')}
-              <ChevronRight className='size-4' />
-            </Button>
-          </div>
+          {props.appearance === 'marketplace' ? (
+            <JoinedPagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={setPage}
+            />
+          ) : (
+            <div className='flex items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => setPage((current) => Math.max(1, current - 1))}
+                disabled={currentPage <= 1}
+                className='gap-1.5'
+              >
+                <ChevronLeft className='size-4' />
+                {t('Previous page')}
+              </Button>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() =>
+                  setPage((current) => Math.min(totalPages, current + 1))
+                }
+                disabled={currentPage >= totalPages}
+                className='gap-1.5'
+              >
+                {t('Next page')}
+                <ChevronRight className='size-4' />
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

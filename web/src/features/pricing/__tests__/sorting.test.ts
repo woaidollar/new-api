@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useSearch } from '@tanstack/react-router'
-import { renderHook } from '@testing-library/react'
+import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { SORT_OPTIONS } from '../constants'
@@ -236,4 +236,41 @@ describe('model order sorting', () => {
       'Zeta',
     ])
   })
+})
+
+test('combines multiple vendors with group and case-insensitive tag filters, then clears them', () => {
+  const models = [
+    pricingModel('alpha', {
+      vendor_name: 'OpenAI',
+      enable_groups: ['standard'],
+      tags: 'Vision',
+    }),
+    pricingModel('beta', {
+      vendor_name: 'Google',
+      enable_groups: ['premium'],
+      tags: 'vision',
+    }),
+    pricingModel('gamma', {
+      vendor_name: 'Anthropic',
+      enable_groups: ['premium'],
+      tags: 'text',
+    }),
+  ]
+  const { result } = renderHook(() => useFilters(models))
+  act(() => result.current.setVendorFilters(['OpenAI', 'Google']))
+  expect(
+    result.current.filteredModels.map((model) => model.model_name)
+  ).toEqual(['alpha', 'beta'])
+  act(() => {
+    result.current.setGroupFilters(['premium'])
+    result.current.setTagFilters(['VISION'])
+  })
+  expect(
+    result.current.filteredModels.map((model) => model.model_name)
+  ).toEqual(['beta'])
+  act(() => result.current.setVendorFilters(['OpenAI']))
+  expect(result.current.filteredModels).toEqual([])
+  act(() => result.current.clearFilters())
+  expect(result.current.filteredModels).toHaveLength(3)
+  expect(result.current.hasActiveFilters).toBe(false)
 })

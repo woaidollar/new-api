@@ -95,9 +95,12 @@ export function PublicHeader(props: PublicHeaderProps) {
   const routerState = useRouterState()
   const compact = scrolled && props.compactOnScroll !== false
   const pathname = routerState.location.pathname
-  const useDashboardBrandSize = ['/', '/pricing', '/rankings', '/about'].includes(
-    pathname.replace(/\/$/, '') || '/'
-  )
+  const useDashboardBrandSize = [
+    '/',
+    '/pricing',
+    '/rankings',
+    '/about',
+  ].includes(pathname.replace(/\/$/, '') || '/')
 
   const user = auth.user
   const isAuthenticated = !!user
@@ -207,7 +210,8 @@ export function PublicHeader(props: PublicHeaderProps) {
       <header
         className={cn(
           'pointer-events-none fixed inset-x-0 top-0 z-50',
-          props.compactOnScroll === false && 'bg-background border-b'
+          props.compactOnScroll === false && 'bg-background border-b',
+          props.className
         )}
       >
         <div

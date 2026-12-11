@@ -17,8 +17,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useTranslation } from 'react-i18next'
 
 import { ProfileDropdown } from '@/components/profile-dropdown'
+import { Search } from '@/components/search'
 import {
   Sidebar,
   SidebarContent,
@@ -54,6 +56,7 @@ import { SystemBrand } from './system-brand'
  * in the registry; this component requires no changes.
  */
 export function AppSidebar() {
+  const { t } = useTranslation()
   const { variant } = useLayout()
   const { key, view, navGroups } = useSidebarView()
   const shouldReduce = useReducedMotion()
@@ -68,6 +71,20 @@ export function AppSidebar() {
         </SidebarHeader>
       )}
       {view && <SidebarViewHeader view={view} />}
+
+      <SidebarHeader
+        className='workspace-search-header'
+        data-compact={state === 'collapsed' && !isMobile}
+      >
+        <Search
+          className='workspace-sidebar-search'
+          placeholder={t('Quick search...')}
+          tooltip={
+            state === 'collapsed' && !isMobile ? t('Quick search') : undefined
+          }
+          onOpen={() => setOpenMobile(false)}
+        />
+      </SidebarHeader>
 
       <SidebarContent className='py-2'>
         <AnimatePresence mode='wait' initial={false}>

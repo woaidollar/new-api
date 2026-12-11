@@ -25,7 +25,7 @@ import {
 import { render, screen, cleanup, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createInstance } from 'i18next'
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi as vitest } from 'vitest'
 
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import en from '@/i18n/locales/en.json'
@@ -38,7 +38,29 @@ import zh from '@/i18n/locales/zh.json'
 
 import { NavGroup } from '../components/nav-group'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vitest.unstubAllGlobals()
+})
+
+it('uses a hamburger for a hidden narrow-screen menu and an X while it is open', async () => {
+  vitest.stubGlobal('innerWidth', 390)
+  render(
+    <SidebarProvider>
+      <SidebarTrigger />
+    </SidebarProvider>
+  )
+  const toggle = screen.getByRole('button', { name: 'Toggle Sidebar' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(toggle.querySelector('.lucide-menu')).not.toBeNull()
+  const user = userEvent.setup()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(toggle.querySelector('.lucide-x')).not.toBeNull()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(toggle.querySelector('.lucide-menu')).not.toBeNull()
+})
 
 it('allows a section to collapse by keyboard and keeps links reachable in icon mode', async () => {
   const root = createRootRoute({
@@ -71,9 +93,16 @@ it('allows a section to collapse by keyboard and keeps links reachable in icon m
       screen.queryByRole('link', { name: 'Overview' })
     ).not.toBeInTheDocument()
   )
-  await user.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+  const toggle = screen.getByRole('button', { name: 'Toggle Sidebar' })
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(toggle.querySelector('.lucide-panel-left-close')).not.toBeNull()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(toggle.querySelector('.lucide-panel-left-open')).not.toBeNull()
   expect(await screen.findByRole('link', { name: 'Overview' })).toBeVisible()
   await user.click(screen.getByRole('button', { name: 'Toggle Sidebar' }))
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(toggle.querySelector('.lucide-panel-left-close')).not.toBeNull()
   expect(heading).toHaveAttribute('aria-expanded', 'false')
   await user.click(heading)
   expect(await screen.findByRole('link', { name: 'Overview' })).toBeVisible()
