@@ -1,5 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -17,15 +17,22 @@ import { GatewayBackdrop } from './gateway-backdrop'
 import { GatewayContact } from './gateway-contact'
 import { GatewayQuickstartPreview } from './gateway-quickstart-preview'
 import { GatewayScene, type HomeScene } from './gateway-scene'
-import { HomeInsights } from './home-insights'
 
 import '../gateway-home.css'
+
+const HomeInsights = lazy(() =>
+  import('./home-insights').then((module) => ({
+    default: module.HomeInsights,
+  }))
+)
 
 export function GatewayHome(props: { isAuthenticated: boolean }) {
   const { t, i18n } = useTranslation()
   const groupLabel = useGroupLabel()
   const navigate = useNavigate()
   const heroRef = useRef<HTMLElement>(null)
+  const insightsRef = useRef<HTMLElement>(null)
+  const [showInsights, setShowInsights] = useState(false)
   useEffect(() => {
     const hero = heroRef.current
     if (!hero) return
@@ -36,6 +43,22 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     observer.observe(hero)
     return () => observer.disconnect()
   }, [])
+  useEffect(() => {
+    if (showInsights) return
+    const section = insightsRef.current
+    if (!section) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShowInsights(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '1400px 0px' }
+    )
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [showInsights])
   const [scene, setScene] = useState<HomeScene>('code')
   const [visibleScene, setVisibleScene] = useState<HomeScene>('code')
   const [paused, setPaused] = useState(false)
@@ -62,7 +85,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     }, 5000)
     return () => window.clearInterval(interval)
   }, [paused, reducedMotion, scene])
-  const pricing = usePricingData()
+  const pricing = usePricingData(true, false)
   const { status } = useStatus()
   const models = useMemo(
     () =>
@@ -537,7 +560,22 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
             </div>
           </div>
         </section>
-        <HomeInsights isAuthenticated={props.isAuthenticated} />
+        <section className='gateway-section gateway-insights' ref={insightsRef}>
+          {showInsights ? (
+            <Suspense
+              fallback={
+                <div
+                  className='gateway-insights-placeholder'
+                  aria-busy='true'
+                />
+              }
+            >
+              <HomeInsights isAuthenticated={props.isAuthenticated} />
+            </Suspense>
+          ) : (
+            <div className='gateway-insights-placeholder' aria-hidden='true' />
+          )}
+        </section>
         <GatewayContact />
       </div>
     </main>

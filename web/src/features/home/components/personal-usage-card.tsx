@@ -75,7 +75,7 @@ export function PersonalUsageCard(props: { isAuthenticated: boolean }) {
   const showPreview =
     !props.isAuthenticated ||
     (query.isSuccess && !query.isError && (query.data?.data?.length ?? 0) === 0)
-  const pricing = usePricingData(showPreview)
+  const pricing = usePricingData(showPreview, false)
   const preview = useMemo(
     () => buildUsagePreview(pricing.models, pricing.groupRatio),
     [pricing.models, pricing.groupRatio]

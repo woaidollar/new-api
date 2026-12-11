@@ -23,6 +23,7 @@ export function GatewayScene(props: {
   reducedMotion: boolean
 }) {
   const { t } = useTranslation()
+  const onVisibleSceneChange = props.onVisibleSceneChange
   const stage = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const position = useRef(scenes.indexOf(props.scene))
@@ -67,7 +68,7 @@ export function GatewayScene(props: {
       if (visibleScene.current !== nextScene) {
         visibleScene.current = nextScene
         setActiveScene(nextScene)
-        props.onVisibleSceneChange(nextScene)
+        onVisibleSceneChange(nextScene)
       }
     }
     const animate = (now: number) => {
@@ -88,7 +89,7 @@ export function GatewayScene(props: {
       cancelAnimationFrame(frame)
       mobile.removeEventListener('change', settle)
     }
-  }, [props.scene, props.reducedMotion, props.onVisibleSceneChange])
+  }, [props.scene, props.reducedMotion, onVisibleSceneChange])
 
   useEffect(() => {
     const element = video.current
@@ -235,7 +236,11 @@ export function GatewayScene(props: {
               {[4, 3, 1, 2].map((n, i) => (
                 <figure key={n} style={{ '--line-index': i } as CSSProperties}>
                   <img
-                    src={`/home-scenes/image-${n}.webp`}
+                    src={
+                      activeScene === 'image'
+                        ? `/home-scenes/image-${n}.webp`
+                        : undefined
+                    }
                     alt={t('Integration preview')}
                     loading='lazy'
                   />
@@ -271,8 +276,16 @@ export function GatewayScene(props: {
             <div className='gateway-motion'>
               <video
                 ref={video}
-                src='/home-scenes/bg-video.mp4'
-                poster='/home-scenes/bg-video.webp'
+                src={
+                  activeScene === 'video'
+                    ? '/home-scenes/bg-video.mp4'
+                    : undefined
+                }
+                poster={
+                  activeScene === 'video'
+                    ? '/home-scenes/bg-video.webp'
+                    : undefined
+                }
                 muted
                 loop
                 playsInline

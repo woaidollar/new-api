@@ -27,7 +27,7 @@ import { fetchDailyUsdCnyRate } from '../lib/daily-exchange-rate'
 
 const DAILY_RATE_REFRESH_INTERVAL = 24 * 60 * 60 * 1000
 
-export function usePricingData(enabled = true) {
+export function usePricingData(enabled = true, includeDailyRate = true) {
   const { status } = useStatus()
   const { data: dailyUsdCnyRate } = useQuery({
     queryKey: ['pricing', 'daily-usd-cny-rate'],
@@ -35,7 +35,7 @@ export function usePricingData(enabled = true) {
     staleTime: DAILY_RATE_REFRESH_INTERVAL,
     gcTime: 7 * DAILY_RATE_REFRESH_INTERVAL,
     refetchInterval: DAILY_RATE_REFRESH_INTERVAL,
-    enabled,
+    enabled: enabled && includeDailyRate,
     retry: 1,
   })
 

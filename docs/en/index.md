@@ -2,7 +2,6 @@
 layout: home
 
 hero:
-  name: New API
   text: Usage & Development Docs
   tagline: Connect model providers through one gateway and manage access, usage, and cost.
   actions:

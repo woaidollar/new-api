@@ -36,7 +36,7 @@ export function Home() {
   const { resolvedTheme } = useTheme()
   const { auth } = useAuthStore()
   const isAuthenticated = !!auth.user
-  const { content, isLoaded, isUrl } = useHomePageContent()
+  const { content, isUrl } = useHomePageContent()
 
   useEffect(() => {
     const shell = shellRef.current
@@ -69,7 +69,7 @@ export function Home() {
       window.removeEventListener('resize', scheduleUpdate)
       nav.removeEventListener('transitionend', scheduleUpdate)
     }
-  }, [isLoaded, content])
+  }, [content])
 
   const syncIframePreferences = useCallback(() => {
     try {
@@ -91,18 +91,6 @@ export function Home() {
       syncIframePreferences()
     }
   }, [isUrl, syncIframePreferences])
-
-  if (!isLoaded) {
-    return (
-      <div className='gateway-home-shell' ref={shellRef}>
-        <PublicLayout showMainContainer={false}>
-          <main className='flex min-h-screen items-center justify-center'>
-            <div className='text-muted-foreground'>{t('Loading...')}</div>
-          </main>
-        </PublicLayout>
-      </div>
-    )
-  }
 
   if (content) {
     if (isUrl) {

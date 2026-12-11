@@ -2,7 +2,6 @@
 layout: home
 
 hero:
-  name: New API
   text: 使用与开发文档
   tagline: 连接模型渠道，通过统一接口管理模型、访问、用量与成本。
   actions:

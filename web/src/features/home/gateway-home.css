@@ -761,6 +761,9 @@
   padding: 110px 0;
   border-bottom: 0;
 }
+.gateway-insights-placeholder {
+  min-height: 32rem;
+}
 .gateway-models {
   background: transparent;
 }

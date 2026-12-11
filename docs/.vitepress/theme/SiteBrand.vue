@@ -1,34 +1,38 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import { computed, onMounted, watchEffect } from 'vue'
 
-const { lang } = useData()
-const systemName = ref('New API')
-const logo = ref('/docs/logo.png')
-const documentLabel = computed(() => (lang.value.startsWith('en') ? 'Docs' : '文档'))
+import { loadSiteBrand, systemLogo, systemName } from './site-brand'
 
-onMounted(async () => {
-  try {
-    const response = await fetch('/api/status')
-    if (!response.ok) return
+const { lang, title } = useData()
+const documentLabel = computed(() =>
+  lang.value.startsWith('en') ? 'Docs' : '文档'
+)
 
-    const payload = await response.json()
-    const data = payload?.data
-    if (typeof data?.system_name === 'string' && data.system_name.trim()) {
-      systemName.value = data.system_name.trim()
-    }
-    if (typeof data?.logo === 'string' && data.logo.trim()) {
-      logo.value = data.logo.trim()
-    }
-  } catch {
-    // The docs can also run without the main New API server.
-  }
+watchEffect(() => {
+  if (typeof document === 'undefined') return
+  const icon = systemLogo.value
+  document
+    .querySelectorAll<HTMLLinkElement>('link[rel~="icon"]')
+    .forEach((link) => {
+      link.href = icon
+    })
+
+  const suffix = /\s*\|\s*New API(?: Docs| 文档)?$/
+  const pageTitle = title.value
+    .replace(suffix, '')
+    .replace(/^New API(?: Docs| 文档)?$/, '')
+  document.title = `${pageTitle ? `${pageTitle} | ` : ''}${systemName.value} ${documentLabel.value}`
+})
+
+onMounted(() => {
+  void loadSiteBrand()
 })
 </script>
 
 <template>
   <span class="docs-site-brand">
-    <img class="docs-site-brand__logo" :src="logo" alt="" />
+    <img class="docs-site-brand__logo" :src="systemLogo" alt="" />
     <span class="docs-site-brand__name">{{ systemName }}</span>
     <span class="docs-site-brand__divider" aria-hidden="true" />
     <span class="docs-site-brand__label">{{ documentLabel }}</span>

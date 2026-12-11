@@ -111,7 +111,11 @@ export function GatewayBackdrop(props: {
       {(['code', 'image'] as const).map((scene) => (
         <img
           key={scene}
-          src={`/home-scenes/bg-${scene}.webp`}
+          src={
+            scene === 'code' || props.scene === 'image'
+              ? `/home-scenes/bg-${scene}.webp`
+              : undefined
+          }
           className={props.scene === scene ? 'active' : ''}
           alt=''
           fetchPriority={scene === 'code' ? 'high' : 'auto'}
@@ -119,8 +123,10 @@ export function GatewayBackdrop(props: {
       ))}
       <video
         ref={video}
-        src='/home-scenes/bg-video.mp4'
-        poster='/home-scenes/bg-video.webp'
+        src={props.scene === 'video' ? '/home-scenes/bg-video.mp4' : undefined}
+        poster={
+          props.scene === 'video' ? '/home-scenes/bg-video.webp' : undefined
+        }
         className={props.scene === 'video' ? 'active' : ''}
         muted
         loop
