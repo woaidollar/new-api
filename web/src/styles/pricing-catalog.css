@@ -855,28 +855,6 @@
   font-size: 14px;
   line-height: 1.6;
 }
-.plaza-price-mode {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--muted);
-}
-.plaza-price-mode > button {
-  min-height: 32px;
-  border-radius: 999px;
-  padding: 0 13px;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.plaza-price-mode > button.plaza-price-mode-active {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
 .plaza-groups {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1000,12 +978,6 @@
   background: var(--card);
   color: var(--foreground);
   box-shadow: 0 1px 2px rgb(15 23 42 / 10%);
-}
-.plaza-benchmark-note {
-  margin: 0 0 12px;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  line-height: 1.5;
 }
 .plaza-table-scroll {
   width: 100%;
@@ -1495,15 +1467,6 @@
   .plaza-rules-inline {
     font-size: 11px;
   }
-  .plaza-price-mode {
-    width: max-content;
-    max-width: 100%;
-  }
-  .plaza-price-mode > button {
-    min-height: 30px;
-    padding-inline: 10px;
-    font-size: 11px;
-  }
   .plaza-groups {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
@@ -1534,9 +1497,6 @@
     width: 100%;
     margin-left: 0;
     justify-content: flex-end;
-  }
-  .plaza-benchmark-note {
-    margin-inline: 0;
   }
   .plaza-table-scroll {
     padding: 0 0 10px;

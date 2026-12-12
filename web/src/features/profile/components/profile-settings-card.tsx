@@ -50,7 +50,7 @@ export function ProfileSettingsCard({
   if (loading) {
     return (
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
+        <CardHeader className='dark:bg-card border-b bg-[#f8f8f8] p-3 !pb-3 sm:p-5 sm:!pb-5'>
           <Skeleton className='h-6 w-32' />
           <Skeleton className='mt-2 h-4 w-48' />
         </CardHeader>
@@ -70,6 +70,7 @@ export function ProfileSettingsCard({
       icon={<Settings className='h-4 w-4' />}
       iconTone='info'
       disableHoverEffect
+      headerClassName='bg-[#f8f8f8] dark:bg-card'
     >
       <NotificationTab
         profile={profile}

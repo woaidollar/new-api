@@ -34,15 +34,12 @@ import {
 } from '../lib/marketplace-prices'
 import type { PricingModel } from '../types'
 
-export type MarketplacePriceMode = 'group' | 'benchmark'
-
 type MarketplacePricingTableProps = {
   models: PricingModel[]
   groupRatio: number
   priceRate: number
   usdExchangeRate: number
   benchmarkUsdExchangeRate: number
-  mode: MarketplacePriceMode
   contextTier?: MarketplaceContextTier
   contextTierModelNames?: string[]
   onModelClick?: (modelName: string) => void
@@ -106,18 +103,10 @@ function formatContextLength(length: number): string {
   return `${Number(thousands.toFixed(thousands % 1 === 0 ? 0 : 1))}K`
 }
 
-function PriceValue(props: {
-  groupPrice?: string
-  benchmarkPrice?: string
-  mode: MarketplacePriceMode
-}) {
+function PriceValue(props: { groupPrice?: string; benchmarkPrice?: string }) {
   const { t } = useTranslation()
-  const primary =
-    props.mode === 'group' ? props.groupPrice : props.benchmarkPrice
-  const reference =
-    props.mode === 'group' ? props.benchmarkPrice : props.groupPrice
-  const referenceLabel =
-    props.mode === 'group' ? t('Official price') : t('Group price')
+  const primary = props.groupPrice
+  const reference = props.benchmarkPrice
 
   if (!primary) return <span className='plaza-price-empty'>—</span>
 
@@ -127,7 +116,7 @@ function PriceValue(props: {
       <span className='plaza-price-unit'>/ {t('1M tokens')}</span>
       {reference && (
         <span className='plaza-price-reference'>
-          {referenceLabel} {reference}
+          {t('Official price')} {reference}
         </span>
       )}
     </span>
@@ -356,10 +345,7 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                   )}
                   {priceColumns.map((column) => (
                     <td key={column.field}>
-                      <PriceValue
-                        {...row.prices[column.field]}
-                        mode={props.mode}
-                      />
+                      <PriceValue {...row.prices[column.field]} />
                     </td>
                   ))}
                   {(modelHasContextPricing || rowIndex === 0) && (
@@ -435,10 +421,7 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                           <span className='plaza-mobile-label'>
                             {t(column.title)}
                           </span>
-                          <PriceValue
-                            {...row.prices[column.field]}
-                            mode={props.mode}
-                          />
+                          <PriceValue {...row.prices[column.field]} />
                         </div>
                       ))}
                     </div>

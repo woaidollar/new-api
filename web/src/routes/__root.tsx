@@ -43,7 +43,18 @@ import {
 } from '@/lib/auth-session'
 import { subscribeAuthSessionEvents } from '@/lib/auth-session-sync'
 import { resolveLegacyRoute } from '@/lib/legacy-route'
+import { createSetupStatusLoader } from '@/lib/setup-status'
 import { useAuthStore } from '@/stores/auth-store'
+
+const setupStatusLoader = createSetupStatusLoader(() =>
+  getSetupStatus().catch((error) => {
+    if (import.meta.env.DEV) {
+      // eslint-disable-next-line no-console
+      console.warn('[root.beforeLoad] setup status check failed', error)
+    }
+    return null
+  })
+)
 
 function RootComponent() {
   const isHome = useRouterState({
@@ -54,6 +65,18 @@ function RootComponent() {
 
   // Load system configuration (logo, system name, etc.) from backend
   useSystemConfig({ autoLoad: true })
+
+  useEffect(() => {
+    if (!isHome) return
+
+    // The public homepage does not need auth or setup checks before rendering.
+    void bootstrapAuthentication().catch(() => undefined)
+    void setupStatusLoader.load().then((status) => {
+      if (status?.success && status.data && !status.data.status) {
+        void navigate({ to: '/setup', replace: true })
+      }
+    })
+  }, [isHome, navigate])
 
   useEffect(() => {
     const aff = new URLSearchParams(window.location.search).get('aff')?.trim()
@@ -114,9 +137,6 @@ function RootComponent() {
   )
 }
 
-// 同一页面会话内避免重复检查；刷新后重新校验当前服务实例。
-let setupStatusChecked = false
-
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient
 }>()({
@@ -128,20 +148,19 @@ export const Route = createRootRouteWithContext<{
     }
 
     const pathname = location?.pathname || ''
+    const isPublicHome = pathname === '/'
     const needsSetupCheck =
-      !setupStatusChecked && !pathname.startsWith('/setup')
-    const authBootstrap = bootstrapAuthentication()
+      !setupStatusLoader.isChecked() &&
+      !pathname.startsWith('/setup') &&
+      !isPublicHome
+    const authBootstrap = isPublicHome
+      ? Promise.resolve(null)
+      : bootstrapAuthentication()
 
     // 只检查 setup 状态（如果需要）
     if (needsSetupCheck) {
       const [status] = await Promise.all([
-        getSetupStatus().catch((error) => {
-          if (import.meta.env.DEV) {
-            // eslint-disable-next-line no-console
-            console.warn('[root.beforeLoad] setup status check failed', error)
-          }
-          return null
-        }),
+        setupStatusLoader.load(),
         authBootstrap,
       ])
 
@@ -149,13 +168,28 @@ export const Route = createRootRouteWithContext<{
         if (!status.data.status) {
           throw redirect({ to: '/setup' })
         }
-        setupStatusChecked = true
       }
     } else {
       await authBootstrap
     }
   },
   component: RootComponent,
+  pendingMs: 150,
+  pendingComponent: () => (
+    <div
+      className='bg-background text-foreground grid min-h-svh place-items-center'
+      role='status'
+      aria-label='Loading application'
+    >
+      <div className='text-muted-foreground flex items-center gap-3 text-sm'>
+        <span
+          className='size-5 animate-spin rounded-full border-2 border-current border-r-transparent'
+          aria-hidden='true'
+        />
+        <span>Loading...</span>
+      </div>
+    </div>
+  ),
   notFoundComponent: NotFoundError,
   errorComponent: GeneralError,
 })

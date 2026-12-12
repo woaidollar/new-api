@@ -47,7 +47,6 @@ it('keeps one model row and changes its price when the context tier changes', ()
       priceRate={1}
       usdExchangeRate={7}
       benchmarkUsdExchangeRate={7}
-      mode='group'
       contextTier='short'
       contextTierModelNames={['context-model']}
     />
@@ -68,7 +67,6 @@ it('keeps one model row and changes its price when the context tier changes', ()
       priceRate={1}
       usdExchangeRate={7}
       benchmarkUsdExchangeRate={7}
-      mode='group'
       contextTier='long'
       contextTierModelNames={['context-model']}
     />
@@ -91,7 +89,6 @@ it('shows Anthropic context-priced models as labeled price subrows', () => {
       priceRate={1}
       usdExchangeRate={7}
       benchmarkUsdExchangeRate={7}
-      mode='group'
     />
   )
 

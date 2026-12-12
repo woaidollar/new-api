@@ -621,21 +621,20 @@ body {
   background: transparent;
 }
 
-/* Overview cards use the page canvas, with clean borders in both themes.
-   Override the shared workspace rules that otherwise restore solid card fills. */
+/* Keep overview cards distinct from the page canvas while preserving theme colors. */
 .workspace-shell
   [data-slot='overview-panels']
   :is(div, section, article, ol, dl)[class*='rounded-']:not(
     [data-slot='skeleton'],
     [data-slot='icon-badge']
   ) {
-  background-color: transparent !important;
+  background-color: var(--card) !important;
   background-image: none !important;
   box-shadow: none !important;
   backdrop-filter: none;
 }
 
-/* Remove the guide overlays and the balance panel's gradient fill. */
+/* Remove decorative gradients while keeping the balance panel on the card surface. */
 .workspace-shell
   [data-slot='overview-panels']
   :is(
@@ -643,13 +642,13 @@ body {
     [class*='bg-[radial-gradient'],
     [class*='bg-linear-']
   ) {
-  background-color: transparent !important;
+  background-color: var(--card) !important;
   background-image: none !important;
 }
 
 .workspace-shell
   [data-slot='overview-panels']
   a.rounded-xl.border:not(:focus-visible) {
-  background-color: transparent;
+  background-color: var(--card);
   box-shadow: none;
 }

@@ -12,6 +12,7 @@ import { useStatus } from '@/hooks/use-status'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { resolveLocalizedDescription } from '@/lib/localized-description'
 
+import { selectHomepageModels } from '../lib/homepage-models'
 import { selectQuickstartModel } from '../lib/quickstart-model'
 import { GatewayBackdrop } from './gateway-backdrop'
 import { GatewayContact } from './gateway-contact'
@@ -98,11 +99,8 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     () => selectQuickstartModel(models, pricing.modelOrder),
     [models, pricing.modelOrder]
   )
-  const mostUsedModels = useMemo(
-    () =>
-      sortModels(pricing.models, 'requests', pricing.modelOrder)
-        .filter((model) => model.enable_groups?.length > 0)
-        .slice(0, 8),
+  const homepageModels = useMemo(
+    () => selectHomepageModels(pricing.models, pricing.modelOrder),
     [pricing.models, pricing.modelOrder]
   )
   const groups = useMemo(
@@ -412,7 +410,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
             <div className='gateway-model-catalog marketplace-catalog home-popular-model-catalog'>
               <div className='gateway-model-desktop'>
                 <div className='home-popular-model-grid'>
-                  {mostUsedModels.map((model) => (
+                  {homepageModels.map((model) => (
                     <div
                       className='home-popular-model-item'
                       key={model.model_name}
@@ -435,7 +433,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
                   ))}
                 </div>
               </div>
-              {mostUsedModels.length > 0 && (
+              {homepageModels.length > 0 && (
                 <div className='gateway-model-table gateway-model-compact'>
                   <div className='gateway-model-table-head'>
                     <span>{t('Model')}</span>
@@ -443,7 +441,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
                     <span>{t('Price')}</span>
                     <span />
                   </div>
-                  {mostUsedModels.map((model) => (
+                  {homepageModels.map((model) => (
                     <div className='gateway-model-row' key={model.model_name}>
                       <div className='gateway-model-identity'>
                         <span className='gateway-model-icon'>
@@ -512,7 +510,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
               )}
               {!pricing.isLoading &&
                 !pricing.error &&
-                mostUsedModels.length === 0 && (
+                homepageModels.length === 0 && (
                   <p className='gateway-data-message'>
                     {t('No models available')}
                   </p>

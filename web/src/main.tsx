@@ -100,23 +100,35 @@ if (!rootElement) {
     /* empty */
   }
 })()
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement)
-  root.render(
-    <StrictMode>
-      <QueryClientProvider client={queryClient}>
-        <ThemeProvider>
-          <FontProvider>
-            <DirectionProvider>
-              <Suspense
-                fallback={<div className='min-h-screen' aria-busy='true' />}
-              >
-                <RouterProvider router={router} />
-              </Suspense>
-            </DirectionProvider>
-          </FontProvider>
-        </ThemeProvider>
-      </QueryClientProvider>
-    </StrictMode>
-  )
-}
+const root = ReactDOM.createRoot(rootElement)
+root.render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider>
+        <FontProvider>
+          <DirectionProvider>
+            <Suspense
+              fallback={
+                <div
+                  className='bg-background text-foreground grid min-h-svh place-items-center'
+                  role='status'
+                  aria-label='Loading application'
+                >
+                  <div className='text-muted-foreground flex items-center gap-3 text-sm'>
+                    <span
+                      className='size-5 animate-spin rounded-full border-2 border-current border-r-transparent'
+                      aria-hidden='true'
+                    />
+                    <span>Loading...</span>
+                  </div>
+                </div>
+              }
+            >
+              <RouterProvider router={router} />
+            </Suspense>
+          </DirectionProvider>
+        </FontProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  </StrictMode>
+)

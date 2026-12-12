@@ -158,9 +158,8 @@ test('starts on text models and filters the model list by the selected category'
   expect(imageGroups[0]).toHaveTextContent('image-generation')
 })
 
-test('shows only selected vendor groups and switches to the channel benchmark view', async () => {
+test('shows selected vendor groups with group prices and no price mode switch', async () => {
   await mount()
-  const user = userEvent.setup()
   const groupButtons = screen
     .getByLabelText('Groups')
     .querySelectorAll('button')
@@ -170,17 +169,13 @@ test('shows only selected vendor groups and switches to the channel benchmark vi
   ).toContain('0.5×')
   expect(screen.getAllByText('text-model').length).toBeGreaterThan(0)
   expect(screen.queryAllByText('other-text-model')).toHaveLength(0)
-
-  await user.click(screen.getByRole('button', { name: 'Official reference' }))
   expect(
-    screen.getByRole('button', { name: 'Official reference' })
-  ).toHaveAttribute('aria-pressed', 'true')
-  expect(
-    screen.getByText(
-      'Benchmark values are derived from the site base price, not live quotes from model providers.'
-    )
-  ).toBeVisible()
+    screen.queryByRole('group', { name: 'Price display' })
+  ).not.toBeInTheDocument()
   expect(within(screen.getByRole('table')).getByText('Model ID')).toBeVisible()
+  expect(
+    within(screen.getByRole('table')).getAllByText(/Official price/).length
+  ).toBeGreaterThan(0)
 })
 
 test('shows the context selector only for GPT context tiers and switches one-row prices', async () => {

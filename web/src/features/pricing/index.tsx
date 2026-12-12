@@ -28,10 +28,7 @@ import { getLobeIcon } from '@/lib/lobe-icon'
 import { resolveLocalizedDescription } from '@/lib/localized-description'
 
 import { ModelDetailsDrawer } from './components'
-import {
-  MarketplacePricingTable,
-  type MarketplacePriceMode,
-} from './components/marketplace-pricing-table'
+import { MarketplacePricingTable } from './components/marketplace-pricing-table'
 import { usePricingData } from './hooks/use-pricing-data'
 import {
   getMarketplaceContextLengthThresholds,
@@ -72,7 +69,6 @@ export function Pricing() {
   const [category, setCategory] = useState<ModelCategory>('text')
   const [selectedVendor, setSelectedVendor] = useState<string | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
-  const [priceMode, setPriceMode] = useState<MarketplacePriceMode>('group')
   const [contextTier, setContextTier] =
     useState<MarketplaceContextTier>('short')
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
@@ -206,40 +202,6 @@ export function Pricing() {
                               }
                             )}
                       </p>
-                    </div>
-                    <div
-                      className='plaza-price-mode'
-                      role='group'
-                      aria-label={t('Price display')}
-                    >
-                      <Button
-                        type='button'
-                        variant={priceMode === 'group' ? 'default' : 'ghost'}
-                        className={
-                          priceMode === 'group'
-                            ? 'plaza-price-mode-active'
-                            : undefined
-                        }
-                        aria-pressed={priceMode === 'group'}
-                        onClick={() => setPriceMode('group')}
-                      >
-                        {t('Group price')}
-                      </Button>
-                      <Button
-                        type='button'
-                        variant={
-                          priceMode === 'benchmark' ? 'default' : 'ghost'
-                        }
-                        className={
-                          priceMode === 'benchmark'
-                            ? 'plaza-price-mode-active'
-                            : undefined
-                        }
-                        aria-pressed={priceMode === 'benchmark'}
-                        onClick={() => setPriceMode('benchmark')}
-                      >
-                        {t('Official reference')}
-                      </Button>
                     </div>
                   </header>
 
@@ -397,14 +359,6 @@ export function Pricing() {
                         </div>
                       )}
 
-                      {priceMode === 'benchmark' && (
-                        <p className='plaza-benchmark-note'>
-                          {t(
-                            'Benchmark values are derived from the site base price, not live quotes from model providers.'
-                          )}
-                        </p>
-                      )}
-
                       {groupModels.length > 0 ? (
                         <MarketplacePricingTable
                           models={groupModels}
@@ -414,7 +368,6 @@ export function Pricing() {
                           benchmarkUsdExchangeRate={
                             pricing.benchmarkUsdExchangeRate
                           }
-                          mode={priceMode}
                           contextTier={contextTier}
                           contextTierModelNames={contextTierModelNames}
                           onModelClick={setSelectedModelName}
