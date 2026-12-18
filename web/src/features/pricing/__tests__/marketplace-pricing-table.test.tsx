@@ -101,12 +101,12 @@ it('shows Anthropic context-priced models as labeled price subrows', () => {
   expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
   expect(
     within(rows[1]).getByText((_content, element) =>
-      element?.classList.contains('plaza-context-tier')
+      element?.classList.contains('plaza-context-tier') ?? false
     )
   ).toHaveTextContent('Context length ≤ 272K')
   expect(
     within(rows[2]).getByText((_content, element) =>
-      element?.classList.contains('plaza-context-tier')
+      element?.classList.contains('plaza-context-tier') ?? false
     )
   ).toHaveTextContent('Context length > 272K')
   expect(within(table).getAllByText('claude-context-model')).toHaveLength(2)

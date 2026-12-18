@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { Column } from '@tanstack/react-table'
+import { defaultFilter } from 'cmdk'
 import {
   Check as CheckIcon,
   ChevronsUpDown,
@@ -44,6 +45,14 @@ import {
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 
+type FacetedFilterOption = {
+  label: string
+  value: string
+  icon?: React.ComponentType<{ className?: string }>
+  iconNode?: React.ReactNode
+  count?: number
+}
+
 type DataTableFacetedFilterProps<TData, TValue> = {
   value?: string[]
   onValueChange?: (values: string[]) => void
@@ -53,13 +62,8 @@ type DataTableFacetedFilterProps<TData, TValue> = {
   translateLabels?: boolean
   column?: Column<TData, TValue>
   title?: string
-  options: {
-    label: string
-    value: string
-    icon?: React.ComponentType<{ className?: string }>
-    iconNode?: React.ReactNode
-    count?: number
-  }[]
+  options: FacetedFilterOption[]
+  translateOptionLabels?: boolean
   /** Enable single select mode (only one option can be selected at a time) */
   singleSelect?: boolean
 }
@@ -70,12 +74,14 @@ function DataTableFacetedFilterInner<TData, TValue>({
   onValueChange,
   className,
   countSummary = false,
-  translateLabels = true,
+  translateOptionLabels,
+  translateLabels = translateOptionLabels ?? true,
   title,
   options,
   singleSelect = false,
 }: DataTableFacetedFilterProps<TData, TValue>) {
   const { t } = useTranslation()
+  const clearLabel = t('Clear filters')
   const facets = column?.getFacetedUniqueValues()
   const filterValue =
     value ?? (column?.getFilterValue() as string[] | undefined)
@@ -156,57 +162,29 @@ function DataTableFacetedFilterInner<TData, TValue>({
         )}
       </PopoverTrigger>
       <PopoverContent className='max-w-[360px] min-w-[200px] p-0' align='start'>
-        <Command>
+        <Command filter={filterByVisibleLabel}>
           <CommandInput placeholder={title} />
           <CommandList>
             <CommandEmpty>{t('No results found.')}</CommandEmpty>
             <CommandGroup>
-              {options.map((option) => {
-                const isSelected = selectedValues.has(option.value)
-                const optionCount = option.count ?? facets?.get(option.value)
-                return (
-                  <CommandItem
-                    key={option.value}
-                    onSelect={() => handleOptionSelect(option.value)}
-                  >
-                    <div
-                      className={cn(
-                        'border-primary flex size-4 items-center justify-center rounded-sm border',
-                        isSelected
-                          ? 'bg-primary text-primary-foreground'
-                          : 'opacity-50 [&_svg]:invisible'
-                      )}
-                    >
-                      <CheckIcon className={cn('text-background h-4 w-4')} />
-                    </div>
-                    {option.iconNode ? (
-                      <span className='text-muted-foreground flex size-4 items-center justify-center'>
-                        {option.iconNode}
-                      </span>
-                    ) : null}
-                    {!option.iconNode && option.icon && (
-                      <option.icon className='text-muted-foreground size-4' />
-                    )}
-                    <span
-                      className='min-w-0 flex-1 truncate'
-                      title={translateLabels ? t(option.label) : option.label}
-                    >
-                      {translateLabels ? t(option.label) : option.label}
-                    </span>
-                    {typeof optionCount === 'number' && (
-                      <span className='text-muted-foreground ms-auto flex h-4 min-w-4 items-center justify-center font-mono text-xs'>
-                        {optionCount}
-                      </span>
-                    )}
-                  </CommandItem>
-                )
-              })}
+              {options.map((option) => (
+                <FacetedFilterOptionItem
+                  key={option.value}
+                  option={option}
+                  label={translateLabels ? t(option.label) : option.label}
+                  isSelected={selectedValues.has(option.value)}
+                  facetCount={facets?.get(option.value)}
+                  onSelect={handleOptionSelect}
+                />
+              ))}
             </CommandGroup>
             {selectedValues.size > 0 && (
               <>
                 <CommandSeparator />
                 <CommandGroup>
                   <CommandItem
+                    value={`clear-filters|${clearLabel}`}
+                    keywords={[clearLabel]}
                     onSelect={() =>
                       onValueChange
                         ? onValueChange([])
@@ -214,7 +192,7 @@ function DataTableFacetedFilterInner<TData, TValue>({
                     }
                     className='justify-center text-center'
                   >
-                    {t('Clear filters')}
+                    {clearLabel}
                   </CommandItem>
                 </CommandGroup>
               </>
@@ -229,6 +207,80 @@ function DataTableFacetedFilterInner<TData, TValue>({
 export const DataTableFacetedFilter = React.memo(
   DataTableFacetedFilterInner
 ) as typeof DataTableFacetedFilterInner
+
+type FacetedFilterOptionItemProps = {
+  option: FacetedFilterOption
+  label: string
+  isSelected: boolean
+  facetCount?: number
+  onSelect: (optionValue: string) => void
+}
+
+function FacetedFilterOptionItem(props: FacetedFilterOptionItemProps) {
+  // cmdk keys items by their trimmed value and refreshes stored keywords only
+  // when that value changes. A per-instance id keeps options distinct (even
+  // when labels match or are masked) and stable across reorders without
+  // exposing the raw option value; the label suffix refreshes keywords when
+  // the visible label changes.
+  const itemId = React.useId()
+  const OptionIcon = props.option.icon
+
+  let iconElement: React.ReactNode = null
+  if (props.option.iconNode) {
+    iconElement = (
+      <span className='text-muted-foreground flex size-4 items-center justify-center'>
+        {props.option.iconNode}
+      </span>
+    )
+  } else if (OptionIcon) {
+    iconElement = <OptionIcon className='text-muted-foreground size-4' />
+  }
+
+  let countElement: React.ReactNode = null
+  if (typeof props.option.count === 'number') {
+    countElement = (
+      <span className='text-muted-foreground ms-auto flex h-4 min-w-4 items-center justify-center font-mono text-xs'>
+        {props.option.count}
+      </span>
+    )
+  } else if (props.facetCount) {
+    countElement = (
+      <span className='ms-auto flex h-4 w-4 items-center justify-center font-mono text-xs'>
+        {props.facetCount}
+      </span>
+    )
+  }
+
+  return (
+    <CommandItem
+      value={`${itemId}|${props.label}`}
+      keywords={[props.label]}
+      onSelect={() => props.onSelect(props.option.value)}
+    >
+      <div
+        className={cn(
+          'border-primary flex size-4 items-center justify-center rounded-sm border',
+          props.isSelected
+            ? 'bg-primary text-primary-foreground'
+            : 'opacity-50 [&_svg]:invisible'
+        )}
+      >
+        <CheckIcon className={cn('text-background h-4 w-4')} />
+      </div>
+      {iconElement}
+      <span className='min-w-0 flex-1 truncate' title={props.label}>
+        {props.label}
+      </span>
+      {countElement}
+    </CommandItem>
+  )
+}
+
+// Item values carry an opaque id; search must match the visible label only.
+const filterByVisibleLabel: NonNullable<
+  React.ComponentProps<typeof Command>['filter']
+> = (_value, search, keywords) =>
+  defaultFilter(keywords?.join(' ') ?? '', search, [])
 
 function getNextSelectedValues(
   selectedValues: Set<string>,
