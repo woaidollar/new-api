@@ -36,7 +36,7 @@ function AuditFilterSelect(props: {
   onChange: (value: string) => void
 }) {
   return (
-    <LogsFilterField>
+    <LogsFilterField className='audit-log-select-filter'>
       <Combobox
         options={props.options}
         value={props.value}
@@ -44,7 +44,7 @@ function AuditFilterSelect(props: {
           if (value !== null) props.onChange(value)
         }}
         aria-label={props.label}
-        className='w-full'
+        className='h-8 w-full [&_[data-slot=input-group]]:h-8 [&_[data-slot=input-group]]:min-h-8'
       />
     </LogsFilterField>
   )
@@ -60,13 +60,14 @@ export function AuditLogFilterBar(props: {
   defaultTokenScope: string
   currentTokenRef?: string
   onTokenScopeChange: (value: string) => void
+  hasData: boolean
   isFetching: boolean
   onSearch: () => void
   onReset: () => void
 }) {
   const { t } = useTranslation()
   const dateFilter = (
-    <LogsFilterField wide>
+    <LogsFilterField className='audit-log-date-filter'>
       <CompactDateTimeRangePicker
         start={
           props.filters.start_timestamp === undefined
@@ -140,61 +141,25 @@ export function AuditLogFilterBar(props: {
       )}
     </>
   )
-  const advancedFilters =
-    !props.accessOnly || props.scope === 'all' ? (
-      <>
-        {!props.accessOnly && (
-          <>
-            <LogsFilterField>
-              <LogsFilterInput
-                aria-label={t('Token identifier')}
-                placeholder={t('Token identifier')}
-                value={props.filters.token_ref ?? ''}
-                onChange={(event) =>
-                  props.onChange({ token_ref: event.target.value || undefined })
-                }
-              />
-            </LogsFilterField>
-            <LogsFilterField>
-              <LogsFilterInput
-                aria-label={t('Request ID')}
-                placeholder={t('Request ID')}
-                value={props.filters.request_id ?? ''}
-                onChange={(event) =>
-                  props.onChange({
-                    request_id: event.target.value || undefined,
-                  })
-                }
-              />
-            </LogsFilterField>
-          </>
-        )}
-        {props.scope === 'all' && (
-          <LogsFilterField>
-            <LogsFilterInput
-              aria-label={t('Username')}
-              placeholder={t('Username')}
-              value={props.filters.username ?? ''}
-              onChange={(event) =>
-                props.onChange({ username: event.target.value || undefined })
-              }
-            />
-          </LogsFilterField>
-        )}
-      </>
-    ) : undefined
-  const advancedCount = [
-    props.filters.token_ref,
-    props.filters.request_id,
+  const usernameFilter =
+    props.scope === 'all' ? (
+      <LogsFilterField className='audit-log-username-filter'>
+        <LogsFilterInput
+          aria-label={t('Username')}
+          placeholder={t('Username')}
+          value={props.filters.username ?? ''}
+          onChange={(event) =>
+            props.onChange({ username: event.target.value || undefined })
+          }
+        />
+      </LogsFilterField>
+    ) : null
+  const filterCount = [
+    props.filters.success,
+    props.filters.category,
     props.filters.username,
+    props.tokenScope !== props.defaultTokenScope,
   ].filter(Boolean).length
-  const filterCount =
-    advancedCount +
-    [
-      props.filters.success,
-      props.filters.category,
-      props.tokenScope !== props.defaultTokenScope,
-    ].filter(Boolean).length
   const hasFilters =
     filterCount > 0 ||
     props.filters.start_timestamp !== undefined ||
@@ -202,27 +167,38 @@ export function AuditLogFilterBar(props: {
   return (
     <LogsFilterToolbar
       table={props.table}
+      className='audit-log-filter-toolbar max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:bg-transparent max-[640px]:p-0'
       primaryFilters={
-        <>
+        <div className='logs-primary-filter-group'>
           {dateFilter}
           {mainFilters}
-        </>
+          {usernameFilter}
+        </div>
       }
-      advancedFilters={advancedFilters}
       mobilePinnedFilters={dateFilter}
+      inlineMobile
+      showMobileCollapseToggle={false}
       mobileFilters={
         <>
           {mainFilters}
-          {advancedFilters}
+          {usernameFilter}
         </>
       }
       mobileFilterCount={filterCount}
-      advancedFilterCount={advancedCount}
       hasActiveFilters={hasFilters}
-      hasAdvancedActiveFilters={advancedCount > 0}
       searchLoading={props.isFetching}
       onSearch={props.onSearch}
       onReset={props.onReset}
+      singleRow
+      hideSearchButton
+      searchButtonClassName='h-8 shrink-0 font-normal'
+      hideViewOptions={!props.hasData}
+      hideResetButton
+      hideViewOptionsOnMobile
+      viewOptionsAlignEnd
+      viewOptionsLabel={t('Options')}
+      viewOptionsTriggerClassName='ms-auto font-normal text-muted-foreground'
+      viewOptionsItemClassName='font-normal text-muted-foreground'
     />
   )
 }

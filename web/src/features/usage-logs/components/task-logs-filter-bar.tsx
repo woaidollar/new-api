@@ -16,10 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQueryClient, useIsFetching } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate, getRouteApi } from '@tanstack/react-router'
-import { type Table } from '@tanstack/react-table'
-import { useState, useEffect, useCallback } from 'react'
+import type { Table } from '@tanstack/react-table'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { buildSearchParams } from '../lib/filter'
@@ -41,6 +41,8 @@ type TaskLogsFilters = DrawingLogFilters | TaskLogFilters
 interface TaskLogsFilterBarProps<TData> {
   table: Table<TData>
   logCategory: TaskLikeLogCategory
+  hasData: boolean
+  navigation?: React.ReactNode
 }
 
 function getFilterValue(
@@ -70,12 +72,12 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
   const queryClient = useQueryClient()
   const searchParams = route.useSearch()
   const { isAdminView: isAdmin } = useLogsViewScope()
-  const fetchingLogs = useIsFetching({ queryKey: ['logs'] })
-
   const [filters, setFilters] = useState<TaskLogsFilters>(() => {
     const { start, end } = getDefaultTimeRange()
     return { startTime: start, endTime: end }
   })
+  const filtersRef = useRef(filters)
+  const autoApplyTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     const { start, end } = getDefaultTimeRange()
@@ -99,6 +101,7 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
             ...(searchParams.filter ? { taskId: searchParams.filter } : {}),
           }
 
+    filtersRef.current = next
     setFilters(next)
   }, [
     props.logCategory,
@@ -108,55 +111,69 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
     searchParams.filter,
   ])
 
-  const handleChange = useCallback(
-    (field: keyof TaskLogsFilters, value: Date | string | undefined) => {
-      setFilters((prev) => ({ ...prev, [field]: value }))
+  useEffect(
+    () => () => {
+      if (autoApplyTimer.current) clearTimeout(autoApplyTimer.current)
     },
     []
   )
 
-  const handleApply = useCallback(() => {
-    const filterParams = buildSearchParams(filters, props.logCategory)
-    navigate({
-      to: '/usage-logs/$section',
-      params: { section: props.logCategory },
-      search: {
-        ...filterParams,
-        page: 1,
-      },
-    })
-    queryClient.invalidateQueries({ queryKey: ['logs'] })
-  }, [filters, navigate, props.logCategory, queryClient])
+  const scheduleAutoApply = useCallback(
+    (nextFilters: TaskLogsFilters) => {
+      if (autoApplyTimer.current) clearTimeout(autoApplyTimer.current)
+
+      autoApplyTimer.current = setTimeout(() => {
+        const filterParams = buildSearchParams(nextFilters, props.logCategory)
+        navigate({
+          to: '/usage-logs/$section',
+          params: { section: props.logCategory },
+          search: { ...filterParams, page: 1 },
+        })
+        queryClient.invalidateQueries({ queryKey: ['logs'] })
+        autoApplyTimer.current = null
+      }, 300)
+    },
+    [navigate, props.logCategory, queryClient]
+  )
+
+  const handleChange = useCallback(
+    (field: keyof TaskLogsFilters, value: Date | string | undefined) => {
+      const nextFilters = { ...filtersRef.current, [field]: value }
+      filtersRef.current = nextFilters
+      setFilters(nextFilters)
+      scheduleAutoApply(nextFilters)
+    },
+    [scheduleAutoApply]
+  )
 
   const handleReset = useCallback(() => {
     const { start, end } = getDefaultTimeRange()
     const resetFilters: TaskLogsFilters = { startTime: start, endTime: end }
+    if (autoApplyTimer.current) clearTimeout(autoApplyTimer.current)
+    autoApplyTimer.current = null
+    filtersRef.current = resetFilters
     setFilters(resetFilters)
 
     navigate({
       to: '/usage-logs/$section',
       params: { section: props.logCategory },
-      search: {
-        page: 1,
-        startTime: start.getTime(),
-        endTime: end.getTime(),
-      },
+      search: { page: 1, pageSize: searchParams.pageSize },
     })
     queryClient.invalidateQueries({ queryKey: ['logs'] })
-  }, [navigate, props.logCategory, queryClient])
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') handleApply()
-    },
-    [handleApply]
-  )
+  }, [navigate, props.logCategory, queryClient, searchParams.pageSize])
 
   const handleFilterChange = useCallback(
     (value: string) => {
-      setFilters((prev) => setFilterValue(prev, props.logCategory, value))
+      const nextFilters = setFilterValue(
+        filtersRef.current,
+        props.logCategory,
+        value
+      )
+      filtersRef.current = nextFilters
+      setFilters(nextFilters)
+      scheduleAutoApply(nextFilters)
     },
-    [props.logCategory]
+    [props.logCategory, scheduleAutoApply]
   )
 
   const filterValue = getFilterValue(filters, props.logCategory)
@@ -166,7 +183,7 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
       : t('Filter by task ID')
   const hasAdditionalFilters = !!filterValue || !!filters.channel
   const dateRangeFilter = (
-    <LogsFilterField wide>
+    <LogsFilterField className='!max-w-[min(100%,26rem)] !min-w-0 !flex-[1_1_25rem] !basis-[25rem]'>
       <CompactDateTimeRangePicker
         start={filters.startTime}
         end={filters.endTime}
@@ -178,49 +195,51 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
     </LogsFilterField>
   )
   const taskIdFilter = (
-    <LogsFilterField>
+    <LogsFilterField className='!max-w-[18rem] !flex-[1_1_14rem] !basis-[14rem]'>
       <LogsFilterInput
         aria-label={t('Task ID')}
         placeholder={placeholder}
         value={filterValue}
         onChange={(e) => handleFilterChange(e.target.value)}
-        onKeyDown={handleKeyDown}
       />
     </LogsFilterField>
   )
   const channelFilter = isAdmin ? (
-    <LogsFilterField>
+    <LogsFilterField className='!max-w-[22rem] !flex-[1_1_14rem] !basis-[14rem]'>
       <LogsFilterInput
         placeholder={t('Channel ID')}
         value={filters.channel || ''}
         onChange={(e) => handleChange('channel', e.target.value)}
-        onKeyDown={handleKeyDown}
       />
     </LogsFilterField>
   ) : null
 
   return (
-    <LogsFilterToolbar
-      table={props.table}
-      primaryFilters={
-        <>
-          {dateRangeFilter}
-          {taskIdFilter}
-          {channelFilter}
-        </>
-      }
-      mobilePinnedFilters={dateRangeFilter}
-      mobileFilters={
-        <>
-          {taskIdFilter}
-          {channelFilter}
-        </>
-      }
-      mobileFilterCount={[filterValue, filters.channel].filter(Boolean).length}
-      hasActiveFilters={hasAdditionalFilters}
-      onSearch={handleApply}
-      searchLoading={fetchingLogs > 0}
-      onReset={handleReset}
-    />
+    <div className='dark:bg-card flex flex-col gap-3 border-b px-4 py-3'>
+      {props.navigation}
+      <LogsFilterToolbar
+        table={props.table}
+        primaryFilters={
+          <>
+            {dateRangeFilter}
+            {taskIdFilter}
+            {channelFilter}
+          </>
+        }
+        hasActiveFilters={hasAdditionalFilters}
+        onSearch={() => undefined}
+        onReset={handleReset}
+        singleRow
+        hideResetButton
+        hideViewOptions={!props.hasData}
+        hideSearchButton
+        hideViewOptionsOnMobile
+        viewOptionsAlignEnd
+        viewOptionsLabel={t('Options')}
+        viewOptionsTriggerClassName='font-normal text-muted-foreground'
+        viewOptionsItemClassName='font-normal text-muted-foreground'
+        className='task-like-log-filter-toolbar rounded-none border-0 bg-transparent p-0 shadow-none'
+      />
+    </div>
   )
 }

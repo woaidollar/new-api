@@ -37,6 +37,7 @@ function Fixture(props: {
   showPagination?: boolean
   fixedHeight?: boolean
   joinedPagination?: boolean
+  showTableHeader?: boolean
 }) {
   const table = useReactTable({
     data: props.empty ? [] : rows,
@@ -56,6 +57,7 @@ function Fixture(props: {
           joinedPagination={props.joinedPagination}
           emptyTitle='No records'
           showPagination={props.showPagination}
+          showTableHeader={props.showTableHeader}
           fixedHeight={props.fixedHeight}
         />
       </SectionPageLayout.Content>
@@ -86,6 +88,12 @@ it('keeps the empty table attached to disabled pagination', () => {
   expect(next.closest('[data-slot="data-table-surface"]')).toContainElement(
     screen.getByText('No records')
   )
+})
+
+it('can hide column headings for an empty table while keeping the empty state', () => {
+  render(<Fixture empty showTableHeader={false} />)
+  expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+  expect(screen.getByText('No records')).toBeVisible()
 })
 
 it('omits the pagination bar when pagination is disabled', () => {

@@ -16,12 +16,10 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { TitledCard } from '@/components/ui/titled-card'
 
 import type { UserProfile } from '../types'
 import { NotificationTab } from './tabs/notification-tab'
@@ -47,37 +45,41 @@ export function ProfileSettingsCard({
 }: ProfileSettingsCardProps) {
   const { t } = useTranslation()
 
-  if (loading) {
-    return (
-      <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='dark:bg-card border-b bg-[#f8f8f8] p-3 !pb-3 sm:p-5 sm:!pb-5'>
-          <Skeleton className='h-6 w-32' />
-          <Skeleton className='mt-2 h-4 w-48' />
-        </CardHeader>
-        <CardContent className='space-y-4 p-3 sm:p-5'>
-          {['notifications', 'threshold', 'preferences'].map((key) => (
-            <Skeleton key={key} className='h-20 w-full' />
-          ))}
-        </CardContent>
-      </Card>
-    )
-  }
-
   return (
-    <TitledCard
-      title={t('Settings')}
-      description={t('Settings & Preferences')}
-      icon={<Settings className='h-4 w-4' />}
-      iconTone='info'
-      disableHoverEffect
-      headerClassName='bg-[#f8f8f8] dark:bg-card'
+    <Card
+      style={{
+        fontFamily:
+          '"Public Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+      }}
+      data-card-hover='false'
+      className='account-settings-panel gap-0 overflow-hidden py-0 dark:bg-transparent'
     >
-      <NotificationTab
-        profile={profile}
-        onUpdate={onProfileUpdate}
-        quotaRemindEnabled={quotaRemindEnabled}
-        quotaRemindThreshold={quotaRemindThreshold}
-      />
-    </TitledCard>
+      <CardHeader className='bg-card gap-1 border-b p-4'>
+        <div>
+          <h1 className='text-foreground text-base font-semibold'>
+            {t('Settings')}
+          </h1>
+          <p className='text-muted-foreground mt-1 text-xs'>
+            {t('Settings & Preferences')}
+          </p>
+        </div>
+      </CardHeader>
+      <CardContent className='p-4 sm:p-6'>
+        {loading ? (
+          <div className='space-y-4'>
+            {['notifications', 'threshold', 'preferences'].map((key) => (
+              <Skeleton key={key} className='h-20 w-full' />
+            ))}
+          </div>
+        ) : (
+          <NotificationTab
+            profile={profile}
+            onUpdate={onProfileUpdate}
+            quotaRemindEnabled={quotaRemindEnabled}
+            quotaRemindThreshold={quotaRemindThreshold}
+          />
+        )}
+      </CardContent>
+    </Card>
   )
 }

@@ -206,9 +206,11 @@ export function AccessTokensCard() {
   return (
     <>
       <Card data-card-hover='false'>
-        <CardHeader>
-          <CardTitle>{t('Access tokens')}</CardTitle>
-          <CardDescription>
+        <CardHeader className='max-sm:flex max-sm:flex-col max-sm:gap-2'>
+          <CardTitle className='text-foreground text-sm font-medium'>
+            {t('Access tokens')}
+          </CardTitle>
+          <CardDescription className='text-xs'>
             {t(
               'Use access tokens to call the dashboard API from scripts. Each token only has the permissions you select.'
             )}

@@ -16,16 +16,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Filter, RotateCcw, Calendar, Search } from 'lucide-react'
-import { useState } from 'react'
+import { Filter, RotateCcw, Calendar, Search, ChevronDown } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DateTimePicker } from '@/components/datetime-picker'
-import { Dialog } from '@/components/dialog'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import {
   Select,
   SelectContent,
@@ -50,6 +54,8 @@ import { getRollingDateRange, type TimeGranularity } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
+import { ModelDialog } from './model-dialog'
+
 interface ModelsFilterProps {
   preferences: DashboardChartPreferences
   // The filters currently applied to the dashboard. The dialog edits a copy of
@@ -57,6 +63,7 @@ interface ModelsFilterProps {
   currentFilters: DashboardFilters
   onFilterChange: (filters: DashboardFilters) => void
   onReset: () => void
+  renderControls?: (dateRange: ReactNode, filter: ReactNode) => ReactNode
   titleKey?: string
   descriptionKey?: string
 }
@@ -150,8 +157,9 @@ export function ModelsFilter(props: ModelsFilterProps) {
     value: Date | string | undefined
   ) => {
     setFilters((prev) => ({ ...prev, [field]: value }))
-    if (field === 'start_timestamp' || field === 'end_timestamp')
+    if (field === 'start_timestamp' || field === 'end_timestamp') {
       setSelectedRange(null)
+    }
   }
 
   const handleQuickRange = (days: number) => {
@@ -166,14 +174,81 @@ export function ModelsFilter(props: ModelsFilterProps) {
     setSelectedRange(days)
   }
 
-  return (
-    <Dialog
+  const start = props.currentFilters.start_timestamp
+  const end = props.currentFilters.end_timestamp
+  const dateLabel = (date: Date) => `${date.getMonth() + 1}/${date.getDate()}`
+  const rangeLabel =
+    start && end
+      ? `${dateLabel(start)} – ${dateLabel(end)}`
+      : t('Custom Time Range')
+  const quickRangeLabel = (days: number) =>
+    days === 1 ? t('Last 24h') : t('Last {{days}} days', { days })
+  const presetDays = detectQuickRangeDays(props.currentFilters)
+  let triggerLabel = rangeLabel
+  if (
+    start &&
+    end &&
+    presetDays &&
+    end.getTime() - start.getTime() === presetDays * 86_400_000 &&
+    end.toDateString() === new Date().toDateString()
+  ) {
+    triggerLabel = quickRangeLabel(presetDays)
+  }
+
+  const dateRange = (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant='ghost'
+            size='xs'
+            title={rangeLabel}
+            className='bg-muted/50 text-foreground min-w-0 shrink gap-1 text-xs font-normal shadow-xs'
+          />
+        }
+      >
+        <span className='truncate'>{triggerLabel}</span>
+        <ChevronDown className='text-muted-foreground size-3' />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align='start' className='w-max'>
+        {TIME_RANGE_PRESETS.map(({ days }) => (
+          <DropdownMenuItem
+            key={days}
+            onClick={() => {
+              const range = getRollingDateRange(days)
+              props.onFilterChange({
+                ...props.currentFilters,
+                start_timestamp: range.start,
+                end_timestamp: range.end,
+                time_granularity: granularityForRangeDays(days),
+              })
+            }}
+          >
+            {quickRangeLabel(days)}
+          </DropdownMenuItem>
+        ))}
+        <DropdownMenuItem onClick={() => handleOpenChange(true)}>
+          {t('Custom Time Range')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+  const filter = (
+    <ModelDialog
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        <Button variant='outline' size='sm'>
-          <Filter className='mr-2 h-4 w-4' />
-          {t('Filter')}
+        <Button
+          variant='outline'
+          size='sm'
+          aria-label={t('Filter')}
+          className='text-muted-foreground h-8 font-normal max-sm:size-8 sm:h-9'
+        >
+          <Filter className='size-4' />
+          <span className='hidden sm:inline'>{t('Filter')}</span>
+          {props.currentFilters.username && (
+            <span className='size-1.5 rounded-full bg-blue-500' />
+          )}
         </Button>
       }
       title={t(props.titleKey ?? 'Model Analytics Filters')}
@@ -181,126 +256,126 @@ export function ModelsFilter(props: ModelsFilterProps) {
         props.descriptionKey ??
           'Filter the model analytics view by time range and user.'
       )}
-      contentClassName='max-sm:h-dvh max-sm:w-screen max-sm:max-w-none max-sm:rounded-none max-sm:p-4 sm:max-w-lg'
-      contentHeight='min(48vh, 460px)'
+      contentClassName='sm:max-w-lg'
+      bodyClassName='gap-2.5'
       footerClassName='grid grid-cols-2 gap-2 sm:flex'
       footer={
         <>
           <Button onClick={handleReset} variant='outline' type='button'>
-            <RotateCcw className='mr-2 h-4 w-4' />
+            <RotateCcw className='size-3.5' />
             {t('Reset')}
           </Button>
           <Button onClick={handleApply} type='submit'>
-            <Search className='mr-2 h-4 w-4' />
+            <Search className='size-3.5' />
             {t('Apply Filters')}
           </Button>
         </>
       }
     >
-      <ScrollArea className='h-full pr-3 sm:pr-4'>
-        <div className='grid gap-2.5 py-2'>
-          {/* Quick time range selection */}
-          <div className='grid gap-2'>
-            <Label className='flex items-center gap-2'>
-              <Calendar className='h-4 w-4' />
-              {t('Quick Range')}
-            </Label>
-            <div className='grid grid-cols-2 gap-2 sm:flex'>
-              {TIME_RANGE_PRESETS.map((range) => (
-                <Button
-                  key={range.days}
-                  type='button'
-                  size='sm'
-                  variant={selectedRange === range.days ? 'default' : 'outline'}
-                  onClick={() => handleQuickRange(range.days)}
-                  className={cn(
-                    'flex-1',
-                    selectedRange === range.days &&
-                      'ring-ring ring-2 ring-offset-2'
-                  )}
-                >
-                  {t(range.label)}
-                </Button>
-              ))}
-            </div>
-          </div>
-
-          <SectionDivider label={t('Custom Time Range')} />
-
-          {/* Custom time range */}
-          <div className='grid gap-2.5'>
-            <div className='grid gap-2'>
-              <Label htmlFor='start_timestamp'>{t('Start Time')}</Label>
-              <DateTimePicker
-                value={filters.start_timestamp}
-                onChange={(date) =>
-                  handleChange('start_timestamp', date || undefined)
-                }
-                placeholder={t('Select start time')}
-              />
-            </div>
-
-            <div className='grid gap-2'>
-              <Label htmlFor='end_timestamp'>{t('End Time')}</Label>
-              <DateTimePicker
-                value={filters.end_timestamp}
-                onChange={(date) =>
-                  handleChange('end_timestamp', date || undefined)
-                }
-                placeholder={t('Select end time')}
-              />
-            </div>
-          </div>
-
-          <SectionDivider label={t('Chart Settings')} />
-
-          <div className='grid gap-2'>
-            <Label htmlFor='time_granularity'>{t('Time Granularity')}</Label>
-            <Select
-              items={[
-                ...TIME_GRANULARITY_OPTIONS.map((option) => ({
-                  value: option.value,
-                  label: t(option.label),
-                })),
-              ]}
-              value={filters.time_granularity}
-              onValueChange={(value) =>
-                handleChange('time_granularity', value as TimeGranularity)
-              }
+      {/* Quick time range selection */}
+      <div className='grid gap-2'>
+        <Label className='flex items-center gap-2'>
+          <Calendar className='h-4 w-4' />
+          {t('Quick Range')}
+        </Label>
+        <div className='grid grid-cols-4 gap-1.5 sm:gap-2'>
+          {TIME_RANGE_PRESETS.map((range) => (
+            <Button
+              key={range.days}
+              type='button'
+              size='sm'
+              variant={selectedRange === range.days ? 'default' : 'outline'}
+              onClick={() => handleQuickRange(range.days)}
+              className={cn(
+                'px-1',
+                selectedRange === range.days && 'ring-ring ring-2 ring-offset-2'
+              )}
             >
-              <SelectTrigger>
-                <SelectValue placeholder={t('Select time granularity')} />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                <SelectGroup>
-                  {TIME_GRANULARITY_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {t(option.label)}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Admin-only fields */}
-          {isAdmin && (
-            <>
-              <SectionDivider label={t('Admin Only')} />
-
-              <div className='grid gap-2'>
-                <Label htmlFor='username'>{t('Username')}</Label>
-                <Input
-                  id='username'
-                  placeholder={t('Filter by username')}
-                  value={filters.username}
-                  onChange={(e) => handleChange('username', e.target.value)}
-                />
-              </div>
-            </>
-          )}
+              {t(range.label)}
+            </Button>
+          ))}
         </div>
-      </ScrollArea>
-    </Dialog>
+      </div>
+
+      <SectionDivider label={t('Custom Time Range')} />
+
+      {/* Custom time range */}
+      <div className='grid gap-2.5'>
+        <div className='grid min-w-0 gap-1.5 sm:grid-cols-[6rem_minmax(0,1fr)] sm:items-center'>
+          <Label htmlFor='start_timestamp'>{t('Start Time')}</Label>
+          <DateTimePicker
+            className='min-w-0 gap-1.5 max-sm:[&_button]:px-1.5 max-sm:[&_input]:w-24'
+            value={filters.start_timestamp}
+            onChange={(date) =>
+              handleChange('start_timestamp', date || undefined)
+            }
+            placeholder={t('Select start time')}
+          />
+        </div>
+
+        <div className='grid min-w-0 gap-1.5 sm:grid-cols-[6rem_minmax(0,1fr)] sm:items-center'>
+          <Label htmlFor='end_timestamp'>{t('End Time')}</Label>
+          <DateTimePicker
+            className='min-w-0 gap-1.5 max-sm:[&_button]:px-1.5 max-sm:[&_input]:w-24'
+            value={filters.end_timestamp}
+            onChange={(date) =>
+              handleChange('end_timestamp', date || undefined)
+            }
+            placeholder={t('Select end time')}
+          />
+        </div>
+      </div>
+
+      <div className='grid grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] gap-3 border-t pt-2.5'>
+        <div className='grid content-start gap-1.5'>
+          <Label htmlFor='time_granularity'>{t('Time Granularity')}</Label>
+          <Select
+            items={TIME_GRANULARITY_OPTIONS.map((option) => ({
+              value: option.value,
+              label: t(option.label),
+            }))}
+            value={filters.time_granularity}
+            onValueChange={(value) =>
+              handleChange('time_granularity', value as TimeGranularity)
+            }
+          >
+            <SelectTrigger id='time_granularity'>
+              <SelectValue placeholder={t('Select time granularity')} />
+            </SelectTrigger>
+            <SelectContent
+              alignItemWithTrigger={false}
+              className='[&_[data-slot=select-item]]:text-xs [&_[data-slot=select-item]]:font-normal'
+            >
+              <SelectGroup>
+                {TIME_GRANULARITY_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {t(option.label)}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Admin-only fields */}
+        {isAdmin && (
+          <div className='grid min-w-0 content-start gap-1.5'>
+            <Label className='flex-wrap gap-1' htmlFor='username'>
+              {t('Username')}
+              <span className='text-muted-foreground text-[11px]'>
+                ({t('Admin Only')})
+              </span>
+            </Label>
+            <Input
+              id='username'
+              placeholder={t('Filter by username')}
+              value={filters.username}
+              onChange={(e) => handleChange('username', e.target.value)}
+            />
+          </div>
+        )}
+      </div>
+    </ModelDialog>
   )
+  return props.renderControls ? props.renderControls(dateRange, filter) : filter
 }

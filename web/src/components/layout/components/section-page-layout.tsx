@@ -24,6 +24,8 @@ import {
   type ReactNode,
 } from 'react'
 
+import { cn } from '@/lib/utils'
+
 import { Main } from './main'
 import { PageFooterProvider } from './page-footer'
 
@@ -33,6 +35,11 @@ function SectionPageLayoutTitle(_props: SlotProps) {
   return null
 }
 SectionPageLayoutTitle.displayName = 'SectionPageLayout.Title'
+
+function SectionPageLayoutDescription(_props: SlotProps) {
+  return null
+}
+SectionPageLayoutDescription.displayName = 'SectionPageLayout.Description'
 
 function SectionPageLayoutActions(_props: SlotProps) {
   return null
@@ -53,6 +60,11 @@ export type SectionPageLayoutProps = {
   children: ReactNode
   fixedContent?: boolean
   stackActionsOnMobile?: boolean
+  headerClassName?: string
+  titleClassName?: string
+  contentClassName?: string
+  scrollClassName?: string
+  mainClassName?: string
 }
 
 export function SectionPageLayout(props: SectionPageLayoutProps) {
@@ -61,6 +73,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
   )
 
   let title: ReactNode = null
+  let description: ReactNode = null
   let actions: ReactNode = null
   let content: ReactNode = null
   let breadcrumb: ReactNode = null
@@ -69,7 +82,9 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
     if (!isValidElement(node)) return
     const child = node as ReactElement<SlotProps>
     if (child.type === SectionPageLayoutTitle) title = child.props.children
-    else if (child.type === SectionPageLayoutActions) {
+    else if (child.type === SectionPageLayoutDescription) {
+      description = child.props.children
+    } else if (child.type === SectionPageLayoutActions) {
       actions = child.props.children
     } else if (child.type === SectionPageLayoutContent) {
       content = child.props.children
@@ -80,38 +95,67 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 
   return (
     <PageFooterProvider container={footerContainer}>
-      <Main>
+      <Main className={props.mainClassName}>
         <div
           data-slot='section-page-scroll'
-          className='min-h-0 flex-1 overflow-y-auto'
+          className={cn(
+            'min-h-0 flex-1 overflow-y-auto',
+            props.scrollClassName
+          )}
         >
-          <div className='shrink-0 px-[25px] pt-[25px] pb-[25px]'>
-            {breadcrumb != null && (
-              <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
-            )}
-            <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
-              <div
-                className={
-                  props.stackActionsOnMobile
-                    ? 'min-w-0 flex-1 max-sm:basis-full'
-                    : 'min-w-0 flex-1'
-                }
-              >
-                <h2 className='truncate text-base font-bold tracking-tight sm:text-lg'>
-                  {title}
-                </h2>
-              </div>
-              {actions != null && (
-                <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
-                  {actions}
-                </div>
+          {(title != null ||
+            description != null ||
+            actions != null ||
+            breadcrumb != null) && (
+            <div
+              data-slot='section-page-header'
+              className={cn(
+                'shrink-0 px-[25px] pt-[25px] pb-[25px]',
+                props.headerClassName
               )}
+            >
+              {breadcrumb != null && (
+                <div className='mb-2 sm:mb-3'>{breadcrumb}</div>
+              )}
+              <div className='flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4'>
+                <div
+                  className={
+                    props.stackActionsOnMobile
+                      ? 'min-w-0 flex-1 space-y-1 max-sm:basis-full'
+                      : 'min-w-0 flex-1 space-y-1'
+                  }
+                >
+                  {title != null && (
+                    <h2
+                      className={cn(
+                        'truncate text-base font-bold tracking-tight sm:text-lg',
+                        props.titleClassName
+                      )}
+                    >
+                      {title}
+                    </h2>
+                  )}
+                  {description != null && (
+                    <p className='text-muted-foreground text-xs'>
+                      {description}
+                    </p>
+                  )}
+                </div>
+                {actions != null && (
+                  <div className='flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:gap-x-4'>
+                    {actions}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           <div
             data-slot='section-page-content'
-            className='space-y-[25px] px-[25px] pb-[25px]'
+            className={cn(
+              'space-y-[25px] px-[25px] pb-[25px]',
+              props.contentClassName
+            )}
           >
             {content}
           </div>
@@ -127,6 +171,7 @@ export function SectionPageLayout(props: SectionPageLayoutProps) {
 }
 
 SectionPageLayout.Title = SectionPageLayoutTitle
+SectionPageLayout.Description = SectionPageLayoutDescription
 SectionPageLayout.Actions = SectionPageLayoutActions
 SectionPageLayout.Content = SectionPageLayoutContent
 SectionPageLayout.Breadcrumb = SectionPageLayoutBreadcrumb

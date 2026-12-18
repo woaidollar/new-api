@@ -98,7 +98,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
 
   return (
     <div className='flex min-w-0 flex-col gap-1.5'>
-      <span className='text-muted-foreground text-xs font-medium'>
+      <span className='text-muted-foreground text-xs font-normal'>
         {t('Node filters')}
       </span>
       <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
@@ -109,6 +109,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
                 type='button'
                 variant='outline'
                 size='sm'
+                className='text-muted-foreground font-normal'
                 aria-label={t('Filter by node')}
               />
             }
@@ -116,7 +117,10 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
             <Filter data-icon='inline-start' aria-hidden='true' />
             {selectedCount > 0 ? t('Selected nodes') : t('All nodes')}
             {selectedCount > 0 && (
-              <Badge variant='secondary' className='rounded-sm px-1'>
+              <Badge
+                variant='secondary'
+                className='rounded-sm px-1 font-normal'
+              >
                 {selectedCount}
               </Badge>
             )}
@@ -126,7 +130,9 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
             align='start'
           >
             <PopoverHeader className='px-3 pt-3'>
-              <PopoverTitle>{t('Node filters')}</PopoverTitle>
+              <PopoverTitle className='text-muted-foreground text-sm font-normal'>
+                {t('Node filters')}
+              </PopoverTitle>
               <PopoverDescription>
                 {t('Value metric')}: {props.metricLabel}
               </PopoverDescription>
@@ -201,7 +207,7 @@ export function FlowNodeFilterControl(props: FlowNodeFilterControlProps) {
           <Badge
             key={flowNodeFilterKey(option)}
             variant='secondary'
-            className='max-w-[14rem] rounded-sm pr-1'
+            className='max-w-[14rem] rounded-sm pr-1 font-normal'
           >
             <span className='truncate'>
               {t(props.stageLabels[option.kind])}: {option.label}

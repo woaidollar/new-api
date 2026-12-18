@@ -25,7 +25,9 @@ import type { NavGroup } from '@/components/layout/types'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { CacheStatsDialog } from '@/features/system-settings/general/channel-affinity/cache-stats-dialog'
 import { useSidebarConfig } from '@/hooks/use-sidebar-config'
+import { cn } from '@/lib/utils'
 
+import { CommonLogsHeaderActions } from './components/common-logs-header-actions'
 import { UserInfoDialog } from './components/dialogs/user-info-dialog'
 import {
   type LogsViewScope,
@@ -43,15 +45,20 @@ import {
 const route = getRouteApi('/_authenticated/usage-logs/$section')
 const TASK_LOG_SECTIONS = ['drawing', 'task'] as const
 
-const SECTION_META: Record<UsageLogsSectionId, { titleKey: string }> = {
+const SECTION_META: Record<
+  UsageLogsSectionId,
+  { titleKey: string; descriptionKey?: string }
+> = {
   common: {
-    titleKey: 'Common Logs',
+    titleKey: 'Usage Logs',
+    descriptionKey: 'View your consumption and transaction records.',
   },
   drawing: {
     titleKey: 'Drawing Logs',
   },
   task: {
     titleKey: 'Task Logs',
+    descriptionKey: 'View your task logs',
   },
 }
 
@@ -119,40 +126,70 @@ function UsageLogsContent() {
 
   const pageMeta =
     activeCategory === 'common' ? SECTION_META.common : SECTION_META.task
+  const isCommon = activeCategory === 'common'
   const showTaskSwitcher =
     activeCategory !== 'common' && visibleSections.length > 1
+  const taskNavigation = !isCommon ? (
+    <div className='flex min-w-0 flex-wrap items-center justify-between gap-2'>
+      {showTaskSwitcher ? (
+        <Tabs value={activeCategory} onValueChange={handleSectionChange}>
+          <TabsList className='workspace-section-tabs max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'>
+            {visibleSections.map((section) => (
+              <TabsTrigger key={section} value={section}>
+                {t(SECTION_META[section].titleKey)}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      ) : (
+        <span className='text-foreground text-sm font-medium'>
+          {t(pageMeta.titleKey)}
+        </span>
+      )}
+    </div>
+  ) : undefined
 
   return (
     <>
-      <SectionPageLayout fixedContent>
+      <SectionPageLayout
+        fixedContent
+        mainClassName='m-4 @container rounded-xl border bg-card sm:m-6 dark:bg-transparent'
+        scrollClassName='flex min-h-0 flex-1 flex-col'
+        headerClassName={cn(
+          'px-4 pt-4 pb-0 dark:bg-card',
+          isCommon && 'common-logs-header'
+        )}
+        titleClassName='text-foreground text-base font-semibold'
+        contentClassName='flex min-h-0 flex-1 flex-col gap-0 p-0'
+      >
         <SectionPageLayout.Title>
           {t(pageMeta.titleKey)}
         </SectionPageLayout.Title>
-        <SectionPageLayout.Actions>
-          {canManageScope && (
-            <Tabs value={viewScope} onValueChange={handleViewScopeChange}>
-              <TabsList>
-                <TabsTrigger value='all'>{t('All')}</TabsTrigger>
-                <TabsTrigger value='self'>{t('Only Mine')}</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          )}
-        </SectionPageLayout.Actions>
-        <SectionPageLayout.Content>
-          <div className='flex h-full min-h-0 flex-col gap-4'>
-            {showTaskSwitcher && (
-              <Tabs value={activeCategory} onValueChange={handleSectionChange}>
+        {pageMeta.descriptionKey && (
+          <SectionPageLayout.Description>
+            {t(pageMeta.descriptionKey)}
+          </SectionPageLayout.Description>
+        )}
+        {(isCommon || canManageScope) && (
+          <SectionPageLayout.Actions>
+            {isCommon && <CommonLogsHeaderActions />}
+            {canManageScope && (
+              <Tabs value={viewScope} onValueChange={handleViewScopeChange}>
                 <TabsList className='workspace-section-tabs max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'>
-                  {visibleSections.map((section) => (
-                    <TabsTrigger key={section} value={section}>
-                      {t(SECTION_META[section].titleKey)}
-                    </TabsTrigger>
-                  ))}
+                  <TabsTrigger value='all'>{t('All')}</TabsTrigger>
+                  <TabsTrigger value='self'>{t('Only Mine')}</TabsTrigger>
                 </TabsList>
               </Tabs>
             )}
+          </SectionPageLayout.Actions>
+        )}
+        <SectionPageLayout.Content>
+          <div className='flex h-full min-h-0 flex-1 flex-col'>
             <div className='min-h-0 flex-1'>
-              <UsageLogsTable logCategory={activeCategory} />
+              <UsageLogsTable
+                logCategory={activeCategory}
+                taskNavigation={taskNavigation}
+              />
             </div>
           </div>
         </SectionPageLayout.Content>

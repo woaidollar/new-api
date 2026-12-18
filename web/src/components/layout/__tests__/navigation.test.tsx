@@ -117,6 +117,7 @@ it('loads the new navigation translations and switches between Chinese and Engli
     'Status & Monitoring',
     'Account & Funds',
     'Wallet / Top Up',
+    'Invite Rewards',
   ]
   const i18n = createInstance()
   await i18n.init({ resources, lng: 'zh', fallbackLng: false })
@@ -127,6 +128,7 @@ it('loads the new navigation translations and switches between Chinese and Engli
     '状态与监控',
     '账户与资金',
     '钱包/充值',
+    '邀请有礼',
   ])
   for (const language of Object.keys(resources)) {
     await i18n.changeLanguage(language)

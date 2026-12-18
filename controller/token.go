@@ -44,6 +44,19 @@ type tokenResponse struct {
 	AutoGroups []string `json:"auto_groups"`
 }
 
+func tokenStatusFilters(c *gin.Context) ([]int, error) {
+	values := c.QueryArray("status")
+	statuses := make([]int, 0, len(values))
+	for _, value := range values {
+		status, err := strconv.Atoi(value)
+		if err != nil || status < common.TokenStatusEnabled || status > common.TokenStatusExhausted {
+			return nil, common.NewMessage("Invalid token status filter")
+		}
+		statuses = append(statuses, status)
+	}
+	return statuses, nil
+}
+
 func maxTokenQuota() int {
 	quota, err := common.WalletQuotaFromDecimalStrict(
 		decimal.NewFromInt(1_000_000_000).Mul(decimal.NewFromFloat(common.QuotaPerUnit)),
@@ -131,13 +144,23 @@ func setTokenAutoGroups(c *gin.Context, token *model.Token, groups []string) boo
 
 func GetAllTokens(c *gin.Context) {
 	userId := c.GetInt("id")
-	pageInfo := common.GetPageQuery(c)
-	tokens, err := model.GetAllUserTokens(userId, pageInfo.GetStartIdx(), pageInfo.GetPageSize())
+	statuses, err := tokenStatusFilters(c)
 	if err != nil {
 		common.ApiError(c, err)
 		return
 	}
-	total, _ := model.CountUserTokens(userId)
+	pageInfo := common.GetPageQuery(c)
+	tokens, total, err := model.GetUserTokensByFilters(
+		userId,
+		statuses,
+		c.Query("group"),
+		pageInfo.GetStartIdx(),
+		pageInfo.GetPageSize(),
+	)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
 	pageInfo.SetTotal(int(total))
 	pageInfo.SetItems(buildMaskedTokenResponses(tokens))
 	common.ApiSuccess(c, pageInfo)
@@ -147,10 +170,23 @@ func SearchTokens(c *gin.Context) {
 	userId := c.GetInt("id")
 	keyword := c.Query("keyword")
 	token := c.Query("token")
+	statuses, err := tokenStatusFilters(c)
+	if err != nil {
+		common.ApiError(c, err)
+		return
+	}
 
 	pageInfo := common.GetPageQuery(c)
 
-	tokens, total, err := model.SearchUserTokens(userId, keyword, token, pageInfo.GetStartIdx(), pageInfo.GetPageSize())
+	tokens, total, err := model.SearchUserTokensWithFilters(
+		userId,
+		keyword,
+		token,
+		statuses,
+		c.Query("group"),
+		pageInfo.GetStartIdx(),
+		pageInfo.GetPageSize(),
+	)
 	if err != nil {
 		common.ApiError(c, err)
 		return

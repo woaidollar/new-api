@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { beforeEach, expect, it, vi } from 'vitest'
@@ -125,3 +125,139 @@ it.each([
     expect(screen.getByPlaceholderText('Minimum 1')).toBeVisible()
   }
 )
+
+it('selects a payment method without showing a continue button', () => {
+  const method = { name: 'Alipay', type: 'alipay' }
+  const onPaymentMethodSelect = vi.fn()
+  const props = {
+    topupInfo: {
+      enable_online_topup: true,
+      enable_stripe_topup: false,
+      pay_methods: [method],
+      min_topup: 1,
+      stripe_min_topup: 1,
+      amount_options: [10],
+      discount: {},
+    },
+    presetAmounts: [{ value: 10 }],
+    selectedPreset: null,
+    topupAmount: 10,
+    paymentAmount: 10,
+    calculating: false,
+    paymentLoading: null,
+    redemptionCode: '',
+    redeeming: false,
+    onSelectPreset: vi.fn(),
+    onTopupAmountChange: vi.fn(),
+    onPaymentMethodSelect,
+    onRedemptionCodeChange: vi.fn(),
+    onRedeem: vi.fn(),
+  }
+  render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard {...props} />
+    </I18nextProvider>
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Alipay' }))
+  expect(onPaymentMethodSelect).toHaveBeenCalledWith(method)
+  expect(
+    screen.queryByRole('button', { name: '前往支付' })
+  ).not.toBeInTheDocument()
+})
+
+it('places subscription content beside the full recharge form with a responsive divider', () => {
+  render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard
+        topupInfo={{
+          enable_online_topup: true,
+          enable_stripe_topup: false,
+          pay_methods: [],
+          min_topup: 1,
+          stripe_min_topup: 1,
+          amount_options: [],
+          discount: {},
+        }}
+        presetAmounts={[]}
+        selectedPreset={null}
+        topupAmount={1}
+        paymentAmount={1}
+        calculating={false}
+        paymentLoading={null}
+        redemptionCode=''
+        redeeming={false}
+        onSelectPreset={vi.fn()}
+        onTopupAmountChange={vi.fn()}
+        onPaymentMethodSelect={vi.fn()}
+        onRedemptionCodeChange={vi.fn()}
+        onRedeem={vi.fn()}
+        subscriptionContent={<div>Subscription plans</div>}
+      />
+    </I18nextProvider>
+  )
+
+  const panel = screen.getByText('Subscription plans').parentElement
+  expect(panel).toHaveAttribute('data-slot', 'wallet-subscription-panel')
+  expect(panel).toHaveClass('relative', 'border-t', 'xl:border-t-0')
+  expect(panel?.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+  expect(panel?.firstElementChild).toHaveClass('xl:-top-6', 'xl:-bottom-6')
+  expect(panel?.parentElement).toHaveClass(
+    'max-w-[1300px]',
+    'xl:grid-cols-[minmax(0,1fr)_minmax(360px,0.78fr)]'
+  )
+  expect(panel?.parentElement?.firstElementChild?.textContent).toContain(
+    '支付方式'
+  )
+  expect(screen.queryByText('Order Summary')).not.toBeInTheDocument()
+  expect(screen.queryByText('Total usage')).not.toBeInTheDocument()
+  expect(screen.queryByText('Referral program')).not.toBeInTheDocument()
+})
+
+it('shows redemption entry in its own tab and submits the entered code', () => {
+  const onRedeem = vi.fn()
+  const onRedemptionCodeChange = vi.fn()
+  const props = {
+    topupInfo: {
+      enable_online_topup: false,
+      enable_stripe_topup: false,
+      enable_redemption: true,
+      pay_methods: [],
+      min_topup: 1,
+      stripe_min_topup: 1,
+      amount_options: [],
+      discount: {},
+    },
+    presetAmounts: [],
+    selectedPreset: null,
+    topupAmount: 1,
+    paymentAmount: 0,
+    calculating: false,
+    paymentLoading: null,
+    redemptionCode: '',
+    redeeming: false,
+    onSelectPreset: vi.fn(),
+    onTopupAmountChange: vi.fn(),
+    onPaymentMethodSelect: vi.fn(),
+    onRedemptionCodeChange,
+    onRedeem,
+  }
+  const { rerender } = render(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard {...props} />
+    </I18nextProvider>
+  )
+
+  fireEvent.click(screen.getByRole('tab', { name: '兑换码' }))
+  const input = screen.getByPlaceholderText('输入您的兑换码')
+  expect(input).toBeVisible()
+  fireEvent.change(input, { target: { value: 'WELCOME' } })
+  expect(onRedemptionCodeChange).toHaveBeenCalledWith('WELCOME')
+  rerender(
+    <I18nextProvider i18n={i18n}>
+      <RechargeFormCard {...props} redemptionCode='WELCOME' />
+    </I18nextProvider>
+  )
+  fireEvent.click(screen.getByRole('button', { name: '兑换额度' }))
+  expect(onRedeem).toHaveBeenCalledOnce()
+})

@@ -45,9 +45,15 @@
   padding-inline: var(--home-gutter);
 }
 /* Homepage header: aligned at the top, spacious frosted strip after scrolling. */
-.gateway-home-shell header > div.max-w-7xl {
-  max-width: var(--home-width);
-  padding-inline: var(--home-gutter);
+.gateway-home-shell header > div.max-w-7xl,
+.gateway-hero > .gateway-container,
+.gateway-footer > .gateway-container,
+.gateway-support > .gateway-container,
+.gateway-content-panel .gateway-showcase {
+  width: calc(100% - 2 * var(--home-gutter));
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 0;
 }
 .gateway-home-shell header > div.max-w-7xl > nav {
   padding-inline: 0;
@@ -96,7 +102,10 @@
   position: sticky;
   top: min(0px, calc(100svh - var(--hero-height, 100svh)));
   z-index: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
+  padding-top: calc(16 * var(--spacing, 0.25rem));
   isolation: isolate;
 }
 .gateway-content-panel {
@@ -180,13 +189,13 @@
     );
 }
 .gateway-hero-grid {
-  min-height: max(100svh, 780px);
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   gap: clamp(28px, 4vw, 72px);
   align-items: center;
-  padding-top: 64px;
-  padding-bottom: 224px;
+  align-content: center;
+  padding-block: 20px;
 }
 .gateway-hero-copy {
   min-width: 0;
@@ -1210,10 +1219,6 @@
   .gateway-scene-stage {
     height: 400px;
   }
-  .gateway-hero-grid {
-    padding-top: 64px;
-    padding-bottom: 177px;
-  }
   .gateway-home h1 {
     margin-top: 16px;
   }
@@ -1249,9 +1254,8 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    min-height: auto;
-    padding-top: 130px;
-    padding-bottom: 96px;
+    justify-content: center;
+    padding-block: 48px;
     gap: 0;
   }
   .gateway-hero-copy {
@@ -1716,10 +1720,8 @@
   }
 }
 .gateway-supported {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 72px;
+  position: relative;
+  padding-bottom: 72px;
   color: var(--home-content-muted, #f4f5f77a);
 }
 .gateway-supported-heading {
@@ -1760,17 +1762,6 @@
   font-weight: 500;
   white-space: nowrap;
 }
-@media (max-width: 1280px) {
-  .gateway-supported {
-    position: relative;
-    bottom: auto;
-    padding-bottom: 72px;
-  }
-  .gateway-hero-grid {
-    padding-bottom: 48px;
-    min-height: auto;
-  }
-}
 @media (max-width: 900px) {
   .gateway-supported-heading {
     flex-wrap: wrap;
@@ -1786,10 +1777,6 @@
     flex: 0 0 calc((100% - 36px) / 4);
     min-width: 0;
     justify-content: center;
-  }
-  .gateway-hero-grid {
-    padding-bottom: 48px;
-    min-height: auto;
   }
 }
 @media (max-width: 600px) {

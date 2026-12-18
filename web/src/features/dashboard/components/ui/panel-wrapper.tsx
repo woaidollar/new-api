@@ -19,6 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -42,15 +43,17 @@ function PanelHeader(props: {
 }) {
   const heading = (
     <div className='flex flex-col gap-1'>
-      <div className='text-sm font-semibold'>{props.title}</div>
+      <DialogTitle className='text-sm font-semibold'>{props.title}</DialogTitle>
       {props.description != null && (
-        <div className='text-muted-foreground text-xs'>{props.description}</div>
+        <DialogDescription className='text-xs'>
+          {props.description}
+        </DialogDescription>
       )}
     </div>
   )
 
   return (
-    <div className='dark:bg-card border-b bg-[#f8f8f8] px-4 py-3 sm:px-5'>
+    <div className='dark:bg-card border-b bg-[#f8f8f8] py-3 pr-14 pl-4 sm:pl-5'>
       {props.actions != null ? (
         <div className='flex items-start justify-between gap-2'>
           {heading}
@@ -67,10 +70,7 @@ export function PanelWrapper(props: PanelWrapperProps) {
   const { t } = useTranslation()
   const resolvedEmptyMessage = props.emptyMessage ?? t('No data available')
   const height = props.height ?? 'h-64'
-  const frameClassName = cn(
-    'overflow-hidden rounded-2xl border bg-card shadow-xs',
-    props.className
-  )
+  const frameClassName = cn('bg-card', props.className)
 
   if (props.loading) {
     return (

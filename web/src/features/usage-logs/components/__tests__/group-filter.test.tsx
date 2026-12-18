@@ -98,11 +98,14 @@ async function renderFilter(
       <RouterProvider router={router} />
     </QueryClientProvider>
   )
-  if (window.matchMedia('(max-width: 640px)').matches) {
-    await userEvent.click(
-      await screen.findByRole('button', { name: /^Filter/ })
-    )
-  }
+  await waitFor(() =>
+    expect(
+      screen.queryByRole('combobox', { name: 'Group' }) ??
+        screen.queryByRole('button', { name: 'Filter' })
+    ).toBeVisible()
+  )
+  const filter = screen.queryByRole('button', { name: 'Filter' })
+  if (filter) await userEvent.click(filter)
   await screen.findByRole('combobox', { name: 'Group' })
   return router
 }
@@ -124,6 +127,7 @@ afterEach(() => {
 
 it('loads personal groups and filters choices without submitting until Search', async () => {
   const router = await renderFilter()
+  expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
   const input = screen.getByRole('combobox', { name: 'Group' })
   await userEvent.click(input)
   expect(await screen.findByRole('option', { name: 'default' })).toBeVisible()
@@ -218,23 +222,25 @@ it('keeps a selected group visible on focus and can clear it without choosing an
   )
 })
 
-it('keeps the compact input and masks the dropdown together with other sensitive filters', async () => {
+it('keeps the compact group input usable without a visibility toggle', async () => {
   await renderFilter()
   const input = screen.getByRole('combobox', { name: 'Group' })
   expect(input).toHaveClass('h-8', 'text-sm', 'leading-5')
-  await userEvent.click(screen.getByRole('button', { name: /^Hide$/ }))
+  expect(
+    screen.queryByRole('button', { name: /^Hide$/ })
+  ).not.toBeInTheDocument()
   await userEvent.click(input)
   const option = await screen.findByRole('option', { name: 'premium' })
   const maskedField = input.closest('.\\[-webkit-text-security\\:disc\\]')
-  expect(maskedField).not.toBeNull()
-  expect(option.closest('.\\[-webkit-text-security\\:disc\\]')).not.toBeNull()
+  expect(maskedField).toBeNull()
+  expect(option.closest('.\\[-webkit-text-security\\:disc\\]')).toBeNull()
   await userEvent.keyboard('{Escape}')
   expect(input).toHaveAttribute('aria-expanded', 'false')
   await userEvent.tab()
   expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
 })
 
-it('lets mobile users select a long group name inside the filter drawer and submit it', async () => {
+it('lets mobile users select a long group name in the inline filters and submit it', async () => {
   Object.defineProperty(HTMLElement.prototype, 'setPointerCapture', {
     configurable: true,
     value: vi.fn(),
@@ -248,20 +254,20 @@ it('lets mobile users select a long group name inside the filter drawer and subm
   const router = await renderFilter('/usage-logs/common', {
     [longGroup]: { desc: '', ratio: 1 },
   })
-  const dialog = screen.getByRole('dialog')
-  const input = within(dialog).getByRole('combobox', { name: 'Group' })
+  const filters = document.querySelector<HTMLElement>(
+    '#common-log-responsive-filters'
+  )
+  if (!filters) throw new Error('Inline filter panel was not rendered')
+  const input = within(filters).getByRole('combobox', { name: 'Group' })
   await userEvent.click(input)
-  const option = await within(dialog).findByRole('option', { name: longGroup })
+  const option = await screen.findByRole('option', { name: longGroup })
   expect(option).toBeVisible()
   await userEvent.click(option)
   expect(input).toHaveValue(longGroup)
-  expect(dialog).toBeVisible()
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Search' }))
+  expect(filters).toBeVisible()
+  await userEvent.click(within(filters).getByRole('button', { name: 'Search' }))
   await waitFor(() =>
     expect(router.state.location.search).toMatchObject({ group: longGroup })
-  )
-  await waitFor(() =>
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   )
 })
 

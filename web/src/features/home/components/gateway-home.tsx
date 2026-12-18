@@ -1,39 +1,32 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
-import { ModelCard } from '@/features/pricing/components/model-card'
 import { ModelPriceCell } from '@/features/pricing/components/model-price-cell'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { sortModels } from '@/features/pricing/lib/filters'
-import { useGroupLabel } from '@/hooks/use-group-label'
 import { useStatus } from '@/hooks/use-status'
 import { getLobeIcon } from '@/lib/lobe-icon'
-import { resolveLocalizedDescription } from '@/lib/localized-description'
 
-import { selectHomepageModels } from '../lib/homepage-models'
 import { selectQuickstartModel } from '../lib/quickstart-model'
 import { GatewayBackdrop } from './gateway-backdrop'
 import { GatewayContact } from './gateway-contact'
-import { GatewayQuickstartPreview } from './gateway-quickstart-preview'
 import { GatewayScene, type HomeScene } from './gateway-scene'
 
 import '../gateway-home.css'
 
-const HomeInsights = lazy(() =>
-  import('./home-insights').then((module) => ({
-    default: module.HomeInsights,
+const HomeShowcase = lazy(() =>
+  import('./home-showcase').then((module) => ({
+    default: module.HomeShowcase,
   }))
 )
 
 export function GatewayHome(props: { isAuthenticated: boolean }) {
-  const { t, i18n } = useTranslation()
-  const groupLabel = useGroupLabel()
-  const navigate = useNavigate()
+  const { t } = useTranslation()
   const heroRef = useRef<HTMLElement>(null)
-  const insightsRef = useRef<HTMLElement>(null)
-  const [showInsights, setShowInsights] = useState(false)
+  const showcaseRef = useRef<HTMLDivElement>(null)
+  const [showcaseReady, setShowcaseReady] = useState(false)
   useEffect(() => {
     const hero = heroRef.current
     if (!hero) return
@@ -45,13 +38,13 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
-    if (showInsights) return
-    const section = insightsRef.current
+    if (showcaseReady) return
+    const section = showcaseRef.current
     if (!section) return
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShowInsights(true)
+          setShowcaseReady(true)
           observer.disconnect()
         }
       },
@@ -59,7 +52,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     )
     observer.observe(section)
     return () => observer.disconnect()
-  }, [showInsights])
+  }, [showcaseReady])
   const [scene, setScene] = useState<HomeScene>('code')
   const [visibleScene, setVisibleScene] = useState<HomeScene>('code')
   const [paused, setPaused] = useState(false)
@@ -98,14 +91,6 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
   const quickstartModel = useMemo(
     () => selectQuickstartModel(models, pricing.modelOrder),
     [models, pricing.modelOrder]
-  )
-  const homepageModels = useMemo(
-    () => selectHomepageModels(pricing.models, pricing.modelOrder),
-    [pricing.models, pricing.modelOrder]
-  )
-  const groups = useMemo(
-    () => new Set(models.flatMap((model) => model.enable_groups)),
-    [models]
   )
   const supportedVendors = useMemo(() => {
     const excluded = new Set([
@@ -192,46 +177,6 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     priceRate: pricing.priceRate,
     usdExchangeRate: pricing.usdExchangeRate,
   }
-  const steps = [
-    {
-      title: t('Choose a model and group'),
-      detail: t(
-        'Compare model prices and available groups in the model catalog.'
-      ),
-      href: '/pricing',
-      label: t('Models and pricing'),
-      sub: '01 / MODEL',
-    },
-    {
-      title: t('Create your API key'),
-      detail: t('Manage your balance and create a key for your application.'),
-      href: keyRoute,
-      label: t('API Keys'),
-      sub: '02 / API KEY',
-    },
-    {
-      title: t('Choose your actual usage method'),
-      detail: t(
-        'Choose the command line, official desktop app, or third-party desktop app based on the tool you use. Developers can also integrate their applications and scripts through SDKs and APIs.'
-      ),
-      href: '#',
-      label: t('View user guide'),
-      caption: t(
-        'Choose a usage method · Select based on your actual interface'
-      ),
-      sub: '03 / CONNECT',
-    },
-    {
-      title: t('Configure access and complete a test'),
-      detail: t(
-        'CLI tools and desktop clients can use CC Switch to manage providers; SDK and API integrations require a Base URL, API key, and model ID.'
-      ),
-      href: '#',
-      label: t('View full configuration'),
-      caption: t('Access configuration · CC Switch or code configuration'),
-      sub: '04 / BASE URL',
-    },
-  ]
   return (
     <main className='gateway-home'>
       <section className='gateway-hero' ref={heroRef}>
@@ -385,181 +330,8 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
       </section>
 
       <div className='gateway-content-panel'>
-        <section className='gateway-section gateway-models' id='home-models'>
-          <div className='gateway-container'>
-            <p className='gateway-eyebrow'>{t('Models and pricing')}</p>
-            <div className='gateway-section-heading'>
-              <div>
-                <h2>{t('Popular models. Available groups.')}</h2>
-                <p>
-                  {t('{{models}} models · {{groups}} groups', {
-                    models: models.length,
-                    groups: groups.size,
-                  })}
-                </p>
-              </div>
-              <Link to='/pricing' className='gateway-text-link'>
-                {t('View all models')} →
-              </Link>
-            </div>
-            <p className='gateway-price-note'>
-              {t(
-                'Prices are in CNY per million tokens. Every CNY 1 recharge adds USD 1 to your balance. Strikethrough prices show the CNY cost before the group multiplier. Overall savings include the group multiplier and recharge conversion, compared with the channel base price converted at USD 1 = CNY 7; recharge fees are excluded.'
-              )}
-            </p>
-            <div className='gateway-model-catalog marketplace-catalog home-popular-model-catalog'>
-              <div className='gateway-model-desktop'>
-                <div className='home-popular-model-grid'>
-                  {homepageModels.map((model) => (
-                    <div
-                      className='home-popular-model-item'
-                      key={model.model_name}
-                    >
-                      <ModelCard
-                        appearance='marketplace'
-                        model={model}
-                        selectedGroup={model.enable_groups[0]}
-                        tokenUnit='M'
-                        priceRate={pricing.priceRate}
-                        usdExchangeRate={pricing.usdExchangeRate}
-                        onClick={(modelName) => {
-                          void navigate({
-                            to: '/pricing/$modelId',
-                            params: { modelId: modelName },
-                          })
-                        }}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {homepageModels.length > 0 && (
-                <div className='gateway-model-table gateway-model-compact'>
-                  <div className='gateway-model-table-head'>
-                    <span>{t('Model')}</span>
-                    <span>{t('Available groups')}</span>
-                    <span>{t('Price')}</span>
-                    <span />
-                  </div>
-                  {homepageModels.map((model) => (
-                    <div className='gateway-model-row' key={model.model_name}>
-                      <div className='gateway-model-identity'>
-                        <span className='gateway-model-icon'>
-                          {model.icon || model.vendor_icon
-                            ? getLobeIcon(
-                                model.icon || model.vendor_icon || '',
-                                27
-                              )
-                            : model.model_name.charAt(0).toUpperCase()}
-                        </span>
-                        <div>
-                          <strong>{model.model_name}</strong>
-                          <small>{model.vendor_name}</small>
-                        </div>
-                      </div>
-                      <div className='gateway-model-groups'>
-                        {model.enable_groups.slice(0, 3).map((group) => (
-                          <span key={group}>{groupLabel(group)}</span>
-                        ))}
-                        {pricing.usableGroup[model.enable_groups[0]]?.desc && (
-                          <p className='gateway-group-description'>
-                            {resolveLocalizedDescription(
-                              pricing.usableGroup[model.enable_groups[0]].desc,
-                              i18n.language
-                            )}
-                          </p>
-                        )}
-                        {model.enable_groups.length > 3 && (
-                          <small>+{model.enable_groups.length - 3}</small>
-                        )}
-                      </div>
-                      <div className='gateway-model-price'>
-                        <ModelPriceCell
-                          model={model}
-                          options={{
-                            ...options,
-                            selectedGroup: model.enable_groups[0],
-                          }}
-                          showExpression={false}
-                        />
-                      </div>
-                      <Link
-                        className='gateway-model-more'
-                        to='/pricing/$modelId'
-                        params={{ modelId: model.model_name }}
-                      >
-                        {t('Details')} ↗
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {pricing.isLoading && (
-                <p className='gateway-data-message'>{t('Loading...')}</p>
-              )}
-              {pricing.error && (
-                <div className='gateway-data-message'>
-                  <p>{t('Unable to load model prices.')}</p>
-                  <Button
-                    variant='outline'
-                    onClick={() => void pricing.refetch()}
-                  >
-                    {t('Retry')}
-                  </Button>
-                </div>
-              )}
-              {!pricing.isLoading &&
-                !pricing.error &&
-                homepageModels.length === 0 && (
-                  <p className='gateway-data-message'>
-                    {t('No models available')}
-                  </p>
-                )}
-            </div>
-          </div>
-        </section>
-
-        <section className='gateway-section'>
-          <div className='gateway-container'>
-            <p className='gateway-eyebrow'>{t('Quick start')}</p>
-            <div className='gateway-section-heading'>
-              <h2>{t('From configuration to your first call.')}</h2>
-              <Link to='/pricing' className='gateway-text-link'>
-                {t('Explore models')} →
-              </Link>
-            </div>
-            <div className='gateway-step-grid'>
-              {steps.map((step, index) => (
-                <article className='gateway-step' key={step.sub}>
-                  <div className='gateway-step-top'>
-                    <span>STEP 0{index + 1}</span>
-                    <small>{step.caption || step.label}</small>
-                  </div>
-                  <h3>{step.title}</h3>
-                  <p>{step.detail}</p>
-                  {step.href === '#' ? (
-                    <a href='#' className='gateway-text-link'>
-                      {step.label} →
-                    </a>
-                  ) : (
-                    <Link to={step.href} className='gateway-text-link'>
-                      {step.label} →
-                    </Link>
-                  )}
-                  <GatewayQuickstartPreview
-                    step={index}
-                    model={quickstartModel}
-                    groupRatio={pricing.groupRatio}
-                    options={options}
-                    baseUrl={baseUrl}
-                  />
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-        <section className='gateway-section gateway-insights' ref={insightsRef}>
-          {showInsights ? (
+        <div ref={showcaseRef}>
+          {showcaseReady ? (
             <Suspense
               fallback={
                 <div
@@ -568,12 +340,12 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
                 />
               }
             >
-              <HomeInsights isAuthenticated={props.isAuthenticated} />
+              <HomeShowcase />
             </Suspense>
           ) : (
             <div className='gateway-insights-placeholder' aria-hidden='true' />
           )}
-        </section>
+        </div>
         <GatewayContact />
       </div>
     </main>

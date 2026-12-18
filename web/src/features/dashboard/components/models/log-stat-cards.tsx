@@ -16,212 +16,238 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useState } from 'react'
+import { AreaChart, BarChart3 } from 'lucide-react'
+import { lazy, memo, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge } from '@/components/ui/icon-badge'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getUserQuotaDates } from '@/features/dashboard/api'
-import { useModelStatCardsConfig } from '@/features/dashboard/hooks/use-dashboard-config'
-import {
-  buildQueryParams,
-  calculateDashboardStats,
-  getDefaultDays,
-} from '@/features/dashboard/lib'
-import type {
-  QuotaDataItem,
-  DashboardFilters,
-} from '@/features/dashboard/types'
 import { toIntlLocale } from '@/i18n/languages'
 import { formatCompactNumber, formatNumber, formatQuota } from '@/lib/format'
-import { computeTimeRange } from '@/lib/time'
+import type { TimeGranularity } from '@/lib/time'
 import { cn } from '@/lib/utils'
-import { useAuthStore } from '@/stores/auth-store'
 
-interface LogStatCardsProps {
-  filters?: DashboardFilters
-  onDataUpdate?: (data: QuotaDataItem[], loading: boolean) => void
+import {
+  CONSUMPTION_DISTRIBUTION_CHART_OPTIONS,
+  MODEL_ANALYTICS_CHART_OPTIONS,
+  TIME_GRANULARITY_OPTIONS,
+} from '../../constants'
+import { calculateDashboardStats, safeDivide } from '../../lib/stats'
+import type {
+  DashboardChartPreferences,
+  QuotaDataItem,
+  FlowMetric,
+} from '../../types'
+import { UsageEmptyState } from './usage-empty-state'
+
+const ModelCharts = lazy(() =>
+  import('./model-charts').then((m) => ({ default: memo(m.ModelCharts) }))
+)
+
+interface UsagePanelProps {
+  data: QuotaDataItem[]
+  ranking: [string, number][]
+  preferences: DashboardChartPreferences
+  countProgress?: number
+  barEntrance?: 'pending' | number
+  minutes: number
+  granularity: TimeGranularity
+  onGranularityChange?: (value: TimeGranularity) => void
+  loading?: boolean
+  error?: boolean
+  onClearFilters?: () => void
+  onRetry?: () => void
 }
 
-const MAX_INLINE_STAT_CHARS = 7
+const choiceClass =
+  'text-muted-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm rounded-md px-2 py-1 text-xs hover:text-foreground sm:px-3'
 
-function formatStatNumber(value: number, locale: Intl.LocalesArgument) {
-  const fullValue = formatNumber(value, locale)
-  const displayValue =
-    fullValue.length > MAX_INLINE_STAT_CHARS
-      ? formatCompactNumber(value, locale)
-      : fullValue
-
-  return {
-    displayValue,
-    fullValue,
-  }
-}
-
-export function LogStatCards(props: LogStatCardsProps) {
-  const { i18n } = useTranslation()
-  const statCardsConfig = useModelStatCardsConfig()
-  const user = useAuthStore((state) => state.auth.user)
-  const isAdmin = !!(user?.role && user.role >= 10)
-  const [stats, setStats] = useState<ReturnType<
-    typeof calculateDashboardStats
-  > | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(false)
-
-  const [timeRangeMinutes, setTimeRangeMinutes] = useState(0)
-
-  const { filters, onDataUpdate } = props
-
-  useEffect(() => {
-    const abortController = new AbortController()
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLoading(true)
-
-    setError(false)
-    onDataUpdate?.([], true)
-
-    const timeRange = computeTimeRange(
-      getDefaultDays(filters?.time_granularity),
-      filters?.start_timestamp,
-      filters?.end_timestamp
+export function UsagePanel({
+  data,
+  ranking,
+  preferences,
+  countProgress = 1,
+  barEntrance,
+  minutes,
+  granularity,
+  onGranularityChange,
+  loading,
+  error,
+  onClearFilters,
+  onRetry,
+}: UsagePanelProps) {
+  const { t, i18n } = useTranslation()
+  const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
+  const [metric, setMetric] = useState<FlowMetric>('quota')
+  const [distribution, setDistribution] = useState(
+    preferences.consumptionDistributionChart
+  )
+  const [analytics, setAnalytics] = useState(preferences.modelAnalyticsChart)
+  const stats = useMemo(() => calculateDashboardStats(data), [data])
+  const metrics = [
+    { key: 'quota', label: t('Amount spent'), value: stats.totalQuota },
+    { key: 'requests', label: t('Requests'), value: stats.totalCount },
+    { key: 'tokens', label: t('Token usage'), value: stats.totalTokens },
+  ] as const
+  const secondary = [
+    { label: t('Cache Read'), value: stats.totalCacheReadTokens },
+    { label: t('Cache Write'), value: stats.totalCacheCreationTokens },
+    {
+      label: t('Average RPM'),
+      isRate: true,
+      value: safeDivide(stats.totalCount, minutes),
+    },
+    {
+      label: t('Average TPM'),
+      isRate: true,
+      value: safeDivide(stats.totalTokens, minutes),
+    },
+  ]
+  const renderValue = (target: number, isQuota = false, isRate = false) => {
+    if (loading) return <Skeleton className='mt-1 h-5 w-3/4' />
+    if (error) return '—'
+    const scaled = target * countProgress
+    const value = isRate || countProgress === 1 ? scaled : Math.round(scaled)
+    if (isQuota) return formatQuota(value)
+    const full = formatNumber(value, locale)
+    return (
+      <span title={full}>
+        {value >= 100000 ? formatCompactNumber(value, locale) : full}
+      </span>
     )
-    const timeDiff = (timeRange.end_timestamp - timeRange.start_timestamp) / 60
-    setTimeRangeMinutes(timeDiff)
-
-    void getUserQuotaDates(buildQueryParams(timeRange, filters), isAdmin)
-      .then((res) => {
-        if (abortController.signal.aborted) return
-        const data = res?.data || []
-        setStats(calculateDashboardStats(data))
-        onDataUpdate?.(data, false)
-      })
-      .catch(() => {
-        if (abortController.signal.aborted) return
-        setStats(null)
-        setError(true)
-        onDataUpdate?.([], false)
-      })
-      .finally(() => {
-        if (!abortController.signal.aborted) {
-          setLoading(false)
-        }
-      })
-
-    return () => {
-      abortController.abort()
-    }
-  }, [filters, isAdmin, onDataUpdate])
-
-  const adaptedStats = {
-    rpm: stats?.totalCount ?? 0,
-    quota: stats?.totalQuota ?? 0,
-    tpm: stats?.totalTokens ?? 0,
-    cacheRead: stats?.totalCacheReadTokens ?? 0,
-    cacheCreation: stats?.totalCacheCreationTokens ?? 0,
   }
-
-  const items = statCardsConfig.map((config) => {
-    const rawValue = config.getValue(adaptedStats, timeRangeMinutes)
-    const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
-    const formatted =
-      config.key === 'quota'
-        ? {
-            displayValue: formatQuota(rawValue),
-            fullValue: formatQuota(rawValue),
-          }
-        : formatStatNumber(rawValue, locale)
-
-    return {
-      key: config.key,
-      title: config.title,
-      value: formatted.displayValue,
-      fullValue: formatted.fullValue,
-      desc: config.description,
-      icon: config.icon,
-      iconTone: config.iconTone,
-    }
-  })
-
+  const trend = metric !== 'requests' || analytics === 'trend'
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='divide-border/60 grid min-w-0 grid-cols-2 divide-x sm:grid-cols-3 lg:grid-cols-7'>
-        {items.map((it, idx) => {
-          const Icon = it.icon
-          let valueContent
-          if (loading) {
-            valueContent = (
-              <div className='mt-1 flex flex-col gap-1 sm:mt-2 sm:gap-1.5'>
-                <Skeleton className='h-5 w-16 sm:h-7 sm:w-20' />
-                <Skeleton className='hidden h-3.5 w-28 md:block' />
+    <section className='bg-card flex grow flex-col overflow-hidden rounded-xl border dark:bg-transparent'>
+      <div className='grid grid-cols-3 border-b px-1 sm:px-3'>
+        {metrics.map(({ key, label, value }) => (
+          <button
+            type='button'
+            key={key}
+            aria-pressed={key === metric}
+            onClick={() => setMetric(key)}
+            className='hover:bg-muted/30 relative min-w-0 py-3 text-start after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] aria-pressed:after:bg-[#1585ff] sm:py-5 [&+button>div]:border-l'
+          >
+            <div className='px-2.5 sm:px-5'>
+              <div className='text-muted-foreground text-xs sm:text-sm'>
+                {label}
               </div>
-            )
-          } else if (error) {
-            valueContent = (
-              <>
-                <div className='text-muted-foreground mt-1 font-mono text-base leading-tight font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl sm:leading-normal'>
-                  --
-                </div>
-                <div className='text-muted-foreground/40 mt-1 hidden text-xs md:block'>
-                  {it.desc}
-                </div>
-              </>
-            )
-          } else {
-            valueContent = (
-              <>
-                <div
-                  className='text-foreground mt-1 max-w-full truncate font-mono text-base leading-tight font-bold tracking-tight tabular-nums sm:mt-2 sm:text-2xl sm:leading-normal'
-                  title={it.fullValue}
-                >
-                  {it.value}
-                </div>
-                <div className='text-muted-foreground/60 mt-1 hidden text-xs md:block'>
-                  {it.desc}
-                </div>
-              </>
-            )
-          }
-
-          return (
-            <div
-              key={it.key}
-              role='group'
-              aria-label={it.title}
-              aria-busy={loading}
-              className={cn(
-                'min-w-0 px-2.5 py-1.5 sm:px-3 sm:py-4 xl:px-4',
-                idx === items.length - 1 &&
-                  items.length % 2 !== 0 &&
-                  'col-span-2 sm:col-span-1'
-              )}
-            >
-              <div className='flex min-w-0 items-center gap-1.5 sm:gap-2'>
-                <IconBadge
-                  tone={it.iconTone}
-                  size='stat'
-                  className='size-4 rounded-sm sm:size-7 sm:rounded-md [&>svg]:size-2.5 sm:[&>svg]:size-3.5'
-                >
-                  <Icon />
-                </IconBadge>
-                <div
-                  className='text-muted-foreground truncate text-[11px] leading-4 font-medium tracking-wide uppercase sm:text-xs sm:tracking-wider'
-                  title={it.title}
-                >
-                  {it.title}
-                </div>
+              <div className='mt-1 text-lg leading-tight font-semibold tracking-tight wrap-anywhere tabular-nums sm:text-2xl'>
+                {renderValue(value, key === 'quota')}
               </div>
-
-              {valueContent}
             </div>
-          )
-        })}
+          </button>
+        ))}
       </div>
-      {/*<p className='text-muted-foreground border-t px-3 py-2 text-xs'>*/}
-      {/*  {t(*/}
-      {/*    'Cache usage is recorded only after the upgrade; historical data is not backfilled.'*/}
-      {/*  )}*/}
-      {/*</p>*/}
-    </div>
+      {/* Without the time selector, keep the tallest control row in the grid
+          so switching to tokens never changes the preview height. */}
+      <div
+        className={cn(
+          'items-center gap-2 px-3 pt-3 sm:px-5 sm:pt-4',
+          onGranularityChange
+            ? 'flex flex-wrap justify-between'
+            : 'grid grid-cols-1 justify-items-start'
+        )}
+      >
+        {metric === 'quota' && (
+          <div className='bg-muted col-start-1 row-start-1 flex rounded-lg p-0.5'>
+            {CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map(
+              ({ labelKey, value }) => {
+                const Icon = value === 'bar' ? BarChart3 : AreaChart
+                return (
+                  <button
+                    type='button'
+                    className={choiceClass}
+                    key={value}
+                    aria-label={t(labelKey)}
+                    title={t(labelKey)}
+                    aria-pressed={distribution === value}
+                    onClick={() => setDistribution(value)}
+                  >
+                    <Icon className='size-4' />
+                  </button>
+                )
+              }
+            )}
+          </div>
+        )}
+        {(metric === 'requests' || !onGranularityChange) && (
+          <div
+            className={cn(
+              'bg-muted col-start-1 row-start-1 flex flex-wrap rounded-lg p-0.5',
+              metric !== 'requests' && 'invisible'
+            )}
+          >
+            {MODEL_ANALYTICS_CHART_OPTIONS.map(({ labelKey, value }) => (
+              <button
+                type='button'
+                key={value}
+                className={choiceClass}
+                aria-pressed={analytics === value}
+                onClick={() => setAnalytics(value)}
+              >
+                {t(labelKey)}
+              </button>
+            ))}
+          </div>
+        )}
+        {trend && onGranularityChange && (
+          <div className='bg-muted ml-auto flex rounded-lg p-0.5'>
+            {TIME_GRANULARITY_OPTIONS.map(({ label, value }) => (
+              <button
+                type='button'
+                className={choiceClass}
+                key={value}
+                aria-pressed={granularity === value}
+                onClick={() => onGranularityChange(value)}
+              >
+                {t(value === 'week' ? 'Weekly' : label)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className='h-[230px] min-h-0 min-w-0 grow px-1 has-[.dashboard-empty-art]:min-h-min sm:h-[350px] sm:px-3 2xl:h-[395px]'>
+        {loading && <Skeleton className='size-full' />}
+        {!loading && !error && !data.length && (
+          <UsageEmptyState metric={metric} onClearFilters={onClearFilters} />
+        )}
+        {!loading && error && (
+          <div className='text-muted-foreground flex h-full flex-col items-center justify-center gap-3 text-sm'>
+            {t('Failed to load')}
+            {onRetry && (
+              <Button variant='outline' size='sm' onClick={onRetry}>
+                {t('Retry')}
+              </Button>
+            )}
+          </div>
+        )}
+        {!loading && !error && data.length > 0 && (
+          <Suspense fallback={<Skeleton className='size-full' />}>
+            <ModelCharts
+              data={data}
+              ranking={ranking}
+              metric={metric}
+              timeGranularity={granularity}
+              distribution={distribution}
+              barEntrance={barEntrance}
+              analytics={analytics}
+            />
+          </Suspense>
+        )}
+      </div>
+      <dl className='mx-2 grid grid-cols-4 divide-x border-t py-3 sm:mx-5 sm:py-5'>
+        {secondary.map(({ label, value, isRate }) => (
+          <div key={label} className='min-w-0 px-1.5 sm:px-4'>
+            <dt className='text-muted-foreground text-[11px] sm:text-sm'>
+              {label}
+            </dt>
+            <dd className='mt-1 text-base leading-tight font-medium tracking-tight wrap-anywhere tabular-nums sm:text-xl'>
+              {renderValue(value, false, isRate)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }

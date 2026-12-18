@@ -17,11 +17,9 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
-import { Gauge, HeartPulse, Timer } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge, type IconBadgeTone } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { getDashboardPerfMetricsSummary } from '@/features/performance-metrics/api'
 import {
@@ -61,42 +59,38 @@ export function PerformanceHealthPanel() {
   const hasData = models.length > 0
 
   return (
-    <section className='bg-card h-full overflow-hidden rounded-2xl border shadow-xs'>
-      <div className='dark:bg-card flex items-center gap-2 border-b bg-[#f8f8f8] px-4 py-3 sm:px-5'>
-        <IconBadge tone='success' size='sm'>
-          <HeartPulse />
-        </IconBadge>
-        <h3 className='text-sm font-semibold'>{t('Performance health')}</h3>
-        <span className='text-muted-foreground ml-auto text-xs'>
-          {t('Performance metrics for the last 24 hours')}
+    <section className='bg-card dark:bg-transparent rounded-xl border p-4 sm:p-5'>
+      <div className='flex flex-wrap items-center justify-between gap-2'>
+        <h3 className='text-sm font-semibold sm:text-base'>
+          {t('Performance health')}
+        </h3>
+        <span className='text-muted-foreground text-xs'>
+          {metricsQuery.isError
+            ? t('Failed to load')
+            : t('Performance metrics for the last 24 hours')}
         </span>
       </div>
-
-      <div className='space-y-3 p-4 sm:p-5'>
-        <div className='grid grid-cols-3 gap-2'>
+      <div className='mt-5 space-y-4'>
+        <div className='grid grid-cols-3 divide-x'>
           <MetricCell
-            icon={HeartPulse}
             label={t('Success rate')}
             value={formatUptimePct(summary?.success_rate ?? Number.NaN)}
             loading={loading}
             valueClassName={getSuccessRateTextClass(
               summary?.success_rate ?? Number.NaN
             )}
-            tone='success'
           />
           <MetricCell
-            icon={Timer}
             label={t('Average latency')}
             value={formatLatency(summary?.avg_latency_ms ?? 0)}
             loading={loading}
-            tone='warning'
+            valueClassName='text-blue-500'
           />
           <MetricCell
-            icon={Gauge}
             label={t('Throughput')}
             value={formatThroughput(summary?.avg_tps ?? 0)}
             loading={loading}
-            tone='info'
+            valueClassName='text-violet-500'
           />
         </div>
 
@@ -150,28 +144,22 @@ export function PerformanceHealthPanel() {
 }
 
 function MetricCell(props: {
-  icon: React.ComponentType<{ className?: string }>
   label: string
   value: string
   loading: boolean
   valueClassName?: string
-  tone: IconBadgeTone
 }) {
-  const Icon = props.icon
   return (
-    <div className='bg-muted/40 rounded-xl px-3 py-2.5'>
-      <div className='text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium'>
-        <IconBadge tone={props.tone} size='xs'>
-          <Icon />
-        </IconBadge>
-        <span className='truncate'>{props.label}</span>
+    <div className='min-w-0 px-2 first:pl-0 last:pr-0 sm:px-5'>
+      <div className='text-muted-foreground text-xs sm:text-sm'>
+        {props.label}
       </div>
       {props.loading ? (
         <Skeleton className='mt-1.5 h-5 w-16' />
       ) : (
         <div
           className={cn(
-            'mt-1.5 font-mono text-sm font-semibold tabular-nums',
+            'mt-1.5 text-base font-medium tracking-tight wrap-anywhere tabular-nums sm:text-2xl',
             props.valueClassName
           )}
         >

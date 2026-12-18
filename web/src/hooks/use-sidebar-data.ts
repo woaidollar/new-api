@@ -18,13 +18,13 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 import {
-  PiHeartbeatLight as Activity,
   PiFrameCornersLight as Frame,
   PiCubeLight as Box,
   PiClipboardTextLight as ClipboardList,
   PiCreditCardLight as CreditCard,
   PiFileTextLight as FileText,
   PiFlaskLight as FlaskConical,
+  PiGiftLight as Gift,
   PiKeyLight as Key,
   PiSquaresFourLight as LayoutDashboard,
   PiListChecksLight as ListTodo,
@@ -97,13 +97,9 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
         title: t('Status & Monitoring'),
         items: [
           {
-            title: t('Overview'),
-            url: '/dashboard/overview',
-            icon: Activity,
-          },
-          {
             title: t('Dashboard'),
-            url: '/dashboard/models',
+            url: '/dashboard/overview',
+            activeUrls: ['/dashboard/models', '/dashboard/flow', '/dashboard/users'],
             icon: LayoutDashboard,
           },
           {
@@ -133,6 +129,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             title: t('Wallet / Top Up'),
             url: '/wallet',
             icon: Wallet,
+          },
+          {
+            title: t('Invite Rewards'),
+            url: '/affiliate',
+            icon: Gift,
           },
           {
             title: t('Profile'),

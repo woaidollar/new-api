@@ -60,6 +60,10 @@ import {
 import { DataTableToolbar } from '../toolbar/toolbar'
 import { DataTableViewModeToggle } from '../toolbar/view-mode-toggle'
 import { DataTableCardGrid } from './card-grid'
+import {
+  DataTableEmptyState,
+  type TableEmptyState,
+} from './data-table-empty-state'
 import { MobileCardList } from './mobile-card-list'
 
 /**
@@ -96,6 +100,9 @@ export type DataTablePageProps<TData> = {
    * Empty-state title (used for both desktop {@link TableEmpty} and mobile fallback).
    */
   emptyTitle?: string
+
+  /** Replace the entire empty table or mobile list, keeping the toolbar and pagination. */
+  emptyState?: TableEmptyState
 
   /**
    * Empty-state description.
@@ -209,6 +216,8 @@ export type DataTablePageProps<TData> = {
   /** Minimal previous/next pagination for narrow feature layouts. */
   compactPagination?: boolean
   joinedPagination?: boolean
+  mobileBreakpoint?: number
+  showTableHeader?: boolean
 
   /**
    * Render pagination via `PageFooterPortal` (sticks to page footer).
@@ -238,6 +247,7 @@ export type DataTablePageProps<TData> = {
    * Desktop table container className (the bordered scroll wrapper).
    */
   tableClassName?: string
+  surfaceClassName?: string
 
   /**
    * Desktop `<TableHeader>` className override.
@@ -317,7 +327,9 @@ export type DataTablePageProps<TData> = {
  * `toolbar` / `mobile` / `renderRow` slots instead of the `*Props` variants.
  */
 export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
-  const isMobile = useMediaQuery('(max-width: 640px)')
+  const isMobile = useMediaQuery(
+    `(max-width: ${props.mobileBreakpoint ?? 640}px)`
+  )
   const showMobile = isMobile && !props.hideMobile
 
   const [internalViewMode, setInternalViewMode] = useDataTableViewMode({
@@ -340,20 +352,18 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
   const joinedPagination =
     props.showPagination !== false && props.paginationInFooter !== true
   const toolbarNode = renderToolbar(props, viewToggle)
-  const mobileNode = renderMobile(
-    props,
-    showMobile,
-    cardViewActive,
-    viewMode,
-    joinedPagination
-  )
-  const desktopNode = renderDesktop(
-    props,
-    showMobile,
-    cardViewActive,
-    viewMode,
-    joinedPagination
-  )
+  const emptyState =
+    !props.isLoading &&
+    props.emptyState &&
+    props.table.getRowModel().rows.length === 0
+      ? props.emptyState
+      : undefined
+  const mobileNode =
+    !emptyState &&
+    renderMobile(props, showMobile, cardViewActive, viewMode, joinedPagination)
+  const desktopNode =
+    !emptyState &&
+    renderDesktop(props, showMobile, cardViewActive, viewMode, joinedPagination)
   const paginationNode = renderPagination(props)
 
   return (
@@ -373,9 +383,13 @@ export function DataTablePage<TData>(props: DataTablePageProps<TData>) {
             'min-w-0',
             props.fixedHeight === true && 'flex min-h-0 flex-1 flex-col',
             joinedPagination &&
-              'bg-background overflow-hidden rounded-lg border'
+              'bg-background overflow-hidden rounded-lg border',
+            props.surfaceClassName
           )}
         >
+          {emptyState && (
+            <DataTableEmptyState state={emptyState} busy={props.isFetching} />
+          )}
           {mobileNode}
           {desktopNode}
           {props.afterTable && (
@@ -479,6 +493,7 @@ function renderMobile<TData>(
           skeletonKeyPrefix={props.skeletonKeyPrefix}
           renderRow={props.renderRow}
           applyHeaderSize={props.applyHeaderSize}
+          showTableHeader={props.showTableHeader}
           tableHeaderClassName={cn(
             '[background-color:var(--table-header)]',
             props.tableHeaderClassName
@@ -591,6 +606,7 @@ function renderDesktop<TData>(
       skeletonKeyPrefix={props.skeletonKeyPrefix}
       renderRow={props.renderRow}
       applyHeaderSize={props.applyHeaderSize}
+      showTableHeader={props.showTableHeader}
       splitHeader={fixedHeight}
       tableContainerClassName={fixedHeight ? 'h-full min-h-0' : undefined}
       tableHeaderClassName={cn(

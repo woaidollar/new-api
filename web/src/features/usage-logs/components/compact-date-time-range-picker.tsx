@@ -35,6 +35,7 @@ interface CompactDateTimeRangePickerProps {
   end?: Date
   onChange: (range: { start?: Date; end?: Date }) => void
   className?: string
+  compactLabel?: boolean
 }
 
 function toInputValue(date?: Date): string {
@@ -52,6 +53,7 @@ export function CompactDateTimeRangePicker({
   end,
   onChange,
   className,
+  compactLabel = false,
 }: CompactDateTimeRangePickerProps) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -72,6 +74,16 @@ export function CompactDateTimeRangePicker({
     }
     return label
   }, [start, end, label])
+
+  const shortLabel =
+    start && end
+      ? [
+          dayjs(start).format('MM/DD HH:mm'),
+          dayjs(end).format(
+            dayjs(start).isSame(end, 'day') ? 'HH:mm' : 'MM/DD HH:mm'
+          ),
+        ].join(' – ')
+      : label
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
@@ -128,6 +140,7 @@ export function CompactDateTimeRangePicker({
             type='button'
             variant='outline'
             aria-label={label}
+            title={compactLabel ? label : undefined}
             className={cn(
               'w-full justify-start gap-2 px-2.5 text-sm leading-5 font-normal tabular-nums',
               !start && !end && 'text-muted-foreground',
@@ -137,9 +150,11 @@ export function CompactDateTimeRangePicker({
         }
       >
         <CalendarDays className='text-muted-foreground size-4 shrink-0' />
-        <span className='hidden truncate sm:block'>{label}</span>
-        <span className='min-w-0 [overflow-wrap:anywhere] whitespace-normal sm:hidden'>
-          {mobileLabel}
+        <span className='hidden truncate sm:block'>
+          {compactLabel ? shortLabel : label}
+        </span>
+        <span className='min-w-0 truncate whitespace-nowrap sm:hidden'>
+          {compactLabel ? shortLabel : mobileLabel}
         </span>
       </PopoverTrigger>
       <PopoverContent
@@ -158,7 +173,7 @@ export function CompactDateTimeRangePicker({
                 value={draftStart}
                 aria-label={t('Start Time')}
                 onChange={(e) => setDraftStart(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='text-muted-foreground h-8 text-sm leading-5 font-normal tabular-nums'
               />
             </div>
             <span className='text-muted-foreground hidden pb-2 text-xs sm:block'>
@@ -174,7 +189,7 @@ export function CompactDateTimeRangePicker({
                 value={draftEnd}
                 aria-label={t('End Time')}
                 onChange={(e) => setDraftEnd(e.target.value)}
-                className='h-8 text-sm leading-5 tabular-nums'
+                className='text-muted-foreground h-8 text-sm leading-5 font-normal tabular-nums'
               />
             </div>
           </div>
@@ -184,7 +199,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-7 flex-1 px-2 text-xs font-normal'
               onClick={() => applyPreset('today')}
             >
               {t('Today')}
@@ -193,7 +208,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-7 flex-1 px-2 text-xs font-normal'
               onClick={() => applyPreset('7d')}
             >
               {t('7 Days')}
@@ -202,7 +217,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-7 flex-1 px-2 text-xs font-normal'
               onClick={() => applyPreset('week')}
             >
               {t('This week')}
@@ -211,7 +226,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-7 flex-1 px-2 text-xs font-normal'
               onClick={() => applyPreset('30d')}
             >
               {t('30 Days')}
@@ -220,7 +235,7 @@ export function CompactDateTimeRangePicker({
               type='button'
               variant='secondary'
               size='sm'
-              className='h-7 flex-1 px-2 text-xs'
+              className='h-7 flex-1 px-2 text-xs font-normal'
               onClick={() => applyPreset('month')}
             >
               {t('Current month')}
@@ -228,7 +243,7 @@ export function CompactDateTimeRangePicker({
           </div>
 
           <div className='flex justify-end'>
-            <Button size='sm' className='h-8' onClick={applyDraft}>
+            <Button size='sm' className='h-8 font-normal' onClick={applyDraft}>
               {t('Confirm')}
             </Button>
           </div>

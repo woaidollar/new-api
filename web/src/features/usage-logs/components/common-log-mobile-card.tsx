@@ -142,7 +142,7 @@ export function CommonLogMobileCard<TData>(props: {
       cacheWrite > 0)
 
   return (
-    <div className='min-w-0 space-y-2.5 text-sm leading-5'>
+    <div className='text-muted-foreground min-w-0 space-y-2.5 text-[13px] leading-5 font-normal'>
       <div className='flex min-w-0 flex-wrap items-start gap-x-3 gap-y-2'>
         {fields.model.visible && (
           <div className='min-w-0 flex-[1_1_10rem]'>
@@ -227,7 +227,7 @@ export function CommonLogMobileCard<TData>(props: {
                 <GroupBadge
                   group={field.value}
                   type='text'
-                  className='max-w-full text-sm'
+                  className='max-w-full text-[13px]'
                 />
               )
             } else if (id === 'token') {
@@ -236,7 +236,7 @@ export function CommonLogMobileCard<TData>(props: {
                   label={field.value}
                   copyable={false}
                   icon={KeyRound}
-                  className='border-border/60 bg-muted/30 text-foreground max-w-full rounded-md border px-1.5 py-0.5 text-sm'
+                  className='border-border/60 bg-muted/30 text-muted-foreground max-w-full rounded-md border px-1.5 py-0.5 text-[13px]'
                 />
               )
             }
@@ -268,7 +268,7 @@ export function CommonLogMobileCard<TData>(props: {
                     aria-label={`${field.label}: ${field.value}`}
                     aria-haspopup='dialog'
                     onClick={() => setSelectedField(id)}
-                    className='text-foreground h-auto min-h-8 min-w-0 flex-1 shrink justify-start px-0 py-1 text-left text-sm font-normal'
+                    className='text-muted-foreground h-auto min-h-8 min-w-0 flex-1 shrink justify-start px-0 py-1 text-left text-[13px] font-normal'
                   >
                     {fieldContent}
                   </Button>
@@ -315,7 +315,7 @@ export function CommonLogMobileCard<TData>(props: {
         </div>
       )}
       {contentCell && (
-        <div className='relative min-w-0 border-t pt-2 [&_button]:min-h-8 [&_button]:w-full [&_button]:max-w-full [&_button]:pr-5 [&_button]:text-sm [&_button>span]:line-clamp-2 [&_button>span]:[overflow-wrap:anywhere] [&_button>span]:whitespace-normal'>
+        <div className='relative min-w-0 border-t pt-2 [&_button]:min-h-8 [&_button]:w-full [&_button]:max-w-full [&_button]:pr-5 [&_button]:text-[13px] [&_button>span]:line-clamp-2 [&_button>span]:[overflow-wrap:anywhere] [&_button>span]:whitespace-normal'>
           {flexRender(
             contentCell.column.columnDef.cell,
             contentCell.getContext()

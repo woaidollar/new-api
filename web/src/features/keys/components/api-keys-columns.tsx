@@ -163,6 +163,7 @@ export function useApiKeysColumns(now: number): ColumnDef<ApiKey>[] {
             />
           )
         },
+        filterFn: (row, id, value) => String(row.getValue(id) ?? '') === value,
         size: 220,
         meta: { mobileHidden: true },
       },

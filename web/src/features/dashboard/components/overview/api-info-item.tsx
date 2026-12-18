@@ -42,31 +42,17 @@ export function ApiInfoItemComponent(props: ApiInfoItemProps) {
   const status = props.status
 
   return (
-    <div className='group hover:bg-muted/40 flex items-center justify-between gap-2 px-3 py-2.5 transition-colors sm:gap-3 sm:px-5 sm:py-3'>
-      <div className='flex min-w-0 flex-1 items-center gap-2 sm:gap-3'>
+    <div className='grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 py-2'>
+      <div className='flex min-w-0 items-center gap-2'>
         <span
           className={cn(
-            'inline-block size-2 shrink-0 rounded-full',
+            'size-2 shrink-0 rounded-full',
             getBgColorClass(item.color)
           )}
         />
-
-        <div className='flex min-w-0 flex-1 flex-col gap-0.5'>
-          <div className='flex items-baseline gap-2'>
-            <span className='font-mono text-sm font-semibold'>
-              {item.route}
-            </span>
-            <span className='text-muted-foreground/60 hidden truncate text-xs md:inline'>
-              {item.description}
-            </span>
-          </div>
-          <span className='text-muted-foreground/40 truncate font-mono text-xs'>
-            {item.url}
-          </span>
-        </div>
+        <span className='text-sm font-medium wrap-anywhere'>{item.route}</span>
       </div>
-
-      <div className='flex shrink-0 items-center gap-2'>
+      <div className='flex items-center gap-1'>
         <div className='flex items-center'>
           {status.testing && (
             <StatusBadge
@@ -136,6 +122,10 @@ export function ApiInfoItemComponent(props: ApiInfoItemProps) {
             <ExternalLink className='size-3.5' />
           </Button>
         </div>
+      </div>
+      <div className='text-muted-foreground col-span-full space-y-1 text-xs wrap-anywhere'>
+        {item.description && <p>{item.description}</p>}
+        <p className='font-mono'>{item.url}</p>
       </div>
     </div>
   )

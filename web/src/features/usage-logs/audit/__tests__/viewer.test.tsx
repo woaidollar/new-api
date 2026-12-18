@@ -270,7 +270,29 @@ it('uses the shared log toolbar and opens details in a keyboard-accessible dialo
   })
   renderViewer()
   expect(screen.getByRole('button', { name: 'Date Range' })).toBeVisible()
-  expect(screen.getByRole('button', { name: 'Search' })).toBeVisible()
+  expect(
+    screen.queryByRole('button', { name: 'Search' })
+  ).not.toBeInTheDocument()
+  const resultFilter = await screen.findByRole('combobox', { name: 'Result' })
+  expect(
+    resultFilter.closest('[data-slot="input-group"]')?.parentElement
+  ).toHaveClass('h-8')
+  expect(screen.getByRole('table').closest('.transition-opacity')).toHaveClass(
+    '[&_[data-slot=table-cell]]:font-normal',
+    '[&_[data-slot=table-cell]]:text-muted-foreground',
+    '[&_[data-slot=table-cell]_*]:font-normal'
+  )
+  expect(
+    screen.getByRole('table').closest('.audit-log-table-surface')
+  ).toBeInTheDocument()
+  const lastFilter = await screen.findByRole('combobox', {
+    name: 'Token scope',
+  })
+  expect(lastFilter.closest('.logs-primary-filter-group')).toBeInTheDocument()
+  expect(
+    resultFilter.compareDocumentPosition(lastFilter) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
   expect(
     await screen.findByRole('button', { name: 'Go to next page' })
   ).toBeDisabled()
@@ -422,6 +444,29 @@ function renderViewer(scope: 'all' | 'self' = 'self') {
   )
 }
 
+it('shows audit view options when records are available', async () => {
+  const matchMedia = window.matchMedia.bind(window)
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...matchMedia(query),
+    matches: false,
+  }))
+  vi.spyOn(api, 'get').mockResolvedValue({
+    data: { success: true, data: { items: [], total: 1 } },
+  })
+  renderViewer()
+  const optionsButton = await screen.findByRole('button', { name: 'Options' })
+  expect(optionsButton).toBeVisible()
+  expect(
+    optionsButton.closest('.logs-toolbar-actions-align-end')
+  ).toBeInTheDocument()
+  const resultFilter = screen.getByRole('combobox', { name: 'Result' })
+  expect(resultFilter.closest('.logs-primary-filter-group')).toBeInTheDocument()
+  expect(
+    resultFilter.compareDocumentPosition(optionsButton) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBeTruthy()
+})
+
 it('filters own access history by result, generation and time and resets pagination', async () => {
   const get = vi.spyOn(api, 'get').mockResolvedValue({
     data: { success: true, data: { items: [], total: 45 } },
@@ -471,7 +516,7 @@ it('filters own access history by result, generation and time and resets paginat
   expect(screen.getByRole('table').style.minWidth).toMatch(/max\(100%, \d+px\)/)
 })
 
-it('opens on the current token when asked and resets back to it', async () => {
+it('opens on the current token and keeps reset controls hidden', async () => {
   const get = vi.spyOn(api, 'get').mockResolvedValue({
     data: { success: true, data: { items: [], total: 0 } },
   })
@@ -490,6 +535,12 @@ it('opens on the current token when asked and resets back to it', async () => {
   )
   const user = userEvent.setup()
   await waitFor(() => expect(get).toHaveBeenCalled())
+  expect(
+    screen.queryByRole('button', { name: 'Reset' })
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Options' })
+  ).not.toBeInTheDocument()
   expect(get.mock.calls[0]).toEqual([
     '/api/audit/self',
     {
@@ -499,8 +550,6 @@ it('opens on the current token when asked and resets back to it', async () => {
       }),
     },
   ])
-  const reset = screen.getByRole('button', { name: 'Reset' })
-  expect(reset).toBeDisabled()
   await user.click(screen.getByRole('combobox', { name: 'Token scope' }))
   await user.click(await screen.findByRole('option', { name: 'All tokens' }))
   await waitFor(() =>
@@ -513,17 +562,32 @@ it('opens on the current token when asked and resets back to it', async () => {
       params: expect.objectContaining({ success: 'false' }),
     })
   )
-  await user.click(reset)
-  await waitFor(() =>
-    expect(get).toHaveBeenLastCalledWith('/api/audit/self', {
-      params: expect.objectContaining({ token_ref: 'a'.repeat(64) }),
-    })
-  )
-  expect(get.mock.lastCall?.[1]?.params).not.toHaveProperty('success')
   expect(screen.getByRole('combobox', { name: 'Token scope' })).toHaveValue(
-    'Current token'
+    'All tokens'
   )
-  expect(reset).toBeDisabled()
+})
+
+it('clears an empty audit search without changing the audit scope', async () => {
+  const get = vi.spyOn(api, 'get').mockResolvedValue({
+    data: { success: true, data: { items: [], total: 0 } },
+  })
+  const client = new QueryClient()
+  render(
+    <QueryClientProvider client={client}>
+      <AuditLogViewer scope='all' />
+    </QueryClientProvider>
+  )
+  expect(await screen.findByText('No audit records yet')).toBeVisible()
+  fireEvent.change(screen.getByLabelText('Username'), {
+    target: { value: 'alice' },
+  })
+  expect(await screen.findByText('No records match your filters')).toBeVisible()
+  await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  expect(await screen.findByText('No audit records yet')).toBeVisible()
+  expect(screen.getByLabelText('Username')).toHaveValue('')
+  expect(get).toHaveBeenLastCalledWith('/api/audit', {
+    params: { p: 1, page_size: 20 },
+  })
 })
 
 it('a failed history query exposes retry and no empty history claim', async () => {
@@ -541,12 +605,19 @@ it('a failed history query exposes retry and no empty history claim', async () =
   expect(await screen.findByText('No records')).toBeVisible()
 })
 
-it('administrator scope uses the admin endpoint and exposes the username filter', async () => {
+it('administrator scope keeps username visible without advanced filters', async () => {
   const get = vi.spyOn(api, 'get').mockResolvedValue({
     data: { success: true, data: { items: [], total: 0 } },
   })
   renderViewer('all')
-  await userEvent.click(screen.getByRole('button', { name: 'Expand' }))
+  expect(
+    screen.queryByRole('button', { name: 'Expand' })
+  ).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Token identifier')).not.toBeInTheDocument()
+  expect(screen.queryByLabelText('Request ID')).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Options' })
+  ).not.toBeInTheDocument()
   fireEvent.change(screen.getByLabelText('Username'), {
     target: { value: 'alice' },
   })
@@ -629,6 +700,42 @@ it.each([10, 100])(
     )
   }
 )
+
+it('places audit scope tabs at the top right in the page header', async () => {
+  useAuthStore.getState().auth.setUser({
+    id: 1,
+    username: 'admin',
+    role: 10,
+    permissions: { admin_permissions: { audit: { read: true } } },
+  })
+  vi.spyOn(api, 'get').mockResolvedValue({
+    data: { success: true, data: { items: [], total: 0 } },
+  })
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={client}>
+      <AuditLogs />
+    </QueryClientProvider>
+  )
+
+  const scopeTab = screen.getByRole('tab', { name: 'All' })
+  expect(scopeTab.closest('[data-slot="section-page-header"]')).not.toBeNull()
+  expect(scopeTab.closest('[data-slot="tabs-list"]')).toHaveClass(
+    'workspace-section-tabs'
+  )
+  expect(
+    await screen.findByRole('button', { name: 'Date Range' })
+  ).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Review Logs' })).toBeVisible()
+  expect(screen.getByText('View your recent activity')).toBeVisible()
+  expect(screen.getByRole('main')).toHaveClass(
+    'rounded-xl',
+    'border',
+    'bg-card'
+  )
+})
 
 it.each([1, 10])(
   'role %i without an audit grant queries only its own records without scope tabs',
@@ -791,7 +898,10 @@ it('mobile access history keeps pagination visible and puts result filters in a 
         params: expect.objectContaining({ success: 'false', p: 1 }),
       })
     )
-    await user.click(within(drawer).getByRole('button', { name: 'Search' }))
+    expect(
+      within(drawer).queryByRole('button', { name: 'Search' })
+    ).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     )

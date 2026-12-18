@@ -32,6 +32,7 @@ import {
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   screen,
   within,
@@ -306,6 +307,11 @@ function KeysPage() {
 async function renderKeysPage(status = 1, overrides: Partial<ApiKey> = {}) {
   let currentKey = { ...key, status, ...overrides }
   vi.mocked(api.get).mockImplementation(async (url) => {
+    if (url.startsWith('/api/token/search?')) {
+      const term = new URLSearchParams(url.split('?')[1]).get('keyword')
+      const items = currentKey.name === term ? [currentKey] : []
+      return { data: { success: true, data: { items, total: items.length } } }
+    }
     if (url.startsWith('/api/token/')) {
       return {
         data: { success: true, data: { items: [currentKey], total: 1 } },
@@ -346,7 +352,7 @@ async function renderKeysPage(status = 1, overrides: Partial<ApiKey> = {}) {
     </I18nextProvider>
   )
   await screen.findByText(currentKey.name)
-  return { post, put }
+  return { post, put, router }
 }
 
 it('combines creation and last use while keeping expiry, models and IP restrictions separate', async () => {
@@ -415,7 +421,7 @@ it('keeps expired status when the server refuses reactivation', async () => {
   put.mockResolvedValue({ data: { success: false, message: 'Token expired' } })
   await userEvent.click(screen.getByRole('button', { name: 'Enable' }))
   await screen.findByText('Token expired')
-  expect(screen.getByText('Expired')).toBeInTheDocument()
+  expect(screen.getByRole('cell', { name: 'Expired' })).toBeInTheDocument()
   expect(screen.queryByText('Enabled')).not.toBeInTheDocument()
   expect(post).not.toHaveBeenCalled()
 })
@@ -524,4 +530,92 @@ it('keeps mobile quota readable and opens complete model and IP restrictions by 
   details = await screen.findByRole('dialog')
   expect(within(details).getByText('192.0.2.1')).toBeVisible()
   expect(within(details).getByText('2001:db8::1')).toBeVisible()
+})
+
+it('opens column options from the Options button', async () => {
+  await renderKeysPage()
+  await userEvent.click(screen.getByRole('button', { name: 'Options' }))
+  expect(
+    await screen.findByRole('menuitemcheckbox', { name: 'Name' })
+  ).toBeVisible()
+})
+
+it('submits the inline button, hides empty headers and restores rows when cleared and submitted', async () => {
+  const user = userEvent.setup()
+  const { router } = await renderKeysPage()
+  const input = screen.getByRole('textbox', { name: 'Search by name...' })
+  const group = screen.getByRole('group', { name: 'Search by name...' })
+  expect(group).toContainElement(input)
+  const submit = within(group).getByRole('button', { name: 'Search' })
+  await user.type(input, 'missing')
+  await user.click(submit)
+  await waitFor(() =>
+    expect(router.state.location.search).toMatchObject({ filter: 'missing' })
+  )
+  await screen.findByText('No matching tokens')
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+  expect(screen.queryByText(key.name)).not.toBeInTheDocument()
+  await user.clear(input)
+  expect(screen.getByText('No matching tokens')).toBeVisible()
+  await user.keyboard('{Enter}')
+  expect(await screen.findByText(key.name)).toBeVisible()
+  expect(screen.getByRole('columnheader', { name: 'Name' })).toBeVisible()
+  expect(
+    screen.getByRole('table').closest('.api-keys-table-frame')
+  ).not.toHaveClass('[&_table]:min-w-0!')
+  expect(router.state.location.search).not.toHaveProperty('filter')
+})
+
+it('offers to clear the search in Chinese when no tokens match', async () => {
+  i18n.addResourceBundle('zh', 'translation', zh.translation)
+  await i18n.changeLanguage('zh')
+  try {
+    await renderKeysPage()
+    await userEvent.type(
+      screen.getByRole('textbox', {
+        name: zh.translation['Search by name...'],
+      }),
+      'missing{Enter}'
+    )
+    expect(await screen.findByText('没有找到匹配的令牌')).toBeVisible()
+    expect(screen.queryByRole('columnheader')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '清除搜索' }))
+    expect(await screen.findByText(key.name)).toBeVisible()
+    expect(screen.getByRole('textbox')).toHaveValue('')
+  } finally {
+    await i18n.changeLanguage('en')
+  }
+})
+
+it('stretches the table and pager to the card edges at every density', async () => {
+  await renderKeysPage()
+  const surface = screen
+    .getByRole('table')
+    .closest('[data-slot="data-table-surface"]')
+  expect(surface).toHaveClass('-mx-4', 'self-stretch')
+  expect(surface).not.toHaveClass('w-[calc(100%+2rem)]')
+  expect(surface).toContainElement(
+    screen.getByRole('navigation', { name: 'Page' })
+  )
+})
+
+it('keeps typed and composed text as a draft until explicitly submitted', async () => {
+  const { router } = await renderKeysPage()
+  const input = screen.getByRole('textbox', { name: 'Search by name...' })
+  vi.useFakeTimers()
+  try {
+    fireEvent.compositionStart(input)
+    fireEvent.change(input, { target: { value: 'ceshi' } })
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    expect(router.state.location.search).not.toHaveProperty('filter')
+    fireEvent.change(input, { target: { value: '测试' } })
+    fireEvent.compositionEnd(input)
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    expect(input).toHaveValue('测试')
+    expect(router.state.location.search).not.toHaveProperty('filter')
+    expect(screen.getByText(key.name)).toBeVisible()
+  } finally {
+    vi.useRealTimers()
+  }
 })

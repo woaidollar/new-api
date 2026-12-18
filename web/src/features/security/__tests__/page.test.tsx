@@ -116,7 +116,7 @@ async function renderPage(path = '/security') {
     defaultOptions: { queries: { retry: false } },
   })
   client.setQueryData(['status'], {
-    checkin_enabled: false,
+    checkin_enabled: path === '/profile',
     wechat_login: true,
     github_oauth: true,
     oidc_enabled: true,
@@ -254,6 +254,16 @@ describe('security page migration', () => {
       screen.queryByRole('button', { name: 'Change Password' })
     ).not.toBeInTheDocument()
     expect(screen.queryByText('Account Bindings')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('tab', { name: 'Notifications' })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('combobox', { name: 'Language Preferences' })
+    ).toBeVisible()
+    expect(screen.queryByText('Daily Check-in')).not.toBeInTheDocument()
+    expect(api.get).not.toHaveBeenCalledWith(
+      expect.stringContaining('/api/user/checkin')
+    )
     expect(
       screen.queryByRole('switch', { name: 'Record IP Address' })
     ).not.toBeInTheDocument()

@@ -381,13 +381,15 @@ export function ApiKeysMutateDrawer({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        className={sideDrawerContentClassName('max-w-none sm:!max-w-[620px]')}
+        className={sideDrawerContentClassName(
+          'api-key-drawer max-w-none sm:!max-w-[620px]'
+        )}
       >
         <SheetHeader className={sideDrawerHeaderClassName()}>
-          <SheetTitle>
+          <SheetTitle className='text-foreground/85 text-[16px] font-medium'>
             {isUpdate ? t('Update API Key') : t('Create API Key')}
           </SheetTitle>
-          <SheetDescription>
+          <SheetDescription className='text-[13px] font-normal'>
             {isUpdate
               ? t('Update the API key by providing necessary info.')
               : t('Add a new API key by providing necessary info.')}
@@ -541,7 +543,7 @@ export function ApiKeysMutateDrawer({
                           type='button'
                           variant='outline'
                           size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
+                          className='text-muted-foreground px-2 text-[13px] font-normal sm:px-3'
                           onClick={() => handleSetExpiry(0, 0, 0)}
                         >
                           {t('Never')}
@@ -550,7 +552,7 @@ export function ApiKeysMutateDrawer({
                           type='button'
                           variant='outline'
                           size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
+                          className='text-muted-foreground px-2 text-[13px] font-normal sm:px-3'
                           onClick={() => handleSetExpiry(1, 0, 0)}
                         >
                           {t('1 Month')}
@@ -559,7 +561,7 @@ export function ApiKeysMutateDrawer({
                           type='button'
                           variant='outline'
                           size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
+                          className='text-muted-foreground px-2 text-[13px] font-normal sm:px-3'
                           onClick={() => handleSetExpiry(0, 1, 0)}
                         >
                           {t('1 Day')}
@@ -568,7 +570,7 @@ export function ApiKeysMutateDrawer({
                           type='button'
                           variant='outline'
                           size='sm'
-                          className='px-2 text-xs sm:px-3 sm:text-sm'
+                          className='text-muted-foreground px-2 text-[13px] font-normal sm:px-3'
                           onClick={() => handleSetExpiry(0, 0, 1)}
                         >
                           {t('1 Hour')}
@@ -788,7 +790,12 @@ export function ApiKeysMutateDrawer({
         </Form>
         <SheetFooter className={sideDrawerFooterClassName()}>
           <SheetClose
-            render={<Button variant='outline' className='w-full sm:w-auto' />}
+            render={
+              <Button
+                variant='outline'
+                className='text-muted-foreground w-full text-[13px] font-normal sm:w-auto'
+              />
+            }
           >
             {t('Close')}
           </SheetClose>
@@ -796,7 +803,7 @@ export function ApiKeysMutateDrawer({
             type='button'
             onClick={form.handleSubmit(onSubmit, onInvalid)}
             disabled={!isFormInitialized || isSubmitting}
-            className='w-full sm:w-auto'
+            className='w-full text-[13px] font-normal sm:w-auto'
           >
             {isSubmitting ? t('Saving...') : t('Save changes')}
           </Button>

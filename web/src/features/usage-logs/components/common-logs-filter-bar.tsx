@@ -19,7 +19,7 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQueryClient, useIsFetching, useQuery } from '@tanstack/react-query'
 import { useNavigate, getRouteApi } from '@tanstack/react-router'
 import type { Table } from '@tanstack/react-table'
-import { Eye, EyeOff } from 'lucide-react'
+import { Filter } from 'lucide-react'
 import { useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -34,21 +34,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@/components/ui/tooltip'
 import { getGroups } from '@/features/users/api'
 import { useMediaQuery } from '@/hooks'
 import { getUserGroups } from '@/lib/api'
+import dayjs from '@/lib/dayjs'
 import { requireServerSuccess } from '@/lib/server-error-message'
+import { cn } from '@/lib/utils'
 
 import { LOG_TYPE_ALL_VALUE, LOG_TYPE_FILTERS } from '../constants'
 import { buildSearchParams } from '../lib/filter'
 import { getDefaultTimeRange } from '../lib/utils'
 import type { CommonLogFilters } from '../types'
-import { CommonLogsStats } from './common-logs-stats'
 import { CompactDateTimeRangePicker } from './compact-date-time-range-picker'
 import { ExportLogsDialog } from './dialogs/export-logs-dialog'
 import {
@@ -120,13 +116,14 @@ export function CommonLogsFilterBar<TData>(
   props: CommonLogsFilterBarProps<TData>
 ) {
   const { t } = useTranslation()
-  const isMobile = useMediaQuery('(max-width: 640px)')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const searchParams = route.useSearch()
   const { isAdminView: isAdmin } = useLogsViewScope()
-  const { sensitiveVisible, setSensitiveVisible } = useUsageLogsContext()
-  const fetchingLogs = useIsFetching({ queryKey: ['logs'] })
+  const { sensitiveVisible } = useUsageLogsContext()
+  const isMobile = useMediaQuery('(max-width: 640px)')
+  const [expanded, setExpanded] = useState(false)
+  const fetchingLogs = useIsFetching({ queryKey: ['logs', 'common'] })
   const { data: adminGroups } = useQuery({
     queryKey: ['groups'],
     queryFn: async () => requireServerSuccess(await getGroups()),
@@ -191,95 +188,87 @@ export function CommonLogsFilterBar<TData>(
     searchParams.type,
   ])
   const [draft, setDraft] = useState<CommonLogDraft>(() => searchState)
-  const activeDraft =
-    draft.sourceKey === searchState.sourceKey ? draft : searchState
-  const filters = activeDraft.filters
-  const logType = activeDraft.logType
+  // Discard the old draft when navigation changes the applied filters.
+  if (draft.sourceKey !== searchState.sourceKey) setDraft(searchState)
+  const { filters, logType } = draft
 
   const handleChange = useCallback(
     (field: keyof CommonLogFilters, value: Date | string | undefined) => {
-      setDraft((current) => {
-        const base =
-          current.sourceKey === searchState.sourceKey ? current : searchState
-        return {
-          sourceKey: searchState.sourceKey,
-          filters: { ...base.filters, [field]: value },
-          logType: base.logType,
-        }
-      })
+      setDraft((current) => ({
+        ...current,
+        filters: { ...current.filters, [field]: value },
+      }))
     },
-    [searchState]
+    []
   )
 
-  const handleApply = useCallback(
-    (nextFilters: CommonLogFilters = filters) => {
-      const filterParams = buildSearchParams(nextFilters, 'common')
-      navigate({
-        to: '/usage-logs/$section',
-        params: { section: 'common' },
-        search: {
-          ...filterParams,
-          type: [logType],
-          page: 1,
-        },
-      })
-      queryClient.invalidateQueries({ queryKey: ['logs'] })
-      queryClient.invalidateQueries({ queryKey: ['usage-logs-stats'] })
-    },
-    [filters, logType, navigate, queryClient]
+  const invalidRange = !!(
+    filters.startTime &&
+    filters.endTime &&
+    filters.startTime > filters.endTime
   )
-
-  const handleReset = useCallback(() => {
-    const { start, end } = getDefaultTimeRange()
-    const resetFilters: CommonLogFilters = { startTime: start, endTime: end }
-    const resetSearch = {
-      type: [LOG_TYPE_ALL_VALUE],
-      startTime: start.getTime(),
-      endTime: end.getTime(),
-    }
-    setDraft({
-      sourceKey: buildSearchSourceKey(resetSearch),
-      filters: resetFilters,
-      logType: LOG_TYPE_ALL_VALUE,
-    })
-
+  const handleApply = useCallback(() => {
+    if (invalidRange || fetchingLogs > 0) return
+    const filterParams = buildSearchParams(filters, 'common')
     navigate({
       to: '/usage-logs/$section',
       params: { section: 'common' },
       search: {
+        ...filterParams,
+        type: [logType],
         page: 1,
-        ...resetSearch,
       },
     })
     queryClient.invalidateQueries({ queryKey: ['logs'] })
     queryClient.invalidateQueries({ queryKey: ['usage-logs-stats'] })
-  }, [navigate, queryClient])
+  }, [filters, logType, navigate, queryClient, invalidRange, fetchingLogs])
+
+  const handleReset = useCallback(() => {
+    setDraft(searchState)
+    navigate({
+      to: '/usage-logs/$section',
+      params: { section: 'common' },
+      search: { page: 1, pageSize: searchParams.pageSize },
+    })
+    queryClient.invalidateQueries({ queryKey: ['logs'] })
+    queryClient.invalidateQueries({ queryKey: ['usage-logs-stats'] })
+  }, [navigate, queryClient, searchParams.pageSize, searchState])
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') handleApply()
+      if (
+        e.key === 'Enter' &&
+        !e.nativeEvent.isComposing &&
+        !e.defaultPrevented
+      ) {
+        handleApply()
+      }
     },
     [handleApply]
   )
 
-  const hasExpandedFilters =
-    !!filters.token ||
-    !!filters.username ||
-    !!filters.channel ||
-    !!filters.requestId ||
-    !!filters.upstreamRequestId
-
-  const hasTypeFilter = logType !== LOG_TYPE_ALL_VALUE
-  const hasAdditionalFilters =
-    !!filters.model || !!filters.group || hasTypeFilter || hasExpandedFilters
-
   const expandedFilterCount = [
-    filters.token,
+    filters.group,
     isAdmin ? filters.username : undefined,
     isAdmin ? filters.channel : undefined,
-    filters.requestId,
-    filters.upstreamRequestId,
   ].filter(Boolean).length
+  const filterCount =
+    expandedFilterCount +
+    [
+      filters.model,
+      filters.token,
+      logType !== LOG_TYPE_ALL_VALUE,
+      filters.requestId,
+      filters.upstreamRequestId,
+    ].filter(Boolean).length
+  const hasActiveFilters =
+    filterCount > 0 ||
+    searchParams.startTime != null ||
+    searchParams.endTime != null ||
+    (draft !== searchState &&
+      (filters.startTime?.getTime() !==
+        searchState.filters.startTime?.getTime() ||
+        filters.endTime?.getTime() !== searchState.filters.endTime?.getTime()))
   const sensitiveInputClass = sensitiveVisible
     ? undefined
     : '[-webkit-text-security:disc]'
@@ -296,40 +285,19 @@ export function CommonLogsFilterBar<TData>(
   const deprecatedTypeDescription = t(
     'Only used to find historical logs. New records are available in Audit Logs.'
   )
-
-  const statsBar = <CommonLogsStats />
-  const sensitiveToggle = (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            variant='ghost'
-            size='icon'
-            onClick={() => setSensitiveVisible(!sensitiveVisible)}
-            aria-label={sensitiveVisible ? t('Hide') : t('Show')}
-            className='text-muted-foreground hover:text-foreground size-7 max-sm:size-11'
-          />
-        }
-      >
-        {sensitiveVisible ? <Eye /> : <EyeOff />}
-      </TooltipTrigger>
-      <TooltipContent>
-        {sensitiveVisible ? t('Hide') : t('Show')}
-      </TooltipContent>
-    </Tooltip>
-  )
+  const compactSummary = filters.startTime
+    ? `${dayjs(filters.startTime).isSame(dayjs(), 'day') ? t('Today') : dayjs(filters.startTime).format('MM/DD')} ${dayjs(filters.startTime).format('HH:mm')} 起`
+    : t('Date Range')
 
   const dateRangeFilter = (
-    <LogsFilterField wide>
+    <LogsFilterField className='common-log-date'>
       <CompactDateTimeRangePicker
         start={filters.startTime}
         end={filters.endTime}
+        compactLabel
         onChange={({ start, end }) => {
           handleChange('startTime', start)
           handleChange('endTime', end)
-          if (isMobile) {
-            handleApply({ ...filters, startTime: start, endTime: end })
-          }
         }}
       />
     </LogsFilterField>
@@ -337,6 +305,7 @@ export function CommonLogsFilterBar<TData>(
   const modelFilter = (
     <LogsFilterField>
       <LogsFilterInput
+        aria-label={t('Model Name')}
         placeholder={t('Model Name')}
         value={filters.model || ''}
         onChange={(e) => handleChange('model', e.target.value)}
@@ -368,17 +337,7 @@ export function CommonLogsFilterBar<TData>(
         onValueChange={(value) => {
           const nextLogType =
             value !== null && isLogTypeValue(value) ? value : LOG_TYPE_ALL_VALUE
-          setDraft((current) => {
-            const base =
-              current.sourceKey === searchState.sourceKey
-                ? current
-                : searchState
-            return {
-              sourceKey: searchState.sourceKey,
-              filters: base.filters,
-              logType: nextLogType,
-            }
-          })
+          setDraft((current) => ({ ...current, logType: nextLogType }))
         }}
       >
         <SelectTrigger
@@ -433,92 +392,115 @@ export function CommonLogsFilterBar<TData>(
       </Select>
     </LogsFilterField>
   )
-  const advancedFilters = (
+  const tokenFilter = (
+    <LogsFilterField className={sensitiveInputClass}>
+      <LogsFilterInput
+        aria-label={t('Token Name')}
+        placeholder={t('Token Name')}
+        value={filters.token || ''}
+        onChange={(e) => handleChange('token', e.target.value)}
+        onKeyDown={handleKeyDown}
+      />
+    </LogsFilterField>
+  )
+  const advancedFilters = isAdmin ? (
     <>
       <LogsFilterField>
         <LogsFilterInput
-          placeholder={t('Token Name')}
+          aria-label={t('Username')}
+          placeholder={t('Username')}
           className={sensitiveInputClass}
-          value={filters.token || ''}
-          onChange={(e) => handleChange('token', e.target.value)}
-          onKeyDown={handleKeyDown}
-        />
-      </LogsFilterField>
-      {isAdmin && (
-        <LogsFilterField>
-          <LogsFilterInput
-            placeholder={t('Username')}
-            className={sensitiveInputClass}
-            value={filters.username || ''}
-            onChange={(e) => handleChange('username', e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-        </LogsFilterField>
-      )}
-      {isAdmin && (
-        <LogsFilterField>
-          <LogsFilterInput
-            placeholder={t('Channel ID')}
-            value={filters.channel || ''}
-            onChange={(e) => handleChange('channel', e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-        </LogsFilterField>
-      )}
-      <LogsFilterField>
-        <LogsFilterInput
-          placeholder={t('Request ID')}
-          value={filters.requestId || ''}
-          onChange={(e) => handleChange('requestId', e.target.value)}
+          value={filters.username || ''}
+          onChange={(e) => handleChange('username', e.target.value)}
           onKeyDown={handleKeyDown}
         />
       </LogsFilterField>
       <LogsFilterField>
         <LogsFilterInput
-          placeholder={t('Upstream Request ID')}
-          value={filters.upstreamRequestId || ''}
-          onChange={(e) => handleChange('upstreamRequestId', e.target.value)}
+          aria-label={t('Channel ID')}
+          placeholder={t('Channel ID')}
+          value={filters.channel || ''}
+          onChange={(e) => handleChange('channel', e.target.value)}
           onKeyDown={handleKeyDown}
         />
       </LogsFilterField>
     </>
-  )
+  ) : undefined
 
   return (
-    <LogsFilterToolbar
-      table={props.table}
-      compactMobile
-      stats={statsBar}
-      actionStart={sensitiveToggle}
-      actionEnd={<ExportLogsDialog />}
-      primaryFilters={
-        <>
-          {dateRangeFilter}
-          {modelFilter}
-          {groupFilter}
-          {typeFilter}
-        </>
-      }
-      advancedFilters={advancedFilters}
-      mobilePinnedFilters={dateRangeFilter}
-      mobileFilters={
-        <>
-          {modelFilter}
-          {groupFilter}
-          {typeFilter}
-          {advancedFilters}
-        </>
-      }
-      mobileFilterCount={
-        [filters.model, filters.group, hasTypeFilter].filter(Boolean).length +
-        expandedFilterCount
-      }
-      hasAdvancedActiveFilters={hasExpandedFilters}
-      advancedFilterCount={expandedFilterCount}
-      hasActiveFilters={hasAdditionalFilters}
-      onSearch={() => handleApply()}
-      searchLoading={fetchingLogs > 0}
-      onReset={handleReset}
-    />
+    <>
+      <LogsFilterToolbar
+        table={props.table}
+        singleRow
+        groupPrimaryFilters={!isMobile}
+        collapsibleLayout={isMobile}
+        compactSummary={compactSummary}
+        primaryFilters={
+          <>
+            {dateRangeFilter}
+            {!isMobile && typeFilter}
+            {modelFilter}
+            {tokenFilter}
+            {(isMobile || !isAdmin) && groupFilter}
+          </>
+        }
+        compactTrailingFilter={isMobile ? typeFilter : undefined}
+        advancedFilters={
+          isMobile
+            ? advancedFilters
+            : isAdmin &&
+              expanded && (
+                <>
+                  {groupFilter}
+                  {advancedFilters}
+                </>
+              )
+        }
+        actionStart={
+          !isMobile &&
+          isAdmin && (
+            <Button
+              type='button'
+              variant='outline'
+              aria-expanded={expanded}
+              aria-label={t('Filter')}
+              onClick={() => setExpanded((open) => !open)}
+            >
+              <Filter className='size-3.5' />
+              {t('Filter')}
+              {expandedFilterCount > 0 && (
+                <Badge
+                  variant='secondary'
+                  className='h-4 min-w-4 px-1 text-[11px] font-normal'
+                >
+                  {expandedFilterCount}
+                </Badge>
+              )}
+            </Button>
+          )
+        }
+        actionEnd={<ExportLogsDialog />}
+        mobileFilterCount={filterCount}
+        hasActiveFilters={hasActiveFilters}
+        onSearch={handleApply}
+        searchLoading={fetchingLogs > 0}
+        searchDisabled={invalidRange}
+        onReset={handleReset}
+        className={cn(
+          'common-log-filter-toolbar text-muted-foreground [&_button]:font-normal',
+          !isAdmin && 'common-log-personal'
+        )}
+        hideViewOptionsOnMobile
+        viewOptionsAlignEnd
+        viewOptionsLabel={t('Options')}
+        viewOptionsTriggerClassName='text-muted-foreground font-normal'
+        viewOptionsItemClassName='text-muted-foreground text-[13px] font-normal'
+      />
+      {invalidRange && (
+        <p role='alert' className='text-destructive mt-2 text-xs'>
+          {t('End time must be after start time')}
+        </p>
+      )}
+    </>
   )
 }

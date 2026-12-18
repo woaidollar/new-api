@@ -24,7 +24,6 @@ import {
   ChevronRight,
   CircleAlert,
   EyeOff,
-  GitBranch,
   Hash,
   Info,
   Loader2,
@@ -50,7 +49,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import { IconBadge } from '@/components/ui/icon-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Toggle } from '@/components/ui/toggle'
@@ -257,7 +255,7 @@ function formatFlowMetricNumber(value: number): string {
 export function FlowCharts(props: FlowChartsProps) {
   const { t } = useTranslation()
   const { resolvedTheme, themeReady } = useChartTheme()
-  const textColor = useThemeColor('--foreground')
+  const textColor = useThemeColor('--muted-foreground')
   const chartInstanceRef = useRef<IVChart | null>(null)
   const user = useAuthStore((state) => state.auth.user)
   const isRoot = Boolean(user?.role && user.role >= ROLE.SUPER_ADMIN)
@@ -533,20 +531,24 @@ export function FlowCharts(props: FlowChartsProps) {
           <EmptyMedia variant='icon'>
             <Route />
           </EmptyMedia>
-          <EmptyTitle>{t('No flow data available')}</EmptyTitle>
-          <EmptyDescription>{t('No data available')}</EmptyDescription>
+          <EmptyTitle className='text-muted-foreground text-sm font-normal'>
+            {t('No flow data available')}
+          </EmptyTitle>
+          <EmptyDescription className='text-muted-foreground text-xs'>
+            {t('Filter the traffic flow view by time range and user.')}
+          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     )
   }
 
   return (
-    <div className='flex flex-col gap-[25px]'>
-      <div className='workspace-flow-filters bg-card flex flex-col gap-4 rounded-lg border p-4'>
+    <div className='flex min-w-0 flex-col'>
+      <div className='workspace-flow-filters flex flex-col gap-4 border-b p-4 sm:px-6'>
         <div className='flex min-w-0 flex-wrap items-end gap-x-6 gap-y-4'>
           <div className='flex min-w-0 flex-col gap-1.5'>
             <div className='flex items-center gap-1.5'>
-              <span className='text-muted-foreground text-xs font-medium'>
+              <span className='text-muted-foreground text-xs font-normal'>
                 {t('Flow width metric')}
               </span>
               <TooltipProvider>
@@ -592,7 +594,7 @@ export function FlowCharts(props: FlowChartsProps) {
           </div>
 
           <div className='flex min-w-0 flex-col gap-1.5'>
-            <span className='text-muted-foreground text-xs font-medium'>
+            <span className='text-muted-foreground text-xs font-normal'>
               {t('Display limit')}
             </span>
             <Tabs
@@ -615,7 +617,7 @@ export function FlowCharts(props: FlowChartsProps) {
           </div>
 
           <div className='flex min-w-0 flex-col gap-1.5'>
-            <span className='text-muted-foreground text-xs font-medium'>
+            <span className='text-muted-foreground text-xs font-normal'>
               {t('Overflow items')}
             </span>
             <Tabs
@@ -652,7 +654,7 @@ export function FlowCharts(props: FlowChartsProps) {
           />
         </div>
 
-        <div className='flex min-w-0 items-center gap-2 xl:justify-end'>
+        <div className='flex min-w-0 items-center gap-2 empty:hidden xl:justify-end'>
           {isAdmin && (
             <div className='flex min-w-0 flex-col gap-2 sm:flex-row xl:w-[min(24rem,34vw)]'>
               <MultiSelect
@@ -674,13 +676,10 @@ export function FlowCharts(props: FlowChartsProps) {
         </div>
       </div>
 
-      <div className='overflow-hidden rounded-lg border'>
-        <div className='flex w-full flex-col gap-2 border-b px-3 py-2 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-          <div className='flex min-w-0 items-center gap-2'>
-            <IconBadge tone='info' size='sm'>
-              <GitBranch />
-            </IconBadge>
-            <div className='text-sm font-semibold'>{chartTitle}</div>
+      <div className='min-w-0 overflow-hidden'>
+        <div className='flex w-full flex-wrap items-center justify-between gap-2 border-b px-4 py-3 sm:px-6'>
+          <div className='text-muted-foreground text-xs'>
+            {t('Show or hide flow columns')}
           </div>
           <TooltipProvider>
             <div className='flex min-w-0 items-center gap-1 overflow-x-auto pb-1 lg:justify-end lg:pb-0'>
@@ -717,7 +716,10 @@ export function FlowCharts(props: FlowChartsProps) {
                             pressed={visible}
                             onPressedChange={() => toggleStage(stage)}
                             aria-label={t(meta.labelKey)}
-                            className={cn('shrink-0', !visible && 'opacity-50')}
+                            className={cn(
+                              'text-muted-foreground shrink-0 text-xs font-normal',
+                              !visible && 'opacity-50'
+                            )}
                           />
                         }
                       >
@@ -732,7 +734,7 @@ export function FlowCharts(props: FlowChartsProps) {
             </div>
           </TooltipProvider>
         </div>
-        <div className='h-[560px] p-1.5 sm:h-[680px] sm:p-2 2xl:h-[760px]'>
+        <div className='h-[clamp(22rem,55dvh,48rem)] p-1.5 sm:h-[clamp(28rem,calc(100dvh-25rem),60rem)] sm:p-2'>
           {chartContent}
         </div>
       </div>

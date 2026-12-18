@@ -1,0 +1,34 @@
+.dashboard-empty-art {
+  --empty-paper: var(--card);
+  --empty-tint: color-mix(in srgb, currentColor 10%, var(--empty-paper));
+  --empty-rim: color-mix(in srgb, currentColor 29%, var(--empty-paper));
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 42rem);
+  color: #1585ff;
+  pointer-events: none;
+}
+.dark .dashboard-empty-art {
+  --empty-paper: var(--background);
+  color: #5ca6ff;
+}
+.dashboard-empty-art::before {
+  content: '';
+  position: absolute;
+  inset: -20px 0 -8px;
+  background: radial-gradient(circle, var(--empty-rim) 1px, transparent 1.1px)
+    center / 14px 14px;
+  mask-image: radial-gradient(ellipse 52% 66%, #000, transparent);
+  opacity: 0.78;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-empty-sheet {
+    animation: dashboard-empty-float 4.8s ease-in-out infinite;
+  }
+  @keyframes dashboard-empty-float {
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}

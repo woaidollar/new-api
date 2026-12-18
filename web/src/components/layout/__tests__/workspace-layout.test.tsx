@@ -311,6 +311,9 @@ it('groups access links first and moves security and wallet under their new head
   expect(
     within(account).getByRole('link', { name: 'Wallet / Top Up' })
   ).toHaveAttribute('href', '/wallet')
+  expect(
+    within(account).getByRole('link', { name: 'Invite Rewards' })
+  ).toHaveAttribute('href', '/affiliate')
 })
 
 it('puts the title and content in one scroll region and keeps pagination in a separate end-aligned box', async () => {
@@ -351,4 +354,19 @@ it('uses 25px page gutters and spacing between content sections', async () => {
   const content = panel.closest('[data-slot="section-page-content"]')
   expect(content).toHaveClass('px-[25px]', 'pb-[25px]', 'space-y-[25px]')
   expect(content).toContainElement(screen.getByText('Second panel'))
+})
+
+it('omits the page header and its spacing when no title, actions, or breadcrumb are provided', async () => {
+  renderWorkspace(
+    <SectionPageLayout>
+      <SectionPageLayout.Content>
+        <p>Wallet content</p>
+      </SectionPageLayout.Content>
+    </SectionPageLayout>
+  )
+
+  expect(await screen.findByText('Wallet content')).toBeVisible()
+  expect(
+    document.querySelector('[data-slot="section-page-header"]')
+  ).not.toBeInTheDocument()
 })

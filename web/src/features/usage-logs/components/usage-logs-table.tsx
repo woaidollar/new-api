@@ -19,12 +19,14 @@ For commercial licensing, please contact support@quantumnous.com
 import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import type { ColumnDef } from '@tanstack/react-table'
-import { useCallback } from 'react'
+import { Activity, ListChecks } from 'lucide-react'
+import { useCallback, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
   DataTablePage,
   DataTableRow,
+  type TableEmptyState,
   useDataTable,
 } from '@/components/data-table'
 import {
@@ -82,9 +84,13 @@ function deserializeLogTypeFilter(value: unknown): unknown[] {
 
 interface UsageLogsTableProps {
   logCategory: LogCategory
+  taskNavigation?: ReactNode
 }
 
-export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
+export function UsageLogsTable({
+  logCategory,
+  taskNavigation,
+}: UsageLogsTableProps) {
   const { t } = useTranslation()
   const getColumnClassName = useCallback(
     () => (logCategory === 'common' ? 'py-2' : 'py-3.5'),
@@ -97,6 +103,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
   } = useLogsViewScope()
   const isMobile = useMediaQuery('(max-width: 640px)')
   const searchParams = route.useSearch()
+  const navigate = route.useNavigate()
   const userId = useAuthStore((state) => state.auth.user?.id)
   const { data: showBillingSource = false } = useQuery({
     queryKey: ['usage-log-billing-source', isAdmin, userId],
@@ -129,8 +136,8 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     onPaginationChange,
     ensurePageInRange,
   } = useTableUrlState({
-    search: route.useSearch(),
-    navigate: route.useNavigate(),
+    search: searchParams,
+    navigate,
     pagination: { defaultPage: 1, defaultPageSize: isMobile ? 20 : 100 },
     globalFilter: { enabled: false },
     columnFilters: [
@@ -160,7 +167,7 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     ],
   })
 
-  const { data, isLoading, isFetching } = useQuery({
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: [
       'logs',
       logCategory,
@@ -205,11 +212,19 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
     isRoot,
     showBillingSource
   )
+  const hasDuration = logs.some((log) => {
+    const taskLog = log as { submit_time?: number; finish_time?: number }
+    return Boolean(taskLog.submit_time && taskLog.finish_time)
+  })
+  const tableColumns =
+    logCategory !== 'common' && !hasDuration
+      ? columns.filter((column) => column.id !== 'duration')
+      : columns
   const isLoadingData = isLoading || (isFetching && !data)
 
   const { table } = useDataTable({
     data: logs as Record<string, unknown>[],
-    columns: columns as ColumnDef<Record<string, unknown>>[],
+    columns: tableColumns as ColumnDef<Record<string, unknown>>[],
     columnFilters,
     columnVisibilityStorageKey: getColumnVisibilityStorageKey(
       logCategory,
@@ -227,23 +242,71 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
 
   const isCommon = logCategory === 'common'
 
+  const filtered =
+    columnFilters.length > 0 ||
+    searchParams.startTime != null ||
+    searchParams.endTime != null ||
+    !!searchParams.filter ||
+    !!searchParams.requestId ||
+    !!searchParams.upstreamRequestId
+
+  let emptyState: TableEmptyState
+  if (isError) {
+    emptyState = {
+      title: t('Failed to load logs'),
+      onRetry: () => void refetch(),
+    }
+  } else if (filtered) {
+    emptyState = {
+      onClearFilters: () =>
+        void navigate({ search: { pageSize: searchParams.pageSize } }),
+    }
+  } else {
+    emptyState = {
+      icon: isCommon ? Activity : ListChecks,
+      title: isCommon ? t('No usage logs today') : t('No tasks today'),
+      description: isCommon
+        ? t('After an API call, check the model, token usage and cost here.')
+        : t('After submitting a task, check its progress and result here.'),
+      action: {
+        label: t('View the last 24 hours'),
+        onClick: () => {
+          const endTime = Date.now()
+          void navigate({
+            search: {
+              pageSize: searchParams.pageSize,
+              startTime: endTime - 86_400_000,
+              endTime,
+            },
+          })
+        },
+      },
+    }
+  }
+
   return (
     <DataTablePage
       joinedPagination
       table={table}
       compactPagination={isMobile && isCommon}
-      columns={columns as ColumnDef<Record<string, unknown>>[]}
+      columns={tableColumns as ColumnDef<Record<string, unknown>>[]}
       isLoading={isLoadingData}
       isFetching={isFetching}
-      emptyTitle={t('No Logs Found')}
-      emptyDescription={t(
-        'No usage logs available. Logs will appear here once API calls are made.'
-      )}
+      emptyState={emptyState}
       skeletonKeyPrefix='usage-log-skeleton'
       applyHeaderSize
-      tableClassName={cn(
-        '[&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
+      fixedHeight
+      className='flex h-full min-h-0 flex-1 flex-col gap-0'
+      surfaceClassName={cn(
+        'flex min-h-0 flex-1 flex-col rounded-none border-0 bg-transparent',
+        isCommon ? 'common-logs-table-surface' : 'task-logs-table-surface'
       )}
+      tableClassName={
+        isCommon
+          ? 'common-logs-table-frame rounded-none border-0'
+          : '[&_[data-slot=table]]:border-collapse [&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
+      }
+      tableHeaderClassName='[background-color:var(--table-header)]'
       mobile={
         <UsageLogsMobileList
           table={table}
@@ -253,9 +316,16 @@ export function UsageLogsTable({ logCategory }: UsageLogsTableProps) {
       }
       toolbar={
         isCommon ? (
-          <CommonLogsFilterBar table={table} />
+          <div className='dark:bg-card shrink-0 border-b px-4 py-3'>
+            <CommonLogsFilterBar key={viewAccess} table={table} />
+          </div>
         ) : (
-          <TaskLogsFilterBar table={table} logCategory={logCategory} />
+          <TaskLogsFilterBar
+            table={table}
+            logCategory={logCategory}
+            hasData={(data?.total ?? 0) > 0}
+            navigation={taskNavigation}
+          />
         )
       }
       renderRow={(row) => {

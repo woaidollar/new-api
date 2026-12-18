@@ -17,46 +17,52 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { VChart } from '@visactor/react-vchart'
-import { PieChart as PieChartIcon } from 'lucide-react'
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge } from '@/components/ui/icon-badge'
 import { useThemeCustomization } from '@/context/theme-customization-provider'
 import { useTheme } from '@/context/theme-provider'
-import {
-  DEFAULT_TIME_GRANULARITY,
-  MODEL_ANALYTICS_CHART_OPTIONS,
-} from '@/features/dashboard/constants'
-import { processChartData } from '@/features/dashboard/lib'
-import type {
-  ModelAnalyticsChartTab,
-  QuotaDataItem,
-} from '@/features/dashboard/types'
+import { formatQuota } from '@/lib/format'
 import { useThemeRadiusPx } from '@/lib/theme-radius'
 import type { TimeGranularity } from '@/lib/time'
 import { VCHART_OPTION } from '@/lib/vchart'
 
-let themeManagerPromise: Promise<
-  (typeof import('@visactor/vchart'))['ThemeManager']
-> | null = null
-
-type ChartSpecKey = 'spec_model_line' | 'spec_pie' | 'spec_rank_bar'
-
-const CHART_SPEC_KEYS: Record<ModelAnalyticsChartTab, ChartSpecKey> = {
-  trend: 'spec_model_line',
-  proportion: 'spec_pie',
-  top: 'spec_rank_bar',
-}
+import { USAGE_COLORS } from '../../constants'
+import { processChartData } from '../../lib/charts'
+import type {
+  ConsumptionDistributionChartType,
+  FlowMetric,
+  ModelAnalyticsChartTab,
+  QuotaDataItem,
+} from '../../types'
 
 interface ModelChartsProps {
   data: QuotaDataItem[]
-  loading?: boolean
-  timeGranularity?: TimeGranularity
-  defaultChartTab?: ModelAnalyticsChartTab
+  ranking: [string, number][]
+  timeGranularity: TimeGranularity
+  metric: FlowMetric
+  analytics: ModelAnalyticsChartTab
+  distribution: ConsumptionDistributionChartType
+  barEntrance?: 'pending' | number
 }
 
-export function ModelCharts(props: ModelChartsProps) {
+const chartKeys = {
+  trend: 'spec_model_line',
+  proportion: 'spec_pie',
+  top: 'spec_rank_bar',
+  bar: 'spec_line',
+  area: 'spec_area',
+} as const
+
+export function ModelCharts({
+  data,
+  ranking,
+  timeGranularity,
+  metric,
+  analytics,
+  distribution,
+  barEntrance,
+}: ModelChartsProps) {
   const { t } = useTranslation()
   const { resolvedTheme } = useTheme()
   const { customization } = useThemeCustomization()
@@ -64,104 +70,96 @@ export function ModelCharts(props: ModelChartsProps) {
     '--radius-md',
     `${customization.preset}:${customization.radius}`
   )
-  const [activeTab, setActiveTab] = useState<ModelAnalyticsChartTab>(
-    props.defaultChartTab ?? 'trend'
-  )
-  const [themeReady, setThemeReady] = useState(false)
-  const themeManagerRef = useRef<
-    (typeof import('@visactor/vchart'))['ThemeManager'] | null
-  >(null)
-  const timeGranularity = props.timeGranularity ?? DEFAULT_TIME_GRANULARITY
-
-  useEffect(() => {
-    if (props.defaultChartTab) setActiveTab(props.defaultChartTab)
-  }, [props.defaultChartTab])
-
-  useEffect(() => {
-    const updateTheme = async () => {
-      setThemeReady(false)
-
-      if (!themeManagerPromise) {
-        themeManagerPromise = import('@visactor/vchart').then(
-          (m) => m.ThemeManager
-        )
-      }
-
-      const ThemeManager = await themeManagerPromise
-      themeManagerRef.current = ThemeManager
-      ThemeManager.setCurrentTheme(resolvedTheme === 'dark' ? 'dark' : 'light')
-      setThemeReady(true)
+  const view = {
+    quota: distribution,
+    tokens: 'trend',
+    requests: analytics,
+  } as const
+  const selectedView = view[metric]
+  const entrance = selectedView === 'bar' ? barEntrance : undefined
+  const tokens = metric === 'tokens'
+  const charts = useMemo(() => {
+    // Token trends use the same integer buckets and tooltips as request trends.
+    const rows = tokens
+      ? data.map((row) => ({ ...row, count: row.token_used }))
+      : data
+    return processChartData(rows, timeGranularity, t, chartRadius)
+  }, [data, tokens, timeGranularity, t, chartRadius])
+  const spec = useMemo(() => {
+    const base = charts[chartKeys[selectedView]]
+    const isArea = selectedView === 'area' || selectedView === 'trend'
+    return {
+      ...base,
+      theme: resolvedTheme === 'dark' ? 'dark' : 'light',
+      background: 'transparent',
+      title: { visible: false },
+      color: {
+        type: 'ordinal',
+        domain: [...new Set([...ranking.map(([name]) => name), t('Other')])],
+        range: USAGE_COLORS,
+      },
+      ...(metric === 'quota'
+        ? {
+            // Plot unrounded units so small charges remain visible in every currency.
+            yField: 'rawQuota',
+            axes: [
+              {
+                orient: 'left',
+                label: {
+                  formatMethod: (value: string | number) =>
+                    formatQuota(Number(value)),
+                },
+                grid: { style: { lineDash: [3, 3] } },
+              },
+              { orient: 'bottom' },
+            ],
+          }
+        : {}),
+      // Keep the final axes in place while waiting. Only the bars grow when
+      // the preview starts, without updating the chart on each counter tick.
+      ...(entrance === 'pending'
+        ? {
+            animation: false,
+            bar: { style: { opacity: 0 } },
+            tooltip: { visible: false },
+          }
+        : {}),
+      ...(typeof entrance === 'number'
+        ? {
+            animation: entrance > 0,
+            animationAppear: {
+              duration: entrance,
+              easing: 'cubicOut' as const,
+            },
+          }
+        : {}),
+      ...(isArea
+        ? {
+            stack: true,
+            legends: {
+              visible: true,
+              orient: 'top',
+              position: 'start',
+              maxRow: 1,
+              item: { shape: { style: { symbolType: 'circle' } } },
+            },
+            area: { style: { fillOpacity: 0.23, curveType: 'monotone' } },
+            line: { style: { lineWidth: 1.6, curveType: 'monotone' } },
+          }
+        : {}),
     }
-
-    updateTheme()
-  }, [resolvedTheme])
-
-  const chartData = useMemo(
-    () =>
-      processChartData(
-        props.loading ? [] : props.data,
-        timeGranularity,
-        t,
-        chartRadius
-      ),
-    [props.data, props.loading, timeGranularity, t, chartRadius]
-  )
-
-  const spec = chartData[CHART_SPEC_KEYS[activeTab]]
-  const specType = typeof spec?.type === 'string' ? spec.type : activeTab
-  const chartKey = [
-    activeTab,
-    specType,
-    props.loading ? 'loading' : 'ready',
-    props.data.length,
-    resolvedTheme,
-    customization.preset,
-  ].join('-')
-
+  }, [charts, selectedView, metric, resolvedTheme, ranking, t, entrance])
   return (
-    <div className='overflow-hidden rounded-lg border'>
-      <div className='dark:bg-card flex w-full flex-col gap-1.5 border-b bg-[#f8f8f8] px-3 py-2 sm:gap-3 sm:px-5 sm:py-3 lg:flex-row lg:items-center lg:justify-between'>
-        <div className='flex items-center gap-2'>
-          <IconBadge tone='chart-4' size='sm'>
-            <PieChartIcon />
-          </IconBadge>
-          <div className='text-sm font-semibold'>
-            {t('Model Call Analytics')}
-          </div>
-          <span className='text-muted-foreground text-xs'>
-            {t('Total:')} {chartData.totalCountDisplay}
-          </span>
-        </div>
-
-        <div className='workspace-section-tabs inline-flex max-w-full flex-wrap items-center'>
-          {MODEL_ANALYTICS_CHART_OPTIONS.map((tab) => (
-            <button
-              key={tab.value}
-              type='button'
-              onClick={() => setActiveTab(tab.value)}
-              aria-pressed={activeTab === tab.value}
-              data-active={activeTab === tab.value || undefined}
-              className='inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap'
-            >
-              {t(tab.labelKey)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className='h-[300px] p-1.5 sm:h-96 sm:p-2'>
-        {themeReady && spec && (
-          <VChart
-            key={chartKey}
-            spec={{
-              ...spec,
-              theme: resolvedTheme === 'dark' ? 'dark' : 'light',
-              background: 'transparent',
-            }}
-            option={VCHART_OPTION}
-          />
-        )}
-      </div>
-    </div>
+    <VChart
+      key={[
+        resolvedTheme,
+        metric,
+        selectedView,
+        timeGranularity,
+        entrance === 'pending',
+      ].join('-')}
+      spec={spec}
+      option={VCHART_OPTION}
+    />
   )
 }

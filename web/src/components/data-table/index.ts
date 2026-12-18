@@ -40,6 +40,7 @@ export {
   type DataTablePinnedColumn,
   type DataTableRenderRowHelpers,
 } from './core/data-table-view'
+export type { TableEmptyState } from './layout/data-table-empty-state'
 export { MobileCardList } from './layout/mobile-card-list'
 export {
   DataTableCardGrid,

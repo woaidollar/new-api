@@ -20,7 +20,6 @@ import { Save, Settings2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Dialog } from '@/components/dialog'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -43,6 +42,8 @@ import type {
   ModelAnalyticsChartTab,
 } from '@/features/dashboard/types'
 import type { TimeGranularity } from '@/lib/time'
+
+import { ModelDialog } from './model-dialog'
 
 interface ModelsChartPreferencesProps {
   preferences: DashboardChartPreferences
@@ -67,23 +68,26 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
   }
 
   return (
-    <Dialog
+    <ModelDialog
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        <Button variant='outline' size='sm'>
-          <Settings2 className='mr-2 h-4 w-4' />
-          {t('Preferences')}
+        <Button
+          variant='outline'
+          size='icon'
+          className='text-muted-foreground size-8 sm:size-9'
+          aria-label={t('Preferences')}
+          title={t('Preferences')}
+        >
+          <Settings2 className='size-4' />
         </Button>
       }
       title={t('Model Analytics Defaults')}
       description={t('Set default ranges and charts for model analytics.')}
       contentClassName='sm:max-w-md'
-      contentHeight='auto'
-      bodyClassName='grid gap-3'
       footer={
         <Button onClick={handleSave} type='button'>
-          <Save className='mr-2 h-4 w-4' />
+          <Save className='size-3.5' />
           {t('Save Preferences')}
         </Button>
       }
@@ -91,12 +95,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
       <div className='grid gap-1.5'>
         <Label htmlFor='default-time-range'>{t('Default range')}</Label>
         <Select
-          items={[
-            ...TIME_RANGE_PRESETS.map((option) => ({
-              value: String(option.days),
-              label: t(option.label),
-            })),
-          ]}
+          items={TIME_RANGE_PRESETS.map((option) => ({
+            value: String(option.days),
+            label: t(option.label),
+          }))}
           value={String(draft.defaultTimeRangeDays)}
           onValueChange={(value) =>
             setDraft((prev) => ({
@@ -108,7 +110,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           <SelectTrigger id='default-time-range'>
             <SelectValue placeholder={t('Select default range')} />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
+          <SelectContent
+            alignItemWithTrigger={false}
+            className='[&_[data-slot=select-item]]:text-xs [&_[data-slot=select-item]]:font-normal'
+          >
             <SelectGroup>
               {TIME_RANGE_PRESETS.map((option) => (
                 <SelectItem key={option.days} value={String(option.days)}>
@@ -124,12 +129,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           {t('Default time granularity')}
         </Label>
         <Select
-          items={[
-            ...TIME_GRANULARITY_OPTIONS.map((option) => ({
-              value: option.value,
-              label: t(option.label),
-            })),
-          ]}
+          items={TIME_GRANULARITY_OPTIONS.map((option) => ({
+            value: option.value,
+            label: t(option.label),
+          }))}
           value={draft.defaultTimeGranularity}
           onValueChange={(value) =>
             setDraft((prev) => ({
@@ -141,7 +144,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           <SelectTrigger id='default-time-granularity'>
             <SelectValue placeholder={t('Select time granularity')} />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
+          <SelectContent
+            alignItemWithTrigger={false}
+            className='[&_[data-slot=select-item]]:text-xs [&_[data-slot=select-item]]:font-normal'
+          >
             <SelectGroup>
               {TIME_GRANULARITY_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -157,12 +163,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           {t('Default consumption chart')}
         </Label>
         <Select
-          items={[
-            ...CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map((option) => ({
-              value: option.value,
-              label: t(option.labelKey),
-            })),
-          ]}
+          items={CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map((option) => ({
+            value: option.value,
+            label: t(option.labelKey),
+          }))}
           value={draft.consumptionDistributionChart}
           onValueChange={(value) =>
             setDraft((prev) => ({
@@ -175,7 +179,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           <SelectTrigger id='consumption-distribution-chart'>
             <SelectValue placeholder={t('Select default chart')} />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
+          <SelectContent
+            alignItemWithTrigger={false}
+            className='[&_[data-slot=select-item]]:text-xs [&_[data-slot=select-item]]:font-normal'
+          >
             <SelectGroup>
               {CONSUMPTION_DISTRIBUTION_CHART_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -191,12 +198,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           {t('Default model call chart')}
         </Label>
         <Select
-          items={[
-            ...MODEL_ANALYTICS_CHART_OPTIONS.map((option) => ({
-              value: option.value,
-              label: t(option.labelKey),
-            })),
-          ]}
+          items={MODEL_ANALYTICS_CHART_OPTIONS.map((option) => ({
+            value: option.value,
+            label: t(option.labelKey),
+          }))}
           value={draft.modelAnalyticsChart}
           onValueChange={(value) =>
             setDraft((prev) => ({
@@ -208,7 +213,10 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           <SelectTrigger id='model-analytics-chart'>
             <SelectValue placeholder={t('Select default chart')} />
           </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
+          <SelectContent
+            alignItemWithTrigger={false}
+            className='[&_[data-slot=select-item]]:text-xs [&_[data-slot=select-item]]:font-normal'
+          >
             <SelectGroup>
               {MODEL_ANALYTICS_CHART_OPTIONS.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
@@ -219,6 +227,6 @@ export function ModelsChartPreferences(props: ModelsChartPreferencesProps) {
           </SelectContent>
         </Select>
       </div>
-    </Dialog>
+    </ModelDialog>
   )
 }

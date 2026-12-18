@@ -25,9 +25,9 @@ export const DEFAULT_TIME_GRANULARITY = 'hour' as const
 export const MAX_CHART_TREND_POINTS = 7
 
 export const DEFAULT_DASHBOARD_CHART_PREFERENCES: DashboardChartPreferences = {
-  consumptionDistributionChart: 'bar',
+  consumptionDistributionChart: 'area',
   modelAnalyticsChart: 'trend',
-  defaultTimeRangeDays: 1,
+  defaultTimeRangeDays: 7,
   defaultTimeGranularity: DEFAULT_TIME_GRANULARITY,
 }
 
@@ -67,3 +67,12 @@ export const EMPTY_DASHBOARD_FILTERS: DashboardFilters = {
   time_granularity: 'hour',
   username: '',
 }
+
+export const USAGE_COLORS = [
+  '#1685ff',
+  '#34cda9',
+  '#9e82ff',
+  '#f5a33a',
+  '#ef7190',
+  '#17aaca',
+]

@@ -284,22 +284,21 @@ export function processChartData(
   const MAX_TREND_POINTS = MAX_CHART_TREND_POINTS
   const fillTimePoints = (times: string[]) => {
     if (times.length >= MAX_TREND_POINTS) return times
-    const lastTime = Math.max(
-      ...data.map((item) => Number(item.created_at) || 0)
-    )
+    const lastTime = timeTimestamps.get(times.at(-1) ?? '') ?? 0
     let intervalSec = 3600
     if (timeGranularity === 'week') {
       intervalSec = 604800
     } else if (timeGranularity === 'day') {
       intervalSec = 86400
     }
-    const padded = Array.from({ length: MAX_TREND_POINTS }, (_, i) =>
-      formatChartTime(
-        lastTime - (MAX_TREND_POINTS - 1 - i) * intervalSec,
-        timeGranularity
-      )
-    )
-    return padded
+    // Pad the tail without dropping real observations outside that window.
+    const buckets = new Map(timeTimestamps)
+    for (let i = 0; i < MAX_TREND_POINTS; i++) {
+      const ts = lastTime - i * intervalSec
+      const label = formatChartTime(ts, timeGranularity)
+      if (!buckets.has(label)) buckets.set(label, ts)
+    }
+    return [...buckets].sort((a, b) => a[1] - b[1]).map(([label]) => label)
   }
   const chartTimes = fillTimePoints(sortedTimes)
 

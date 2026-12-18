@@ -41,7 +41,7 @@ export function CommonLogsHeaderActions() {
   const { sensitiveVisible, setSensitiveVisible } = useUsageLogsContext()
 
   return (
-    <div className='flex flex-wrap items-center gap-2'>
+    <div className='flex min-w-0 flex-wrap items-center gap-1.5'>
       <CommonLogsStats />
       <Tooltip>
         <TooltipTrigger
@@ -50,7 +50,11 @@ export function CommonLogsHeaderActions() {
               variant='ghost'
               size='icon'
               onClick={() => setSensitiveVisible(!sensitiveVisible)}
-              aria-label={sensitiveVisible ? t('Hide') : t('Show')}
+              aria-label={
+                sensitiveVisible
+                  ? t('Hide sensitive data')
+                  : t('Show sensitive data')
+              }
               className='text-muted-foreground hover:text-foreground size-7'
             />
           }
@@ -58,7 +62,9 @@ export function CommonLogsHeaderActions() {
           {sensitiveVisible ? <Eye /> : <EyeOff />}
         </TooltipTrigger>
         <TooltipContent>
-          {sensitiveVisible ? t('Hide') : t('Show')}
+          {sensitiveVisible
+            ? t('Hide sensitive data')
+            : t('Show sensitive data')}
         </TooltipContent>
       </Tooltip>
     </div>

@@ -120,7 +120,12 @@ export function ApiKeyGroupCombobox({
         )}
         <span className='flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3'>
           <span className='min-w-0 flex-1'>
-            <span className='block truncate font-medium'>
+            <span
+              className={cn(
+                'block truncate text-[13px] font-normal',
+                selectedOption ? 'text-foreground/75' : 'text-muted-foreground'
+              )}
+            >
               {selectedOption?.label || placeholder || t('Select a group')}
             </span>
             {selectedOption?.desc && (
@@ -150,6 +155,7 @@ export function ApiKeyGroupCombobox({
       >
         <Command shouldFilter={false}>
           <CommandInput
+            className='text-[13px] font-normal'
             placeholder={t('Search...')}
             value={searchValue}
             onValueChange={setSearchValue}
@@ -188,7 +194,7 @@ export function ApiKeyGroupCombobox({
                       )}
                     />
                     <span className='min-w-0 flex-1'>
-                      <span className='block truncate font-medium'>
+                      <span className='text-foreground/75 block truncate text-[13px] font-normal'>
                         {option.label}
                       </span>
                       {option.desc && (

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { type Table } from '@tanstack/react-table'
+import type { Table } from '@tanstack/react-table'
 import * as React from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,15 +29,25 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { cn } from '@/lib/utils'
 
 type DataTableViewOptionsProps<TData> = {
   table: Table<TData>
+  triggerClassName?: string
+  contentClassName?: string
+  itemClassName?: string
+  triggerLabel?: string
 }
 
 export function DataTableViewOptions<TData>({
   table,
+  triggerClassName,
+  contentClassName,
+  itemClassName,
+  triggerLabel,
 }: DataTableViewOptionsProps<TData>) {
   const { t } = useTranslation()
+  const label = triggerLabel ?? t('View')
 
   const hideableColumns = React.useMemo(
     () =>
@@ -56,21 +66,24 @@ export function DataTableViewOptions<TData>({
         render={
           <Button
             variant='outline'
-            className='shrink-0'
-            aria-label={t('View')}
+            className={cn('shrink-0', triggerClassName)}
+            aria-label={label}
           />
         }
       >
-        {t('View')}
+        {label}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' className='w-[150px]'>
+      <DropdownMenuContent
+        align='end'
+        className={cn('w-[150px]', contentClassName)}
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t('Toggle columns')}</DropdownMenuLabel>
           {hideableColumns.map((column) => {
             return (
               <DropdownMenuCheckboxItem
                 key={column.id}
-                className='capitalize'
+                className={cn('capitalize', itemClassName)}
                 checked={column.getIsVisible()}
                 onCheckedChange={(value) => column.toggleVisibility(!!value)}
               >

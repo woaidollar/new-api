@@ -56,6 +56,13 @@ type ProfileDropdownProps = {
 
 export function ProfileDropdown(props: ProfileDropdownProps = {}) {
   const sidebar = props.variant === 'sidebar'
+  const nameClassName = sidebar
+    ? 'text-muted-foreground truncate text-[13px] font-normal'
+    : 'text-foreground truncate text-sm font-medium'
+  const detailClassName = sidebar
+    ? 'text-muted-foreground/90 text-[11px] font-normal'
+    : 'text-muted-foreground text-xs'
+  const itemClassName = sidebar ? 'text-muted-foreground text-xs font-normal' : undefined
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [open, setOpen] = useDialogState()
@@ -100,10 +107,8 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
           {sidebar && !props.compact && (
             <>
               <span className='flex min-w-0 flex-1 flex-col gap-0.5'>
-                <span className='truncate text-sm font-medium'>
-                  {displayName}
-                </span>
-                <span className='text-muted-foreground truncate text-xs'>
+                <span className={nameClassName}>{displayName}</span>
+                <span className={cn(detailClassName, 'truncate')}>
                   {roleLabel}
                 </span>
               </span>
@@ -130,19 +135,13 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
               </AvatarFallback>
             </Avatar>
             <div className='flex flex-1 flex-col gap-0.5 overflow-hidden'>
-              <p className='text-foreground truncate text-sm font-medium'>
-                {displayName}
-              </p>
-              <div className='flex items-center gap-1.5'>
-                <span className='text-muted-foreground text-xs'>
-                  {roleLabel}
-                </span>
+              <p className={nameClassName}>{displayName}</p>
+              <div className={cn('flex items-center gap-1.5', detailClassName)}>
+                <span>{roleLabel}</span>
                 {user?.group && (
                   <>
-                    <span className='text-muted-foreground text-xs'>·</span>
-                    <span className='text-muted-foreground truncate text-xs'>
-                      {String(user.group)}
-                    </span>
+                    <span>·</span>
+                    <span className='truncate'>{String(user.group)}</span>
                   </>
                 )}
               </div>
@@ -152,6 +151,7 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
           <DropdownMenuSeparator />
 
           <DropdownMenuItem
+            className={itemClassName}
             onClick={() => {
               props.onNavigate?.()
               void navigate({ to: '/profile' })
@@ -163,6 +163,7 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
 
           {isSecurityVisible && (
             <DropdownMenuItem
+              className={itemClassName}
               onClick={() => {
                 props.onNavigate?.()
                 void navigate({ to: '/security' })
@@ -175,6 +176,7 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
 
           {isWalletVisible && (
             <DropdownMenuItem
+              className={itemClassName}
               onClick={() => {
                 props.onNavigate?.()
                 void navigate({ to: '/wallet' })
@@ -187,6 +189,7 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
 
           {isSuperAdmin && (
             <DropdownMenuItem
+              className={itemClassName}
               onClick={() => {
                 props.onNavigate?.()
                 void navigate({
@@ -202,7 +205,11 @@ export function ProfileDropdown(props: ProfileDropdownProps = {}) {
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem variant='destructive' onClick={() => setOpen(true)}>
+          <DropdownMenuItem
+            variant='destructive'
+            className={sidebar ? 'text-xs font-normal' : undefined}
+            onClick={() => setOpen(true)}
+          >
             <LogOut className='size-4' />
             {t('Sign out')}
           </DropdownMenuItem>

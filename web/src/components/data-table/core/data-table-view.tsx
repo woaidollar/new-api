@@ -103,13 +103,15 @@ function UnifiedTableView<TData>({
     <div className={props.tableContainerClassName}>
       <Table className={props.tableClassName} style={tableSizing.style}>
         {tableSizing.colgroup}
-        <DataTableHeader
-          table={props.table}
-          applyHeaderSize={props.applyHeaderSize}
-          className={props.tableHeaderClassName}
-          rowClassName={props.tableHeaderRowClassName}
-          getColumnClassName={getColumnClassName}
-        />
+        {props.showTableHeader !== false && (
+          <DataTableHeader
+            table={props.table}
+            applyHeaderSize={props.applyHeaderSize}
+            className={props.tableHeaderClassName}
+            rowClassName={props.tableHeaderRowClassName}
+            getColumnClassName={getColumnClassName}
+          />
+        )}
         {renderTableBody(props, rows, colSpan, getColumnClassName)}
       </Table>
     </div>
@@ -151,13 +153,15 @@ function SplitHeaderTableView<TData>({
           style={tableSizing.style}
         >
           {tableSizing.colgroup}
-          <DataTableHeader
-            table={props.table}
-            applyHeaderSize={props.applyHeaderSize}
-            className={cn('sticky top-0 z-10', props.tableHeaderClassName)}
-            rowClassName={props.tableHeaderRowClassName}
-            getColumnClassName={getColumnClassName}
-          />
+          {props.showTableHeader !== false && (
+            <DataTableHeader
+              table={props.table}
+              applyHeaderSize={props.applyHeaderSize}
+              className={cn('sticky top-0 z-10', props.tableHeaderClassName)}
+              rowClassName={props.tableHeaderRowClassName}
+              getColumnClassName={getColumnClassName}
+            />
+          )}
           {renderTableBody(props, rows, colSpan, getColumnClassName)}
         </Table>
       </div>

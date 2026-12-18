@@ -45,6 +45,7 @@ import { updateUserSettings } from '../../api'
 import { NOTIFICATION_METHODS } from '../../constants'
 import { normalizeUserSettings } from '../../lib/user-settings'
 import type { UserProfile, NotifyType } from '../../types'
+import { LanguagePreferencesCard } from '../language-preferences-card'
 
 const NOTIFICATION_ICONS: Record<NotifyType, typeof Mail> = {
   email: Mail,
@@ -133,7 +134,7 @@ export function NotificationTab({
   return (
     <div className='space-y-4 sm:space-y-6'>
       {!quotaRemindEnabled && !isAdmin && (
-        <p className='text-muted-foreground text-sm'>
+        <p className='text-muted-foreground text-xs'>
           {t('No notifications are available to you right now')}
         </p>
       )}
@@ -166,7 +167,7 @@ export function NotificationTab({
                     className='h-auto min-h-14 w-full flex-col gap-1.5 px-3 py-3 sm:min-h-16'
                   >
                     <Icon className='h-4 w-4 sm:h-5 sm:w-5' />
-                    <span className='max-w-full truncate text-xs font-medium sm:text-sm'>
+                    <span className='text-muted-foreground max-w-full truncate text-sm font-normal'>
                       {t(method.label)}
                     </span>
                   </ToggleGroupItem>
@@ -182,7 +183,7 @@ export function NotificationTab({
               <Input
                 id='notifyEmail'
                 type='email'
-                className='h-9'
+                className='h-9 text-sm font-normal'
                 value={settings.notification_email}
                 onChange={(e) =>
                   updateField('notification_email', e.target.value)
@@ -200,7 +201,7 @@ export function NotificationTab({
                 <Input
                   id='webhookUrl'
                   type='url'
-                  className='h-9'
+                  className='h-9 text-sm font-normal'
                   value={settings.webhook_url}
                   onChange={(e) => updateField('webhook_url', e.target.value)}
                   placeholder={t('https://example.com/webhook')}
@@ -227,7 +228,7 @@ export function NotificationTab({
               <Input
                 id='barkUrl'
                 type='url'
-                className='h-9'
+                className='h-9 text-sm font-normal'
                 value={settings.bark_url}
                 onChange={(e) => updateField('bark_url', e.target.value)}
                 placeholder={t(
@@ -248,7 +249,7 @@ export function NotificationTab({
                 <Input
                   id='gotifyUrl'
                   type='url'
-                  className='h-9'
+                  className='h-9 text-sm font-normal'
                   value={settings.gotify_url}
                   onChange={(e) => updateField('gotify_url', e.target.value)}
                   placeholder={t('https://gotify.example.com')}
@@ -276,7 +277,7 @@ export function NotificationTab({
                 <Input
                   id='gotifyPriority'
                   type='number'
-                  className='h-9'
+                  className='h-9 text-sm font-normal'
                   min='0'
                   max='10'
                   value={settings.gotify_priority}
@@ -319,7 +320,7 @@ export function NotificationTab({
 
           {/* Notifications to receive */}
           <div className='space-y-2.5'>
-            <h4 className='text-sm font-medium'>
+            <h4 className='text-foreground text-sm font-medium'>
               {t('Notifications to receive')}
             </h4>
             <SettingsControlGroup>
@@ -344,7 +345,7 @@ export function NotificationTab({
                       <Input
                         id='threshold'
                         type='number'
-                        className='h-9'
+                        className='h-9 text-sm font-normal'
                         min={0}
                         step={tokensOnly ? 1 : 0.000001}
                         value={thresholdInput}
@@ -411,7 +412,9 @@ export function NotificationTab({
       {/* Preferences Section */}
       <div className='space-y-3'>
         <div>
-          <h4 className='text-sm font-medium'>{t('Preferences')}</h4>
+          <h4 className='text-foreground text-sm font-medium'>
+            {t('Preferences')}
+          </h4>
           <p className='text-muted-foreground mt-1 text-xs'>
             {t('Configure your account behavior preferences')}
           </p>
@@ -423,7 +426,7 @@ export function NotificationTab({
             <Label htmlFor='acceptUnsetPrice'>
               {t('Accept Unpriced Models')}
             </Label>
-            <p className='text-muted-foreground text-xs sm:text-sm'>
+            <p className='text-muted-foreground text-xs'>
               {t('Allow using models without price configuration')}
             </p>
           </div>
@@ -436,6 +439,8 @@ export function NotificationTab({
             }
           />
         </div>
+
+        <LanguagePreferencesCard profile={profile} />
       </div>
 
       {/* Save Button */}

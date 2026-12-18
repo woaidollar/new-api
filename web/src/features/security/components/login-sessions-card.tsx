@@ -175,9 +175,11 @@ export function LoginSessionsCard() {
   return (
     <>
       <Card data-card-hover='false'>
-        <CardHeader>
-          <CardTitle>{t('Login sessions')}</CardTitle>
-          <CardDescription>
+        <CardHeader className='max-sm:flex max-sm:flex-col max-sm:gap-2'>
+          <CardTitle className='text-foreground text-sm font-medium'>
+            {t('Login sessions')}
+          </CardTitle>
+          <CardDescription className='text-xs'>
             {t('Review and sign out devices currently using your account.')}
           </CardDescription>
           <CardAction>

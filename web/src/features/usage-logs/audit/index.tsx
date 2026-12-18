@@ -88,27 +88,40 @@ export function AuditLogs() {
     }
   }, [queryClient, userId])
   return (
-    <SectionPageLayout fixedContent>
-      <SectionPageLayout.Title>{t('Audit Logs')}</SectionPageLayout.Title>
-      <SectionPageLayout.Actions>
-        {canReadAll && !accessRevoked && (
+    <SectionPageLayout
+      fixedContent
+      mainClassName='m-4 @container rounded-xl border bg-card sm:m-6 dark:bg-transparent'
+      scrollClassName='flex min-h-0 flex-1 flex-col'
+      headerClassName='px-4 pt-4 pb-0 dark:bg-card'
+      titleClassName='text-foreground text-base font-semibold'
+      contentClassName='flex min-h-0 flex-1 flex-col gap-0 p-0'
+    >
+      <SectionPageLayout.Title>{t('Review Logs')}</SectionPageLayout.Title>
+      <SectionPageLayout.Description>
+        {t('View your recent activity')}
+      </SectionPageLayout.Description>
+      {canReadAll && !accessRevoked && (
+        <SectionPageLayout.Actions>
           <Tabs
             value={scope}
             onValueChange={(value) =>
               setScope(value === 'all' ? 'all' : 'self')
             }
           >
-            <TabsList aria-label={t('View scope')}>
+            <TabsList className='workspace-section-tabs max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto'>
               <TabsTrigger value='all'>{t('All')}</TabsTrigger>
               <TabsTrigger value='self'>{t('Only Mine')}</TabsTrigger>
             </TabsList>
           </Tabs>
-        )}
-      </SectionPageLayout.Actions>
+        </SectionPageLayout.Actions>
+      )}
       <SectionPageLayout.Content>
-        <div className='flex h-full min-h-0 flex-col gap-3'>
+        <div className='flex h-full min-h-0 flex-col'>
           {accessRevoked && (
-            <p role='status' className='text-muted-foreground shrink-0 text-xs'>
+            <p
+              role='status'
+              className='text-muted-foreground dark:bg-card px-4 pt-2 text-xs'
+            >
               {t('Audit access changed. Showing only your records.')}
             </p>
           )}

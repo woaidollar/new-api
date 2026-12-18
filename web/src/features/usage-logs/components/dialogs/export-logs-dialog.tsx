@@ -16,32 +16,32 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { getRouteApi } from '@tanstack/react-router'
-import { Loader2 } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { getRouteApi } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
-import { Dialog } from '@/components/dialog'
-import { Button } from '@/components/ui/button'
-import { useStatus } from '@/hooks/use-status'
-import dayjs from '@/lib/dayjs'
-import { handleServerError } from '@/lib/handle-server-error'
+import { Dialog } from "@/components/dialog";
+import { Button } from "@/components/ui/button";
+import { useStatus } from "@/hooks/use-status";
+import dayjs from "@/lib/dayjs";
+import { handleServerError } from "@/lib/handle-server-error";
 
-import { exportLogs } from '../../api'
+import { exportLogs } from "../../api";
 import {
   downloadCsv,
   getLogCsvHeader,
   getLogCsvRow,
   toCsvLine,
-} from '../../lib/export'
-import { buildApiParams, getDefaultTimeRange } from '../../lib/utils'
-import { CompactDateTimeRangePicker } from '../compact-date-time-range-picker'
-import { useLogsViewScope } from '../usage-logs-provider'
+} from "../../lib/export";
+import { buildApiParams, getDefaultTimeRange } from "../../lib/utils";
+import { CompactDateTimeRangePicker } from "../compact-date-time-range-picker";
+import { useLogsViewScope } from "../usage-logs-provider";
 
-const route = getRouteApi('/_authenticated/usage-logs/$section')
-const DAY_MS = 24 * 60 * 60 * 1000
-const DEFAULT_MAX_RANGE_DAYS = 365
+const route = getRouteApi("/_authenticated/usage-logs/$section");
+const DAY_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_MAX_RANGE_DAYS = 365;
 
 /**
  * Export button for the common logs page. It asks for the time range, then
@@ -49,37 +49,37 @@ const DEFAULT_MAX_RANGE_DAYS = 365
  * CSV file. Administrators in the all-users view export every user's logs.
  */
 export function ExportLogsDialog() {
-  const { t } = useTranslation()
-  const searchParams = route.useSearch()
-  const { canManageScope, isAdminView } = useLogsViewScope()
-  const { status } = useStatus()
-  const [open, setOpen] = useState(false)
-  const [range, setRange] = useState<{ start?: Date; end?: Date }>({})
-  const [exportedCount, setExportedCount] = useState<number | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
+  const { t } = useTranslation();
+  const searchParams = route.useSearch();
+  const { canManageScope, isAdminView } = useLogsViewScope();
+  const { status } = useStatus();
+  const [open, setOpen] = useState(false);
+  const [range, setRange] = useState<{ start?: Date; end?: Date }>({});
+  const [exportedCount, setExportedCount] = useState<number | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  if (!canManageScope && status?.log_export_enabled === false) return null
+  if (!canManageScope && status?.log_export_enabled === false) return null;
 
-  const maxDays = status?.log_max_range_days || DEFAULT_MAX_RANGE_DAYS
-  const startMs = range.start?.getTime()
-  const endMs = range.end?.getTime()
-  let rangeError: string | null = null
+  const maxDays = status?.log_max_range_days || DEFAULT_MAX_RANGE_DAYS;
+  const startMs = range.start?.getTime();
+  const endMs = range.end?.getTime();
+  let rangeError: string | null = null;
   if (startMs !== undefined && endMs !== undefined) {
     if (endMs < startMs) {
-      rangeError = t('End time must be after start time')
+      rangeError = t("End time must be after start time");
     } else if (Math.min(endMs, Date.now()) - startMs > maxDays * DAY_MS) {
-      rangeError = t('The time range cannot exceed {{days}} days', {
+      rangeError = t("The time range cannot exceed {{days}} days", {
         days: maxDays,
-      })
+      });
     }
   }
-  const exporting = exportedCount !== null
+  const exporting = exportedCount !== null;
   const canExport =
-    startMs !== undefined && endMs !== undefined && !rangeError && !exporting
+    startMs !== undefined && endMs !== undefined && !rangeError && !exporting;
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {
-      const defaults = getDefaultTimeRange()
+      const defaults = getDefaultTimeRange();
       setRange({
         start: searchParams.startTime
           ? new Date(searchParams.startTime)
@@ -87,19 +87,19 @@ export function ExportLogsDialog() {
         end: searchParams.endTime
           ? new Date(searchParams.endTime)
           : defaults.end,
-      })
+      });
     } else {
-      abortRef.current?.abort()
+      abortRef.current?.abort();
     }
-    setOpen(nextOpen)
-  }
+    setOpen(nextOpen);
+  };
 
   const handleExport = async () => {
-    if (!range.start || !range.end) return
-    const controller = new AbortController()
-    abortRef.current = controller
-    const lines = [toCsvLine(getLogCsvHeader(isAdminView, t))]
-    setExportedCount(0)
+    if (!range.start || !range.end) return;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const lines = [toCsvLine(getLogCsvHeader(isAdminView, t))];
+    setExportedCount(0);
     try {
       const count = await exportLogs(
         {
@@ -118,78 +118,78 @@ export function ExportLogsDialog() {
         {
           signal: controller.signal,
           onLog: (log) => {
-            lines.push(toCsvLine(getLogCsvRow(log, isAdminView, t)))
-            if (lines.length % 500 === 0) setExportedCount(lines.length - 1)
+            lines.push(toCsvLine(getLogCsvRow(log, isAdminView, t)));
+            if (lines.length % 500 === 0) setExportedCount(lines.length - 1);
           },
-        }
-      )
+        },
+      );
       downloadCsv(
-        `usage-logs-${dayjs(range.start).format('YYYYMMDD')}-${dayjs(range.end).format('YYYYMMDD')}.csv`,
-        lines
-      )
-      toast.success(t('Exported {{count}} logs', { count }))
-      setOpen(false)
+        `usage-logs-${dayjs(range.start).format("YYYYMMDD")}-${dayjs(range.end).format("YYYYMMDD")}.csv`,
+        lines,
+      );
+      toast.success(t("Exported {{count}} logs", { count }));
+      setOpen(false);
     } catch (error) {
-      handleServerError(error, t('Failed to export logs'))
+      handleServerError(error, t("Failed to export logs"));
     } finally {
-      abortRef.current = null
-      setExportedCount(null)
+      abortRef.current = null;
+      setExportedCount(null);
     }
-  }
+  };
 
   return (
     <Dialog
       open={open}
       onOpenChange={handleOpenChange}
       trigger={
-        <Button type='button' variant='outline'>
-          {t('Export')}
+        <Button type="button" variant="outline" className="font-normal">
+          {t("Export")}
         </Button>
       }
-      title={t('Export logs')}
+      title={t("Export logs")}
       description={t(
-        'Choose a time range of up to {{days}} days. The other filters on this page also apply.',
-        { days: maxDays }
+        "Choose a time range of up to {{days}} days. The other filters on this page also apply.",
+        { days: maxDays },
       )}
-      contentClassName='sm:max-w-md'
+      contentClassName="sm:max-w-md"
       footer={
         <>
           <Button
-            type='button'
-            variant='outline'
+            type="button"
+            variant="outline"
             onClick={() => handleOpenChange(false)}
           >
-            {t('Cancel')}
+            {t("Cancel")}
           </Button>
           <Button
-            type='button'
+            type="button"
             onClick={handleExport}
             disabled={!canExport}
             aria-busy={exporting}
           >
-            {exporting && <Loader2 className='animate-spin' />}
-            {t('Export')}
+            {exporting && <Loader2 className="animate-spin" />}
+            {t("Export")}
           </Button>
         </>
       }
     >
-      <div className='space-y-2'>
+      <div className="space-y-2">
         <CompactDateTimeRangePicker
           start={range.start}
           end={range.end}
           onChange={setRange}
         />
         {rangeError && (
-          <p role='alert' className='text-destructive text-sm'>
+          <p role="alert" className="text-destructive text-sm">
             {rangeError}
           </p>
         )}
         {exporting && (
-          <p aria-live='polite' className='text-muted-foreground text-sm'>
-            {t('Exported {{count}} logs', { count: exportedCount })}
+          <p aria-live="polite" className="text-muted-foreground text-sm">
+            {t("Exported {{count}} logs", { count: exportedCount })}
           </p>
         )}
       </div>
     </Dialog>
-  )
+  );
 }

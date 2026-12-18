@@ -111,11 +111,11 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
   if (pageLoading || loading) {
     return (
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='p-3 sm:p-5'>
+        <CardHeader className='p-3 sm:p-4'>
           <Skeleton className='h-6 w-48' />
           <Skeleton className='mt-2 h-4 w-64' />
         </CardHeader>
-        <CardContent className='p-3 sm:p-5'>
+        <CardContent className='p-3 sm:p-4'>
           <Skeleton className='h-20 w-full' />
         </CardContent>
       </Card>
@@ -126,7 +126,9 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>{t('Passkey Login')}</CardTitle>
+          <CardTitle className='text-foreground text-sm font-medium'>
+            {t('Passkey Login')}
+          </CardTitle>
         </CardHeader>
         <CardContent className='space-y-3'>
           <p role='alert'>{t(statusError)}</p>
@@ -164,17 +166,17 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
   return (
     <>
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
-        <CardHeader className='p-3 sm:p-5'>
-          <CardTitle className='text-lg tracking-tight sm:text-xl'>
+        <CardHeader className='p-3 sm:p-4'>
+          <CardTitle className='text-foreground text-sm font-medium'>
             {t('Passkey Login')}
           </CardTitle>
-          <CardDescription className='text-xs sm:text-sm'>
+          <CardDescription className='text-xs'>
             {t('Use Passkey to sign in without entering your password.')}
           </CardDescription>
         </CardHeader>
 
-        <CardContent className='p-3 sm:p-5'>
-          <div className='space-y-6'>
+        <CardContent className='p-3 sm:p-4'>
+          <div className='space-y-4'>
             <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between xl:flex-col 2xl:flex-row'>
               <div className='flex items-start gap-4'>
                 <IconBadge tone='info' size='sm'>
@@ -182,7 +184,9 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
                 </IconBadge>
                 <div className='space-y-1'>
                   <div className='flex flex-wrap items-center gap-2'>
-                    <p className='font-medium'>{t('Passkey Authentication')}</p>
+                    <p className='text-foreground text-sm font-medium'>
+                      {t('Passkey Authentication')}
+                    </p>
                     <StatusBadge
                       label={enabled ? t('Enabled') : t('Disabled')}
                       variant={enabled ? 'success' : 'neutral'}
@@ -198,7 +202,7 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
                       />
                     )}
                   </div>
-                  <p className='text-muted-foreground text-sm'>
+                  <p className='text-muted-foreground text-xs'>
                     {t('Last used:')} {formattedLastUsed}
                   </p>
                 </div>
@@ -219,7 +223,7 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
             </div>
 
             {enabled && (
-              <div className='flex flex-col gap-3 border-t pt-6 sm:flex-row xl:flex-col 2xl:flex-row'>
+              <div className='flex flex-col gap-3 border-t pt-4 sm:flex-row xl:flex-col 2xl:flex-row'>
                 <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
                   <AlertDialogTrigger
                     render={
@@ -269,7 +273,7 @@ export function PasskeyCard({ loading: pageLoading }: PasskeyCardProps) {
             )}
 
             {showUnsupportedNotice && (
-              <div className='bg-muted/60 text-muted-foreground flex items-start gap-3 rounded-md p-4 text-sm'>
+              <div className='bg-muted/60 text-muted-foreground flex items-start gap-3 rounded-md p-4 text-xs'>
                 <ShieldAlert className='mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500' />
                 <div>
                   <p className='text-foreground font-medium'>

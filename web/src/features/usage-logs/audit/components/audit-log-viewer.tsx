@@ -18,10 +18,15 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useQuery } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
+import { ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { DataTablePage, useDataTable } from '@/components/data-table'
+import {
+  DataTablePage,
+  type TableEmptyState,
+  useDataTable,
+} from '@/components/data-table'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { requireServerSuccess } from '@/lib/server-error-message'
@@ -108,6 +113,36 @@ export function AuditLogViewer(props: {
   const update = (patch: Partial<AuditFilters>) =>
     setFilters((previous) => ({ ...previous, ...patch, p: 1 }))
 
+  const resetFilters = () => {
+    setTokenScope(defaultTokenScope)
+    setFilters({ p: 1, page_size: filters.page_size })
+  }
+  const filtered =
+    filters.start_timestamp != null ||
+    filters.end_timestamp != null ||
+    !!filters.success ||
+    !!filters.category ||
+    !!filters.username
+  let emptyState: TableEmptyState | undefined
+  if (!props.accessOnly && !invalidRange) {
+    if (query.isError) {
+      emptyState = {
+        title: t('Failed to load audit records'),
+        onRetry: () => void query.refetch(),
+      }
+    } else if (filtered) {
+      emptyState = { onClearFilters: resetFilters }
+    } else {
+      emptyState = {
+        icon: ShieldCheck,
+        title: t('No audit records yet'),
+        description: t(
+          'Sign-ins and changes to account security will appear here.'
+        ),
+      }
+    }
+  }
+
   return (
     <div className='flex h-full min-h-0 flex-col'>
       <DataTablePage
@@ -116,16 +151,19 @@ export function AuditLogViewer(props: {
         columns={columns}
         isLoading={query.isPending && canQuery && !invalidRange}
         isFetching={query.isFetching}
+        emptyState={emptyState}
         emptyTitle={
           query.isError ? t('Failed to load audit records') : t('No records')
         }
         hideMobile={props.accessOnly}
-        className='h-auto min-h-0 flex-1'
+        fixedHeight
+        className='flex h-full min-h-0 flex-1 flex-col gap-0'
+        surfaceClassName='audit-log-table-surface task-logs-table-surface flex min-h-0 flex-1 flex-col rounded-none border-0 bg-transparent'
         applyHeaderSize
         getColumnClassName={() => 'py-2'}
-        tableClassName='[&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px]'
+        tableClassName='rounded-none border-0 [&_[data-slot=table]]:text-[13px] [&_[data-slot=table]_td]:text-[13px] [&_[data-slot=table]_td_*]:text-[13px] [&_[data-slot=table]_th]:text-[13px] [&_[data-slot=table]_th_*]:text-[13px] [&_[data-slot=table-head]]:font-normal [&_[data-slot=table-cell]]:font-normal [&_[data-slot=table-cell]]:text-muted-foreground [&_[data-slot=table-cell]_*]:font-normal'
         toolbar={
-          <div className='shrink-0 space-y-2'>
+          <div className='dark:bg-card shrink-0 border-b px-4 py-3'>
             <AuditLogFilterBar
               table={table}
               filters={filters}
@@ -135,6 +173,7 @@ export function AuditLogViewer(props: {
               tokenScope={tokenScope}
               defaultTokenScope={defaultTokenScope}
               currentTokenRef={props.currentTokenRef}
+              hasData={(query.data?.total ?? 0) > 0}
               onTokenScopeChange={(value) => {
                 setTokenScope(value)
                 update({})
@@ -143,10 +182,7 @@ export function AuditLogViewer(props: {
               onSearch={() => {
                 if (!invalidRange && canQuery) void query.refetch()
               }}
-              onReset={() => {
-                setTokenScope(defaultTokenScope)
-                setFilters({ p: 1, page_size: filters.page_size })
-              }}
+              onReset={resetFilters}
             />
             {invalidRange && (
               <Alert variant='destructive'>
@@ -155,7 +191,7 @@ export function AuditLogViewer(props: {
                 </AlertDescription>
               </Alert>
             )}
-            {query.isError && (
+            {props.accessOnly && query.isError && (
               <Alert variant='destructive'>
                 <AlertDescription className='flex items-center justify-between gap-2'>
                   <span>{t('Failed to load audit records')}</span>

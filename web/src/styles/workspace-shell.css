@@ -20,7 +20,7 @@ For commercial licensing, please contact support@quantumnous.com
    Define on the drawer too, because mobile sheets render outside the shell. */
 .workspace-shell,
 .workspace-sidebar {
-  --workspace-nav-background: #fbfbfb;
+  --workspace-nav-background: #ffffff;
   --workspace-nav-border: #e8e8e8;
   --workspace-group-border: #e8e8e8;
   --workspace-nav-text: #52525b;
@@ -365,6 +365,16 @@ body {
   height: calc(100svh - var(--app-header-height));
 }
 
+@layer components {
+  .account-settings-panel [data-slot='button'] {
+    color: var(--muted-foreground);
+  }
+}
+
+.account-settings-panel :is([data-slot='button'], [data-slot='toggle-group-item']) {
+  font-weight: 400;
+}
+
 /* Shared segmented navigation for dashboard views and task logs. */
 .workspace-shell .workspace-section-tabs {
   --workspace-tab-background: #f3f3f3;
@@ -406,6 +416,285 @@ body {
   color: var(--workspace-tab-active-text);
   box-shadow: 0 1px 2px #0000001a;
 }
+
+/* Usage logs share the table frame with keys. Size filters to the available
+   panel width, including when the sidebar is expanded. */
+.common-logs-header .workspace-section-tabs [data-slot='tabs-trigger'] {
+  min-height: 26px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@container (max-width: 760px) {
+  .common-logs-header p {
+    display: none;
+  }
+  .common-logs-header > div > div:last-child {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
+.common-log-filter-toolbar :is(button, input, [data-slot='select-trigger']) {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.common-log-filter-toolbar [data-slot='logs-filter-field'] input {
+  color: var(--foreground);
+}
+
+.common-log-filter-toolbar [data-slot='logs-filter-field'] input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.common-log-filter-toolbar.logs-single-row-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.common-log-filter-toolbar .logs-primary-filter-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.common-log-filter-toolbar .common-log-date {
+  grid-column: 1 / -1;
+}
+
+.common-log-filter-toolbar .logs-toolbar-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-inline-start: 0;
+}
+
+.common-log-filter-toolbar .logs-toolbar-actions > button:last-child {
+  margin-inline-start: auto;
+}
+
+.common-log-filter-toolbar .logs-toolbar-actions + div {
+  grid-column: 1 / -1;
+  max-width: 50rem;
+}
+
+@container (min-width: 490px) and (max-width: 689px) {
+  .common-log-filter-toolbar .logs-primary-filter-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(7rem, auto);
+  }
+  .common-log-filter-toolbar .common-log-date {
+    grid-column: span 2;
+  }
+  .common-log-personal .logs-primary-filter-group {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 7rem;
+  }
+  .common-log-personal.logs-single-row-toolbar .common-log-date {
+    grid-column: span 3;
+  }
+}
+
+@container (min-width: 690px) {
+  .common-log-filter-toolbar .logs-primary-filter-group {
+    grid-template-columns: minmax(14rem, 1.65fr) minmax(7rem, 0.85fr) repeat(
+        2,
+        minmax(0, 1fr)
+      ) auto;
+  }
+
+  .common-log-personal .logs-primary-filter-group {
+    grid-template-columns: minmax(14rem, 1.9fr) minmax(6rem, 0.9fr) repeat(
+        3,
+        minmax(0, 1fr)
+      ) auto;
+  }
+
+  .common-log-filter-toolbar.logs-single-row-toolbar .common-log-date {
+    grid-column: auto;
+  }
+}
+
+@container (min-width: 1060px) {
+  .common-log-filter-toolbar.logs-single-row-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .common-log-filter-toolbar .logs-toolbar-actions {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 640px) {
+  .common-log-filter-toolbar #common-log-responsive-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .common-log-filter-toolbar
+    #common-log-responsive-filters
+    > :not([data-slot='logs-filter-field']) {
+    grid-column: 1 / -1;
+  }
+  .common-log-filter-toolbar .logs-toolbar-actions > button {
+    padding-inline: 0.5rem;
+  }
+}
+
+@container (max-width: 1100px) {
+  .logs-single-row-toolbar .logs-toolbar-actions {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+
+  .logs-single-row-toolbar .logs-toolbar-actions-align-end {
+    flex-basis: auto;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+}
+
+.logs-single-row-toolbar .logs-toolbar-actions-align-end {
+  margin-inline-start: auto;
+}
+
+@media (min-width: 641px) {
+  .audit-log-filter-toolbar.logs-single-row-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .audit-log-filter-toolbar .logs-primary-filter-group {
+    display: flex;
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > [data-slot='logs-filter-field'] {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-date-filter {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+  }
+
+  .audit-log-filter-toolbar .audit-log-date-filter [data-slot='button'] {
+    height: auto;
+    min-height: 2rem;
+    white-space: normal;
+  }
+
+  .audit-log-filter-toolbar .audit-log-date-filter [data-slot='button'] > span {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-username-filter {
+    flex: 1 1 8rem;
+  }
+
+  .audit-log-filter-toolbar .logs-toolbar-actions-align-end {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: end;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin-inline-start: 0;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1279px) {
+  .task-like-log-filter-toolbar > [data-slot='logs-filter-field']:not(:first-child) {
+    flex: 1 1 10rem !important;
+    min-width: min(100%, 8rem) !important;
+    max-width: none !important;
+  }
+
+  .task-like-log-filter-toolbar .logs-toolbar-actions-align-end {
+    flex-basis: auto;
+    justify-content: flex-end;
+    margin-inline-start: auto;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > [data-slot='logs-filter-field'] {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-date-filter {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+    max-width: none;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-username-filter {
+    flex: 1 1 8rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .audit-log-filter-toolbar.logs-single-row-toolbar {
+    grid-template-columns: minmax(0, 60%) minmax(0, 1fr);
+  }
+
+  .audit-log-filter-toolbar .logs-primary-filter-group {
+    grid-column: 1;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > [data-slot='logs-filter-field'] {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-date-filter {
+    flex: 1 1 8rem;
+    min-width: min(100%, 7rem);
+    max-width: none;
+  }
+
+  .audit-log-filter-toolbar
+    .logs-primary-filter-group
+    > .audit-log-username-filter {
+    flex: 1 1 8rem;
+  }
+
+  .audit-log-filter-toolbar .logs-toolbar-actions-align-end {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin-inline-start: 0;
+  }
+}
 .dark .workspace-shell .workspace-section-tabs {
   --workspace-tab-background: var(--muted);
   --workspace-tab-border: var(--border);
@@ -441,6 +730,93 @@ body {
   font-weight: 600;
 }
 
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='table-head'] {
+  font-weight: 400;
+}
+
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='data-table-pagination']
+  .joined-pagination {
+  color: var(--muted-foreground);
+}
+
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='data-table-pagination']
+  > div
+  > div:first-child,
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='data-table-pagination']
+  p,
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='data-table-pagination']
+  [data-slot='select-trigger'] {
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='data-table-pagination']
+  * {
+  font-weight: 400;
+}
+
+.workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='table-cell'] {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+
+@media (min-width: 641px) {
+  .workspace-shell
+    :is(
+      .task-logs-table-surface,
+      .api-keys-table-surface,
+      .common-logs-table-surface
+    )
+    [data-slot='data-table-pagination']
+    [data-slot='pagination-label'] {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+
 .workspace-shell [data-slot='table-row'] {
   border-color: color-mix(in oklch, var(--border) 65%, var(--background));
 }
@@ -465,6 +841,18 @@ body {
 }
 
 .workspace-shell
+  :is(
+    .task-logs-table-surface,
+    .api-keys-table-surface,
+    .common-logs-table-surface
+  )
+  [data-slot='table-body']
+  > [data-slot='table-row']:has([data-slot='empty']):hover {
+  --workspace-table-row-background: var(--background);
+  background-color: var(--background);
+}
+
+.workspace-shell
   [data-slot='table-body']
   > [data-slot='table-row'][data-state='selected'] {
   --workspace-table-row-background: var(--workspace-table-selected);
@@ -482,6 +870,108 @@ body {
   background-color: var(--table-header);
 }
 
+/* The token form is rendered in a sheet portal. */
+.api-key-drawer form h3 {
+  color: color-mix(in srgb, var(--foreground) 80%, var(--background));
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.api-key-drawer [data-slot='form-label'],
+.api-key-drawer [data-slot='form-message'],
+.api-key-drawer form button[aria-haspopup='dialog'] {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.api-key-drawer [data-slot='form-label']:not([data-error='true']),
+.api-key-drawer form :is(input, textarea) {
+  color: color-mix(in srgb, var(--foreground) 75%, var(--background));
+}
+
+.api-key-drawer [data-slot='form-description'],
+.api-key-drawer form h3 + p {
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.api-key-drawer form :is(input, textarea) {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.api-key-drawer form :is(input, textarea)::placeholder {
+  color: var(--muted-foreground);
+  font-size: 13px;
+}
+
+/* The menus render in portals outside the table. */
+.api-keys-menu
+  :is(
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [data-slot='dropdown-menu-label']
+  ) {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.api-keys-menu
+  :is([role='menuitem'], [role='menuitemcheckbox']):not(
+    [data-variant='destructive']
+  ) {
+  color: var(--muted-foreground);
+}
+
+.api-keys-menu [data-slot='dropdown-menu-label'] {
+  font-size: 12px;
+}
+
+/* Draw separators on the cells so a sticky action column cannot cover the row border. */
+.workspace-shell
+  :is(.api-keys-table-frame, .common-logs-table-frame)
+  [data-slot='table'] {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.workspace-shell
+  :is(.api-keys-table-frame, .common-logs-table-frame)
+  :is(th, td, th *, td *) {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.workspace-shell
+  :is(.api-keys-table-frame, .common-logs-table-frame)
+  [data-slot='table-head'],
+.workspace-shell
+  :is(.api-keys-table-frame, .common-logs-table-frame)
+  [data-slot='table-body']
+  > tr:not(:last-child)
+  > td {
+  border-bottom: 1px solid
+    color-mix(in oklch, var(--border) 65%, var(--background));
+}
+
+.workspace-shell
+  :is(.api-keys-table-surface, .common-logs-table-surface)
+  [data-slot='data-table-pagination']
+  :is([data-slot='pagination-label'], [data-slot='select-trigger']) {
+  color: var(--muted-foreground);
+}
+
+.workspace-shell
+  .common-logs-table-surface
+  [data-slot='data-table-pagination']
+  :is(button, span, p) {
+  font-size: 12px;
+  font-weight: 400;
+}
+
 /* Use one flat background across the light workspace canvas. */
 :root:not(.dark) .workspace-shell [data-slot='sidebar-inset'] {
   background-color: #fbfbfb;
@@ -490,6 +980,10 @@ body {
 
 :root:not(.dark) .workspace-shell [data-slot='card'] {
   background-color: var(--card);
+}
+
+.workspace-shell [data-slot='card'].wallet-recharge-card {
+  background-color: transparent;
 }
 
 :root:not(.dark) .workspace-shell [data-slot='table'],
@@ -568,6 +1062,13 @@ body {
   }
 }
 
+.workspace-shell .workspace-flow-filters [data-slot='tabs-trigger'] {
+  color: var(--muted-foreground);
+  font-weight: 400;
+}
+.workspace-shell .workspace-section-tabs.dashboard-navigation-tabs [data-slot='tabs-trigger'] {
+  font-weight: 600;
+}
 .workspace-flow-filters [data-slot='tabs-list'] {
   min-height: 36px;
   height: auto;
@@ -619,36 +1120,4 @@ body {
 .joined-pagination > .joined-pagination-current {
   width: 42px;
   background: transparent;
-}
-
-/* Keep overview cards distinct from the page canvas while preserving theme colors. */
-.workspace-shell
-  [data-slot='overview-panels']
-  :is(div, section, article, ol, dl)[class*='rounded-']:not(
-    [data-slot='skeleton'],
-    [data-slot='icon-badge']
-  ) {
-  background-color: var(--card) !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none;
-}
-
-/* Remove decorative gradients while keeping the balance panel on the card surface. */
-.workspace-shell
-  [data-slot='overview-panels']
-  :is(
-    [class*='bg-[linear-gradient'],
-    [class*='bg-[radial-gradient'],
-    [class*='bg-linear-']
-  ) {
-  background-color: var(--card) !important;
-  background-image: none !important;
-}
-
-.workspace-shell
-  [data-slot='overview-panels']
-  a.rounded-xl.border:not(:focus-visible) {
-  background-color: var(--card);
-  box-shadow: none;
 }

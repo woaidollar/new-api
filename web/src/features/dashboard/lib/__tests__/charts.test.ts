@@ -138,6 +138,15 @@ describe.each(cases)('dashboard $granularity chart chronology', (scenario) => {
     expect(data).toEqual(original)
   })
 
+  test('keeps earlier usage when sparse records span more than seven buckets', () => {
+    const rows = unorderedUsage(scenario.start, scenario.interval)
+    const result = processChartData([rows[0], rows[4]], scenario.granularity)
+    const values: Array<{ Time: string; rawQuota: number }> =
+      result.spec_area.data[0].values
+    expect(values.map((row) => row.Time)).toEqual(scenario.labels)
+    expect(values.reduce((sum, row) => sum + row.rawQuota, 0)).toBe(4500000)
+  })
+
   test('keeps the existing seven padded model buckets in chronological order', () => {
     const data = [unorderedUsage(scenario.start, scenario.interval)[0]]
     const result = processChartData(data, scenario.granularity)

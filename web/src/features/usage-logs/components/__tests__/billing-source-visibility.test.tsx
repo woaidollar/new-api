@@ -34,10 +34,15 @@ import { useAuthStore } from '@/stores/auth-store'
 import { useSystemConfigStore } from '@/stores/system-config-store'
 
 import { usageLogSchema } from '../../data/schema'
+import { UsageLogs } from '../../index'
 import { UsageLogsProvider, useUsageLogsContext } from '../usage-logs-provider'
 import { UsageLogsTable } from '../usage-logs-table'
 
-function LogsFixture() {
+function LogsFixture({
+  category = 'common',
+}: {
+  category?: 'common' | 'task'
+}) {
   const { viewScope, setViewScope } = useUsageLogsContext()
   return (
     <>
@@ -47,7 +52,7 @@ function LogsFixture() {
       >
         Switch scope
       </button>
-      <UsageLogsTable logCategory='common' />
+      <UsageLogsTable logCategory={category} />
     </>
   )
 }
@@ -56,6 +61,9 @@ async function renderLogs(props: {
   role: number
   enabledPlans: boolean[]
   activeSubscription: boolean
+  empty?: boolean
+  category?: 'common' | 'task'
+  fullPage?: boolean
 }) {
   useAuthStore
     .getState()
@@ -83,10 +91,13 @@ async function renderLogs(props: {
         all_subscriptions: [{ subscription: { status: 'expired' } }],
       }
     } else if (
+      url.startsWith('/api/task') ||
       url.startsWith('/api/log?') ||
       url.startsWith('/api/log/self?')
     ) {
-      data = { items: records, total: records.length }
+      data = props.empty
+        ? { items: [], total: 0 }
+        : { items: records, total: records.length }
     } else if (url === '/api/group/') {
       data = []
     } else if (url === '/api/user/self/groups') {
@@ -99,12 +110,16 @@ async function renderLogs(props: {
   const logs = createRoute({
     getParentRoute: () => auth,
     path: '/usage-logs/$section',
-    component: LogsFixture,
+    component: props.fullPage
+      ? UsageLogs
+      : () => <LogsFixture category={props.category} />,
     validateSearch: (search: Record<string, unknown>) => search,
   })
   const router = createRouter({
     routeTree: root.addChildren([auth.addChildren([logs])]),
-    history: createMemoryHistory({ initialEntries: ['/usage-logs/common'] }),
+    history: createMemoryHistory({
+      initialEntries: [`/usage-logs/${props.category ?? 'common'}`],
+    }),
   })
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -116,7 +131,13 @@ async function renderLogs(props: {
       </UsageLogsProvider>
     </QueryClientProvider>
   )
-  await screen.findAllByText('$0.01')
+  if (props.empty) {
+    await screen.findByText(
+      props.category === 'task' ? 'No tasks today' : 'No usage logs today'
+    )
+  } else {
+    await screen.findAllByText('$0.01')
+  }
   await waitFor(() => expect(client.isFetching()).toBe(0))
   return client
 }
@@ -153,6 +174,20 @@ test('shows both source icons in admin view when any system plan is enabled', as
 
   expect(screen.getByRole('img', { name: 'Wallet' })).toBeVisible()
   expect(screen.getByRole('img', { name: 'Subscription' })).toBeVisible()
+})
+
+test('integrates the common logs table into its page frame', async () => {
+  await renderLogs({
+    role: ROLE.ADMIN,
+    enabledPlans: [true],
+    activeSubscription: false,
+  })
+
+  const surface = screen
+    .getByRole('table')
+    .closest('[data-slot="data-table-surface"]')
+
+  expect(surface).toHaveClass('rounded-none', 'border-0', 'bg-transparent')
 })
 
 test('keeps the subscription marker on a subscription-billed log for a user with only expired subscriptions', async () => {
@@ -193,4 +228,88 @@ test('uses personal subscriptions when an admin switches to only-self view', asy
 
   await user.click(screen.getByRole('button', { name: 'Switch scope' }))
   expect(await screen.findByRole('img', { name: 'Wallet' })).toBeVisible()
+})
+
+test('keeps the common search controls, export and column options available on desktop', async () => {
+  await renderLogs({
+    role: ROLE.ADMIN,
+    enabledPlans: [],
+    activeSubscription: false,
+  })
+  expect(screen.getByPlaceholderText('Model Name')).toBeVisible()
+  expect(screen.getByPlaceholderText('Token Name')).toBeVisible()
+  expect(screen.getByRole('combobox', { name: 'Type' })).toBeVisible()
+  for (const name of ['Search', 'Reset', 'Export', 'Options']) {
+    expect(screen.getByRole('button', { name })).toBeVisible()
+  }
+  expect(screen.queryByPlaceholderText('Channel ID')).toBeNull()
+  await userEvent.click(screen.getByRole('button', { name: 'Filter' }))
+  expect(screen.getByPlaceholderText('Channel ID')).toBeVisible()
+  expect(screen.getByPlaceholderText('Username')).toBeVisible()
+  expect(screen.getByRole('combobox', { name: 'Group' })).toBeVisible()
+})
+
+test('empty task logs explain how to track a submitted task', async () => {
+  await renderLogs({
+    role: ROLE.USER,
+    enabledPlans: [],
+    activeSubscription: false,
+    category: 'task',
+    empty: true,
+  })
+  expect(
+    screen.getByText(
+      'After submitting a task, check its progress and result here.'
+    )
+  ).toBeVisible()
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+test.each([false, true])(
+  'shows the date shortcut and clears filters for empty usage logs (mobile=%s)',
+  async (mobile) => {
+    const matchMedia = window.matchMedia.bind(window)
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+      ...matchMedia(query),
+      matches: mobile && query === '(max-width: 640px)',
+    }))
+    await renderLogs({
+      role: ROLE.USER,
+      enabledPlans: [],
+      activeSubscription: false,
+      empty: true,
+    })
+    expect(screen.queryAllByRole('columnheader')).toHaveLength(0)
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'View the last 24 hours' })
+    )
+    expect(
+      await screen.findByText('No records match your filters')
+    ).toBeVisible()
+    await userEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(await screen.findByText('No usage logs today')).toBeVisible()
+  }
+)
+
+test('the page header controls sensitive stats and switches to personal logs', async () => {
+  const user = userEvent.setup()
+  const client = await renderLogs({
+    role: ROLE.ADMIN,
+    enabledPlans: [],
+    activeSubscription: false,
+    fullPage: true,
+  })
+  expect(screen.getByRole('heading', { name: 'Usage Logs' })).toBeVisible()
+  expect(screen.getByText('RPM')).toBeVisible()
+  expect(screen.getByText('TPM')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: 'Hide sensitive data' }))
+  expect(screen.getAllByText('••••').length).toBeGreaterThan(0)
+  await user.click(screen.getByRole('button', { name: 'Show sensitive data' }))
+  await user.click(screen.getByRole('tab', { name: 'Only Mine' }))
+  await waitFor(() => expect(client.isFetching()).toBe(0))
+  expect(screen.queryByRole('columnheader', { name: 'Channel' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Filter' })).toBeNull()
+  expect(screen.queryByPlaceholderText('Username')).toBeNull()
+  expect(screen.getByRole('combobox', { name: 'Group' })).toBeVisible()
 })

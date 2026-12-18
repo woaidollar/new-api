@@ -66,6 +66,7 @@ export function useDashboardContentVisibility() {
   const hasStatus = Boolean(status)
 
   return {
+    checkin: status?.checkin_enabled === true,
     apiInfo: hasStatus && status?.api_info_enabled !== false,
     announcements: hasStatus && status?.announcements_enabled !== false,
     faq: hasStatus && status?.faq_enabled !== false,

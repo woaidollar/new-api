@@ -395,6 +395,7 @@ export function useCommonLogsColumns(
       columns.push(
         {
           id: 'channel',
+          size: 114,
           header: t('Channel'),
           accessorFn: (row) => row.channel,
           cell: function ChannelCell({ row }) {
@@ -555,6 +556,7 @@ export function useCommonLogsColumns(
         },
         {
           id: 'user',
+          size: 118,
           header: t('User'),
           accessorFn: (row) => row.username,
           cell: function UserCell({ row }) {
@@ -633,7 +635,7 @@ export function useCommonLogsColumns(
         const groupRatio = getGroupRatio(other)
 
         return (
-          <div className='flex max-w-[200px] flex-col gap-0.5'>
+          <div className='flex max-w-[160px] flex-col gap-0.5'>
             <TooltipProvider delay={300}>
               <Tooltip>
                 <TooltipTrigger render={<div className='max-w-full' />}>
@@ -675,11 +677,12 @@ export function useCommonLogsColumns(
           </div>
         )
       },
-      size: 160,
+      size: 130,
     })
     columns.push(
       {
         accessorKey: 'model_name',
+        size: 146,
         header: t('Model'),
         cell: function ModelCell({ row }) {
           const log = row.original
@@ -689,8 +692,12 @@ export function useCommonLogsColumns(
           const requestPlugins = parseLogOther(log.other)?.request_plugins
 
           return (
-            <div className='flex w-fit flex-col gap-0.5'>
+            <div
+              className='flex w-fit max-w-[15rem] flex-col gap-0.5'
+              title={modelInfo.name}
+            >
               <ModelBadge
+                wrapText
                 modelName={modelInfo.name}
                 actualModel={modelInfo.actualModel}
                 responseModel={modelInfo.responseModel}
@@ -705,6 +712,7 @@ export function useCommonLogsColumns(
       },
       {
         accessorKey: 'is_stream',
+        size: 86,
         header: t('Stream'),
         cell: ({ row }) => {
           const log = row.original
@@ -731,6 +739,7 @@ export function useCommonLogsColumns(
       },
       {
         accessorKey: 'prompt_tokens',
+        size: 118,
         header: t('Tokens', { context: 'usage' }),
         cell: ({ row }) => {
           const log = row.original
@@ -778,6 +787,7 @@ export function useCommonLogsColumns(
       },
       {
         accessorKey: 'quota',
+        size: 100,
         header: t('Cost'),
         cell: ({ row }) => {
           const log = row.original
@@ -797,6 +807,7 @@ export function useCommonLogsColumns(
 
       {
         accessorKey: 'use_time',
+        size: 100,
         header: t('Timing'),
         cell: ({ row }) => {
           const log = row.original
@@ -883,7 +894,7 @@ export function useCommonLogsColumns(
             <>
               <button
                 type='button'
-                className='group flex max-w-[200px] items-center gap-1 text-left text-xs'
+                className='group flex max-w-[160px] items-center gap-1 text-left text-xs'
                 onClick={() => setDialogOpen(true)}
                 title={t('Click to view full details')}
               >

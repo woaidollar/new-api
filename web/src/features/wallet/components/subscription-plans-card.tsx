@@ -68,6 +68,7 @@ interface SubscriptionPlansCardProps {
   onAvailabilityChange?: (available: boolean) => void
   userQuota?: number
   onPurchaseSuccess?: () => void | Promise<void>
+  embedded?: boolean
 }
 
 function getEpayMethods(payMethods: PaymentMethod[] = []): PaymentMethod[] {
@@ -99,6 +100,7 @@ export function SubscriptionPlansCard({
   onAvailabilityChange,
   userQuota,
   onPurchaseSuccess,
+  embedded = false,
 }: SubscriptionPlansCardProps) {
   const { t } = useTranslation()
 
@@ -237,6 +239,23 @@ export function SubscriptionPlansCard({
   }
 
   if (loading) {
+    if (embedded) {
+      return (
+        <div className='space-y-4 xl:pl-6'>
+          <div className='border-b py-1 xl:-ml-6 xl:pl-6'>
+            <Skeleton className='h-6 w-36' />
+            <Skeleton className='mt-2 h-4 w-48' />
+          </div>
+          <Skeleton className='h-20 w-full' />
+          <div className='space-y-3'>
+            {['first', 'second'].map((key) => (
+              <Skeleton key={key} className='h-40 w-full' />
+            ))}
+          </div>
+        </div>
+      )
+    }
+
     return (
       <Card data-card-hover='false' className='gap-0 overflow-hidden py-0'>
         <CardHeader className='border-b p-3 !pb-3 sm:p-5 sm:!pb-5'>
@@ -266,7 +285,26 @@ export function SubscriptionPlansCard({
         icon={<Crown className='h-4 w-4' />}
         iconTone='warning'
         disableHoverEffect
-        contentClassName='space-y-4 sm:space-y-5'
+        className={
+          embedded
+            ? 'rounded-none border-0 bg-transparent shadow-none ring-0'
+            : undefined
+        }
+        headerClassName={
+          embedded ? '!px-0 !py-0 border-b-0 xl:border-b xl:!pl-6' : undefined
+        }
+        titleClassName={
+          embedded
+            ? 'text-foreground text-base font-semibold sm:text-base'
+            : undefined
+        }
+        descriptionClassName={
+          embedded ? 'text-muted-foreground text-xs sm:text-xs' : undefined
+        }
+        contentClassName={cn(
+          'space-y-4 sm:space-y-5',
+          embedded && 'px-0 sm:px-0 xl:pl-6 xl:pr-0'
+        )}
       >
         {/* My subscriptions & billing preference */}
         <div className='rounded-xl border p-3 sm:p-4'>
@@ -553,7 +591,10 @@ export function SubscriptionPlansCard({
                 <Card
                   key={plan.id}
                   data-card-hover='false'
-                  className={cn(isPopular && 'border-primary/70 shadow-sm')}
+                  className={cn(
+                    'border border-border ring-0 dark:bg-transparent',
+                    isPopular && 'border-primary/70 shadow-sm'
+                  )}
                 >
                   <CardContent className='flex h-full flex-col p-3.5 sm:p-4'>
                     <div className='mb-2 flex items-start justify-between gap-3'>

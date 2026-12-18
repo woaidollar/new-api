@@ -1221,7 +1221,7 @@ export function buildFlowSankeySpec(
       style: {
         fill: labelColor,
         fontSize: 11,
-        fontWeight: 600,
+        fontWeight: 400,
       },
     },
     node: {

@@ -32,6 +32,8 @@ type DataTableMobileFilterPanelProps = {
   children: ReactNode
   actions: ReactNode
   compact?: boolean
+  showCollapseToggle?: boolean
+  inline?: boolean
   className?: string
 }
 
@@ -40,6 +42,7 @@ export function DataTableMobileFilterPanel(
 ) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(true)
+  const showCollapseToggle = props.showCollapseToggle !== false
 
   return (
     <Collapsible
@@ -48,39 +51,44 @@ export function DataTableMobileFilterPanel(
       className={cn(
         'bg-card/50 flex min-w-0 flex-col rounded-lg border p-2.5',
         open && (props.compact ? 'gap-2.5' : 'gap-2'),
+        props.inline && 'flex-row items-center',
         props.className
       )}
     >
-      <CollapsibleContent>{props.children}</CollapsibleContent>
+      <CollapsibleContent className={props.inline ? 'min-w-0 flex-1' : undefined}>
+        {props.children}
+      </CollapsibleContent>
       <div
         className={cn(
-          props.compact
+          props.compact && showCollapseToggle
             ? 'grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2'
             : 'flex items-center justify-end gap-1.5'
         )}
       >
-        <CollapsibleTrigger
-          aria-label={open ? t('Collapse') : t('Expand')}
-          render={
-            <Button
-              variant='ghost'
-              size='icon'
+        {showCollapseToggle && (
+          <CollapsibleTrigger
+            aria-label={open ? t('Collapse') : t('Expand')}
+            render={
+              <Button
+                variant='ghost'
+                size='icon'
+                className={cn(
+                  'text-muted-foreground hover:text-foreground',
+                  props.compact ? 'size-9' : 'mr-auto size-7'
+                )}
+              />
+            }
+          >
+            <ChevronDown
+              aria-hidden='true'
               className={cn(
-                'text-muted-foreground hover:text-foreground',
-                props.compact ? 'size-9' : 'mr-auto size-7'
+                'transition-transform duration-200',
+                props.compact ? 'size-4' : 'size-3.5',
+                open && 'rotate-180'
               )}
             />
-          }
-        >
-          <ChevronDown
-            aria-hidden='true'
-            className={cn(
-              'transition-transform duration-200',
-              props.compact ? 'size-4' : 'size-3.5',
-              open && 'rotate-180'
-            )}
-          />
-        </CollapsibleTrigger>
+          </CollapsibleTrigger>
+        )}
         <div
           role='group'
           aria-label={t('Actions')}

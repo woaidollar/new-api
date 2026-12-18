@@ -43,7 +43,7 @@ import { api } from '@/lib/api'
 
 import { CommonLogsFilterBar } from '../common-logs-filter-bar'
 import { CompactDateTimeRangePicker } from '../compact-date-time-range-picker'
-import { LogsFilterToolbar } from '../logs-filter-toolbar'
+import { LogsFilterField, LogsFilterToolbar } from '../logs-filter-toolbar'
 import { UsageLogsProvider } from '../usage-logs-provider'
 
 const captureDescriptor = Object.getOwnPropertyDescriptor(
@@ -124,10 +124,11 @@ afterEach(async () => {
   await i18next.changeLanguage('en')
 })
 
-it('applies the selected mobile date range directly and resets pagination while retaining filters', async () => {
+it('keeps mobile date edits pending until Search and preserves existing filters', async () => {
   const router = await renderMobileFilter()
   const user = userEvent.setup()
-  await user.click(screen.getByRole('button', { name: /^\d{4}-\d{2}/ }))
+  await user.click(screen.getByRole('button', { name: 'Filter' }))
+  await user.click(screen.getByRole('button', { name: /^\d{4}-.* ~ / }))
   fireEvent.change(screen.getByLabelText('Start Time'), {
     target: { value: '2026-09-07T09:30' },
   })
@@ -135,6 +136,8 @@ it('applies the selected mobile date range directly and resets pagination while 
     target: { value: '2026-09-08T17:45' },
   })
   await user.click(screen.getByRole('button', { name: 'Confirm' }))
+  expect(router.state.location.search).not.toHaveProperty('startTime')
+  await user.click(screen.getByRole('button', { name: 'Search' }))
   await waitFor(() =>
     expect(router.state.location.search).toMatchObject({
       page: 1,
@@ -146,44 +149,58 @@ it('applies the selected mobile date range directly and resets pagination while 
   )
 })
 
-it('applies mobile drawer filters only when Search is pressed', async () => {
+it('opens mobile filters inline and applies model filters only when Search is pressed', async () => {
   const router = await renderMobileFilter()
   const user = userEvent.setup()
   await user.click(screen.getByRole('button', { name: 'Filter' }))
-  const dialog = await screen.findByRole('dialog', { name: 'Filter' })
+  const filters = document.querySelector<HTMLElement>(
+    '#common-log-responsive-filters'
+  )
+  if (!filters) throw new Error('Inline filter panel was not rendered')
   await user.type(
-    within(dialog).getByPlaceholderText('Model Name'),
+    within(filters).getByPlaceholderText('Model Name'),
     'gemini-3.7-flash'
   )
   expect(router.state.location.search).not.toHaveProperty('model')
-  await user.click(within(dialog).getByRole('button', { name: 'Search' }))
+  await user.click(within(filters).getByRole('button', { name: 'Search' }))
   await waitFor(() =>
     expect(router.state.location.search).toMatchObject({
       page: 1,
       model: 'gemini-3.7-flash',
     })
   )
-  await waitFor(() =>
-    expect(
-      screen.queryByRole('dialog', { name: 'Filter' })
-    ).not.toBeInTheDocument()
-  )
 })
 
-it('keeps all quick actions visible without opening a menu', async () => {
+it('keeps mobile logs compact until the filter toggle is opened', async () => {
   await renderMobileFilter()
   const user = userEvent.setup()
-  for (const name of ['Hide', 'Filter', 'Search', 'Export', 'View']) {
-    expect(screen.getByRole('button', { name })).toBeVisible()
-  }
-  expect(screen.queryByRole('button', { name: 'More' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Hide' }))
-  expect(screen.getByRole('button', { name: 'Show' })).toBeVisible()
-  screen.getByRole('button', { name: 'Show' }).focus()
-  for (const name of ['Filter', 'Search', 'Export', 'View']) {
-    await user.tab()
-    expect(screen.getByRole('button', { name })).toHaveFocus()
-  }
+  const filterToggle = screen.getByRole('button', { name: 'Filter' })
+  expect(filterToggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByText(/00:00 起/)).toBeVisible()
+  expect(
+    screen.queryByRole('button', { name: 'Export' })
+  ).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'View' })).not.toBeInTheDocument()
+
+  await user.click(filterToggle)
+
+  expect(filterToggle).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.queryByRole('button', { name: 'Options' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Export' })).toBeVisible()
+  expect(screen.getByRole('button', { name: /^\d{4}-.* ~ / })).toBeVisible()
+  expect(screen.queryByLabelText('Start Time')).toBeNull()
+  expect(screen.queryByLabelText('End Time')).toBeNull()
+  expect(screen.getByPlaceholderText('Model Name')).toBeVisible()
+  expect(screen.getByPlaceholderText('Token Name')).toBeVisible()
+  const typeFilter = screen.getByRole('combobox', { name: 'Type' })
+  const typeAndSearchRow = typeFilter.closest('[data-slot="logs-filter-field"]')
+    ?.parentElement?.parentElement
+  expect(typeAndSearchRow).not.toBeNull()
+  expect(
+    within(typeAndSearchRow as HTMLElement).getByRole('button', {
+      name: 'Search',
+    })
+  ).toBeVisible()
 })
 
 function LoadingFixture(props: { loading: boolean; onSearch: () => void }) {
@@ -252,35 +269,76 @@ it('places the end action between Search and View on desktop', () => {
   expect(names.slice(-4)).toEqual(['Reset', 'Search', 'Export', 'View'])
 })
 
-it('collapses only date and statistics while keeping the right-hand quick actions visible', async () => {
+it('keeps expanded compact filters stacked at their natural height', async () => {
+  const original = window.matchMedia
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    ...original(query),
+    matches: false,
+  }))
+  function CompactDesktopFixture() {
+    const table = useReactTable({
+      data: [],
+      columns: [],
+      getCoreRowModel: getCoreRowModel(),
+    })
+    return (
+      <LogsFilterToolbar
+        table={table}
+        primaryFilters={
+          <>
+            <LogsFilterField className='!min-w-[20rem] !flex-[1_1_27rem]'>
+              <input aria-label='Start Time' />
+            </LogsFilterField>
+            <LogsFilterField>
+              <input aria-label='Model Name' />
+            </LogsFilterField>
+          </>
+        }
+        advancedFilters={
+          <LogsFilterField>
+            <input aria-label='Username' />
+          </LogsFilterField>
+        }
+        hasActiveFilters={false}
+        onReset={() => {}}
+        onSearch={() => {}}
+        singleRow
+        collapsibleLayout
+        compactSummary='Today 00:00'
+      />
+    )
+  }
+
+  render(<CompactDesktopFixture />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Filter' }))
+
+  const panel = document.querySelector<HTMLElement>(
+    '#common-log-responsive-filters'
+  )
+  if (!panel) throw new Error('Compact filter panel was not rendered')
+  expect(panel).toHaveClass('flex-col')
+  expect(panel).toHaveClass('[&>[data-slot=logs-filter-field]]:!flex-none')
+  for (const label of ['Start Time', 'Model Name', 'Username']) {
+    expect(within(panel).getByLabelText(label)).toBeVisible()
+  }
+})
+
+it('keeps common log filters inline without obsolete request ID controls', async () => {
   await renderMobileFilter()
   const user = userEvent.setup()
-  const date =
-    screen
-      .getByRole('button', { name: /^\d{4}-\d{2}/ })
-      .getAttribute('aria-label') ?? ''
-  expect(await screen.findByText('Usage')).toBeVisible()
-  await user.click(screen.getByRole('button', { name: 'Collapse' }))
-  expect(screen.getByRole('button', { name: 'Expand' })).toHaveAttribute(
-    'aria-expanded',
-    'false'
+  await user.click(screen.getByRole('button', { name: 'Filter' }))
+  const filters = document.querySelector<HTMLElement>(
+    '#common-log-responsive-filters'
   )
-  expect(screen.queryByRole('button', { name: date })).not.toBeInTheDocument()
-  expect(screen.queryByText('Usage')).not.toBeInTheDocument()
-  const actions = screen.getByRole('group', { name: 'Actions' })
-  for (const name of ['Hide', 'Filter', 'Search', 'Export', 'View']) {
-    expect(within(actions).getByRole('button', { name })).toBeVisible()
-  }
+  if (!filters) throw new Error('Inline filter panel was not rendered')
+  expect(within(filters).getByPlaceholderText('Token Name')).toBeVisible()
   expect(
-    within(actions).queryByRole('button', { name: 'Expand' })
+    within(filters).queryByPlaceholderText('Request ID')
   ).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Expand' }))
-  expect(screen.getByRole('button', { name: 'Collapse' })).toHaveAttribute(
-    'aria-expanded',
-    'true'
-  )
-  expect(screen.getByRole('button', { name: date })).toBeVisible()
-  expect(await screen.findByText('Usage')).toBeVisible()
+  expect(
+    within(filters).queryByPlaceholderText('Upstream Request ID')
+  ).not.toBeInTheDocument()
 })
 
 it.each([
@@ -344,4 +402,29 @@ it('shows the seconds of the selected range on the trigger', () => {
       name: '2026-09-07 09:30:15 ~ 2026-09-08 17:45:59',
     })
   ).toBeVisible()
+})
+
+it('prevents a reversed date range from replacing the current logs', async () => {
+  const router = await renderMobileFilter()
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Filter' }))
+  await user.click(screen.getByRole('button', { name: /^\d{4}-.* ~ / }))
+  fireEvent.change(screen.getByLabelText('Start Time'), {
+    target: { value: '2026-09-08T12:30' },
+  })
+  fireEvent.change(screen.getByLabelText('End Time'), {
+    target: { value: '2026-09-08T10:00' },
+  })
+  await user.click(screen.getByRole('button', { name: 'Confirm' }))
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    'End time must be after start time'
+  )
+  expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled()
+  expect(router.state.location.search).not.toHaveProperty('startTime')
+  await user.click(screen.getByRole('button', { name: /^\d{4}-.* ~ / }))
+  fireEvent.change(screen.getByLabelText('End Time'), {
+    target: { value: '2026-09-08T15:00' },
+  })
+  await user.click(screen.getByRole('button', { name: 'Confirm' }))
+  expect(screen.getByRole('button', { name: 'Search' })).toBeEnabled()
 })

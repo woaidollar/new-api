@@ -96,12 +96,14 @@ export function TransferDialog({
         <>
           <Button
             variant='outline'
+            className='text-muted-foreground font-normal'
             onClick={() => onOpenChange(false)}
             disabled={transferring}
           >
             {t('Cancel')}
           </Button>
           <Button
+            className='font-normal'
             onClick={handleConfirm}
             disabled={transferring || !canTransfer}
           >

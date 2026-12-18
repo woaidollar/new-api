@@ -23,9 +23,9 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { TitledCard } from '@/components/ui/titled-card'
 import { updateUserSettings } from '@/features/profile/api'
 import { parseUserSettings } from '@/features/profile/lib/format'
 import type { UserProfile } from '@/features/profile/types'
@@ -64,13 +64,16 @@ export function PrivacyCard(props: PrivacyCardProps) {
   })
 
   return (
-    <TitledCard
-      title={t('Record IP Address')}
-      description={t('Log IP address for usage and error logs')}
-      disableHoverEffect
-    >
+    <Card data-card-hover='false' className='gap-0 p-3 sm:p-4'>
       <div className='flex items-center justify-between gap-4'>
-        <Label htmlFor='security-record-ip'>{t('Record IP Address')}</Label>
+        <div className='space-y-1'>
+          <Label className='text-sm font-medium' htmlFor='security-record-ip'>
+            {t('Record IP Address')}
+          </Label>
+          <p className='text-muted-foreground text-xs'>
+            {t('Log IP address for usage and error logs')}
+          </p>
+        </div>
         <Switch
           id='security-record-ip'
           checked={recordIpLog}
@@ -88,6 +91,6 @@ export function PrivacyCard(props: PrivacyCardProps) {
           {save.isPending ? t('Saving...') : t('Save Settings')}
         </Button>
       </div>
-    </TitledCard>
+    </Card>
   )
 }

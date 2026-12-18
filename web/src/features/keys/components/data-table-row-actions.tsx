@@ -217,7 +217,7 @@ export function DataTableRowActions<TData>({
 
       <DataTableRowActionMenu
         ariaLabel={t('Open menu')}
-        contentClassName='w-[200px]'
+        contentClassName='api-keys-menu w-[200px]'
         modal={false}
       >
         <DropdownMenuItem
@@ -270,7 +270,7 @@ export function DataTableRowActions<TData>({
         {hasChatPresets && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>{t('Chat')}</DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
+            <DropdownMenuSubContent className='api-keys-menu'>
               {chatPresets.map((preset) => (
                 <DropdownMenuItem
                   key={preset.id}
@@ -293,7 +293,7 @@ export function DataTableRowActions<TData>({
             setCurrentRow(apiKey)
             setOpen('delete')
           }}
-          className='text-destructive focus:text-destructive'
+          variant='destructive'
         >
           {t('Delete')}
           <DropdownMenuShortcut>

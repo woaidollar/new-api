@@ -16,20 +16,17 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Route } from 'lucide-react'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { IconBadge } from '@/components/ui/icon-badge'
-import { ScrollArea } from '@/components/ui/scroll-area'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useApiInfo } from '@/features/dashboard/hooks/use-status-data'
 import {
   testUrlLatency,
   getDefaultPingStatus,
 } from '@/features/dashboard/lib/api-info'
-import type { PingStatusMap, ApiInfoItem } from '@/features/dashboard/types'
+import type { PingStatusMap } from '@/features/dashboard/types'
 
-import { PanelWrapper } from '../ui/panel-wrapper'
 import { ApiInfoItemComponent } from './api-info-item'
 
 export function ApiInfoPanel() {
@@ -47,41 +44,26 @@ export function ApiInfoPanel() {
     setPingStatus((prev) => ({ ...prev, [url]: result }))
   }, [])
 
+  if (loading) return <Skeleton className='h-12' />
+  if (!list.length) {
+    return (
+      <p className='text-muted-foreground text-xs'>
+        {t('No API routes configured')}
+      </p>
+    )
+  }
+
   return (
-    <PanelWrapper
-      title={
-        <span className='flex items-center gap-2'>
-          <IconBadge tone='info' size='sm'>
-            <Route />
-          </IconBadge>
-          {t('API Info')}
-        </span>
-      }
-      description={t('Configured routes and latency checks')}
-      loading={loading}
-      empty={!list.length}
-      emptyMessage={t('No API routes configured')}
-      height='h-72'
-      contentClassName='p-0'
-    >
-      <ScrollArea className='h-72'>
-        <div>
-          {list.map((item: ApiInfoItem, idx: number) => (
-            <div
-              key={item.url}
-              className={
-                idx < list.length - 1 ? 'border-border/60 border-b' : ''
-              }
-            >
-              <ApiInfoItemComponent
-                item={item}
-                status={pingStatus[item.url] || getDefaultPingStatus()}
-                onTest={handleTest}
-              />
-            </div>
-          ))}
-        </div>
-      </ScrollArea>
-    </PanelWrapper>
+    <ul className='divide-border/60 max-h-60 min-h-0 divide-y overflow-y-auto'>
+      {list.map((item) => (
+        <li key={item.url}>
+          <ApiInfoItemComponent
+            item={item}
+            status={pingStatus[item.url] ?? getDefaultPingStatus()}
+            onTest={handleTest}
+          />
+        </li>
+      ))}
+    </ul>
   )
 }
