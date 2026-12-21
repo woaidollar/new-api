@@ -36,6 +36,7 @@ export type DataTableViewModeToggleProps = {
   value: DataTableViewMode
   onChange: (mode: DataTableViewMode) => void
   className?: string
+  icons?: Partial<Record<DataTableViewMode, Segment['icon']>>
 }
 
 type Segment = {
@@ -75,7 +76,7 @@ export function DataTableViewModeToggle(props: DataTableViewModeToggleProps) {
       )}
     >
       {segments.map((segment) => {
-        const Icon = segment.icon
+        const Icon = props.icons?.[segment.value] ?? segment.icon
         const isActive = segment.value === props.value
         return (
           <Tooltip key={segment.value}>

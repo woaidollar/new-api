@@ -16,14 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import {
-  ChevronRight,
-  Gauge,
-  KeyRound,
-  ScrollText,
-  Sigma,
-  Zap,
-} from 'lucide-react'
+import { ChevronRight, KeyRound, ScrollText, Sigma, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BundledLanguage } from 'shiki/bundle/web'
@@ -41,9 +34,7 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useStatus } from '@/hooks/use-status'
 
 import {
-  buildRateLimits,
   buildSupportedParameters,
-  formatRateLimit,
   type SupportedParameter,
 } from '../lib/mock-stats'
 import { replaceModelInPath } from '../lib/model-helpers'
@@ -519,7 +510,7 @@ function CodeSamplesSection(props: {
         <Tabs
           value={lang}
           onValueChange={(v) => setLang(v as Lang)}
-          className='ml-auto'
+          className='w-fit'
         >
           <TabsList className='bg-muted/40 h-8 p-0.5'>
             {(Object.keys(LANG_LABELS) as Lang[]).map((l) => (
@@ -532,8 +523,12 @@ function CodeSamplesSection(props: {
       </div>
 
       <div className='mt-3'>
-        <CodeBlock code={code} language={LANG_HIGHLIGHT[lang]}>
-          <CodeBlockCopyButton />
+        <CodeBlock
+          className='quick-start-code'
+          code={code}
+          language={LANG_HIGHLIGHT[lang]}
+        >
+          <CodeBlockCopyButton className='size-7 [&_svg]:stroke-[1.5]' />
         </CodeBlock>
       </div>
 
@@ -562,8 +557,12 @@ function SupportedParametersSection(props: { model: PricingModel }) {
   if (params.length === 0) return null
 
   return (
-    <section className='pricing-detail-panel'>
-      <SectionTitle icon={Sigma}>{t('Supported parameters')}</SectionTitle>
+    <details className='pricing-detail-panel'>
+      <summary className='flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden [[open]_&]:mb-3'>
+        <Sigma className='text-muted-foreground size-3.5' />
+        {t('Supported parameters')}
+        <ChevronRight className='text-muted-foreground ml-auto size-4 transition-transform [[open]_&]:rotate-90' />
+      </summary>
       <StaticDataTable
         className={tableStyles.sectionContainer}
         headerRowClassName={tableStyles.mutedHeaderRow}
@@ -620,7 +619,7 @@ function SupportedParametersSection(props: { model: PricingModel }) {
           },
         ]}
       />
-    </section>
+    </details>
   )
 }
 
@@ -659,65 +658,6 @@ function ParamRangeCell(props: { param: SupportedParameter }) {
     )
   }
   return <span className='text-muted-foreground/60 text-sm'>—</span>
-}
-
-// ---------------------------------------------------------------------------
-// Rate-limits table
-// ---------------------------------------------------------------------------
-
-function RateLimitsSection(props: { model: PricingModel }) {
-  const { t } = useTranslation()
-  const limits = useMemo(() => buildRateLimits(props.model), [props.model])
-
-  if (limits.length === 0) return null
-
-  return (
-    <section className='pricing-detail-panel'>
-      <SectionTitle icon={Gauge}>{t('Rate limits')}</SectionTitle>
-      <StaticDataTable
-        className={tableStyles.sectionContainer}
-        headerRowClassName={tableStyles.mutedHeaderRow}
-        data={limits}
-        getRowKey={(limit) => limit.group}
-        getRowClassName={() => 'hover:bg-muted/20'}
-        columns={[
-          {
-            id: 'group',
-            header: t('Group'),
-            className: 'h-9',
-            cellClassName: 'py-2 font-mono',
-            cell: (limit) => limit.group,
-          },
-          {
-            id: 'rpm',
-            header: 'RPM',
-            className: 'h-9 text-right',
-            cellClassName: tableStyles.topNumericCell,
-            cell: (limit) => formatRateLimit(limit.rpm),
-          },
-          {
-            id: 'tpm',
-            header: 'TPM',
-            className: 'h-9 text-right',
-            cellClassName: tableStyles.topNumericCell,
-            cell: (limit) => formatRateLimit(limit.tpm),
-          },
-          {
-            id: 'rpd',
-            header: 'RPD',
-            className: 'h-9 text-right',
-            cellClassName: tableStyles.topNumericCell,
-            cell: (limit) => formatRateLimit(limit.rpd),
-          },
-        ]}
-      />
-      <p className='text-muted-foreground mt-2 text-[11px] leading-relaxed'>
-        {t(
-          'RPM = requests per minute, TPM = tokens per minute, RPD = requests per day. Limits apply per token group.'
-        )}
-      </p>
-    </section>
-  )
 }
 
 // ---------------------------------------------------------------------------
@@ -763,11 +703,10 @@ export function ModelDetailsApi(props: {
   endpointMap: Record<string, { path?: string; method?: string }>
 }) {
   return (
-    <div className='space-y-6'>
+    <div className='model-details-quick-start space-y-6'>
       <CodeSamplesSection model={props.model} endpointMap={props.endpointMap} />
       <AuthSection />
       <SupportedParametersSection model={props.model} />
-      <RateLimitsSection model={props.model} />
     </div>
   )
 }

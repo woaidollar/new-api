@@ -89,6 +89,57 @@ afterEach(() => {
 })
 
 describe('model cards', () => {
+  it('compares both cache durations and the base price once and expands endpoints', async () => {
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ModelDetailsContent
+          model={pricingModel({
+            model_name: 'claude-sonnet-5',
+            billing_mode: 'tiered_expr',
+            billing_expr:
+              'tier("standard", p * 2 + cr * 0.2 + cc * 2.5 + cc1h * 4 + c * 10)',
+            supported_endpoint_types: ['openai', 'anthropic'],
+          })}
+          groupRatio={{ default: 1.65, premium: 0 }}
+          usableGroup={{
+            default: { desc: '', ratio: 1.65 },
+            premium: { desc: '', ratio: 0 },
+          }}
+          endpointMap={{}}
+          autoGroups={[]}
+          priceRate={1}
+          usdExchangeRate={1}
+          tokenUnit='M'
+        />
+      </QueryClientProvider>
+    )
+    const table = within(screen.getByRole('table'))
+    expect(
+      table.getAllByRole('columnheader').map((cell) => cell.textContent)
+    ).toEqual([
+      'Group',
+      'Ratio',
+      'Input',
+      'Output',
+      'Cache Read',
+      'Cache Write (5m)',
+      'Cache Write (1h)',
+    ])
+    const rows = table.getAllByRole('row')
+    expect(rows).toHaveLength(4)
+    expect(
+      within(rows[1])
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent)
+    ).toEqual(['default', '1.65×', '$3.3', '$16.5', '$0.33', '$4.125', '$6.6'])
+    expect(within(rows[2]).getByText('0×')).toBeVisible()
+    expect(within(rows[2]).getAllByText('$0')).toHaveLength(5)
+    expect(within(rows[3]).getByText('Official pricing')).toBeVisible()
+    expect(within(rows[3]).getByText('$2.5')).toBeVisible()
+    expect(screen.getByText('standard')).toBeVisible()
+    expect(screen.queryByText('Supported endpoints (2)')).not.toBeInTheDocument()
+  })
+
   it('keeps model detail tabs full-width and switches the active section', async () => {
     render(
       <QueryClientProvider client={queryClient}>
@@ -476,17 +527,13 @@ describe('model cards', () => {
       />
     )
 
-    const groupButton = screen.getByRole('button', { name: /Groups/ })
-    expect(groupButton).toHaveTextContent('3')
-    expect(groupButton).toHaveTextContent(groups[0])
-    expect(
-      screen.getByText(`Endpoints: ${endpoints.join(', ')}`)
-    ).toHaveAttribute('title', endpoints.join(', '))
+    expect(screen.getByText(groups[0])).toHaveAttribute('title', groups.join(', '))
+    expect(screen.getByText(endpoints.slice(0, 2).join(', '))).toHaveAttribute('title', endpoints.join(', '))
     const tagField = screen.getByRole('group', { name: 'Tags' })
-    expect(within(tagField).getByText('video-generation')).toBeVisible()
-    expect(within(tagField).getByText('+3')).toHaveAttribute(
+    expect(within(tagField).getByText(tags.slice(0, 2).join(', '))).toBeVisible()
+    expect(within(tagField).getByText('+4')).toHaveAttribute(
       'title',
-      tags.slice(3).join(', ')
+      tags.slice(2).join(', ')
     )
     expect(
       within(screen.getByRole('group', { name: 'Pricing' })).getByText(
@@ -784,7 +831,7 @@ describe('model cards', () => {
     expect(screen.getByText(expression)).toBeVisible()
   })
 
-  it('opens the same model from details and group prices', async () => {
+  it('opens the model from details', async () => {
     const onModelClick = vi.fn()
     render(
       <QueryClientProvider client={queryClient}>
@@ -793,8 +840,7 @@ describe('model cards', () => {
     )
     const user = userEvent.setup()
     await user.click(screen.getByRole('button', { name: 'Details' }))
-    await user.click(screen.getByRole('button', { name: /Groups/ }))
-    expect(onModelClick).toHaveBeenCalledTimes(2)
+    expect(onModelClick).toHaveBeenCalledTimes(1)
     expect(onModelClick).toHaveBeenLastCalledWith('example-model')
   })
 
@@ -1041,4 +1087,32 @@ it('does not present legacy ratios as expression pricing', () => {
   )
   expect(screen.queryByLabelText('Pricing Ratios')).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Details' })).toBeEnabled()
+})
+
+it('merges group and ratio cells across pricing tiers', () => {
+  render(
+    <QueryClientProvider client={queryClient}>
+      <ModelDetailsContent
+        model={pricingModel({
+          billing_mode: 'tiered_expr',
+          billing_expr:
+            'len <= 100000 ? tier("short", p * 2 + c * 10) : tier("long", p * 4 + c * 20)',
+        })}
+        groupRatio={{ default: 1.65 }}
+        usableGroup={{ default: { desc: '', ratio: 1.65 } }}
+        endpointMap={{}}
+        autoGroups={[]}
+        priceRate={1}
+        usdExchangeRate={1}
+        tokenUnit='M'
+      />
+    </QueryClientProvider>
+  )
+  const table = screen.getByRole('table')
+  expect(within(table).getByText('default')).toHaveAttribute('rowspan', '2')
+  expect(within(table).getByText('1.65×')).toHaveAttribute('rowspan', '2')
+  expect(within(table).getByText('Official pricing')).toHaveAttribute(
+    'rowspan',
+    '2'
+  )
 })

@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / 100万トークン",
+    "Model capabilities": "モデルの機能",
+    "Price details": "料金の詳細",
+    "View all {{count}} tiers": "全 {{count}} 段階を表示",
+    "Time pricing": "時間帯別",
+    "No charge": "無料",
     "Welcome, {{username}}": "ようこそ、{{username}} さん",
     "Last {{days}} days": "過去{{days}}日間",
     "No records match your filters": "条件に一致する記録はありません",
@@ -58,6 +64,7 @@
     "Go to wallet": "ウォレットへ",
     "Last 24h": "過去24時間",
     "Estimated time left": "利用可能期間の目安",
+    "Official pricing": "公式価格",
     "Official price": "公式価格",
     "Groups and pricing": "グループと料金",
     "All time": "終日",

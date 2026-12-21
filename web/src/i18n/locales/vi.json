@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / triệu token",
+    "Model capabilities": "Khả năng của mô hình",
+    "Price details": "Chi tiết giá",
+    "View all {{count}} tiers": "Xem tất cả {{count}} mức",
+    "Time pricing": "Theo giờ",
+    "No charge": "Miễn phí",
     "Welcome, {{username}}": "Chào mừng, {{username}}",
     "Last {{days}} days": "{{days}} ngày qua",
     "No records match your filters": "Không có bản ghi phù hợp với bộ lọc",
@@ -58,6 +64,7 @@
     "Go to wallet": "Mở ví",
     "Last 24h": "24 giờ qua",
     "Estimated time left": "Thời gian còn lại dự kiến",
+    "Official pricing": "Giá chính thức",
     "Official price": "Giá chính thức",
     "Groups and pricing": "Nhóm và giá",
     "All time": "Cả ngày",

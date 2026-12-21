@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / million tokens",
+    "Model capabilities": "Model capabilities",
+    "Price details": "Price details",
+    "View all {{count}} tiers": "View all {{count}} tiers",
+    "Time pricing": "Time pricing",
+    "No charge": "No charge",
     "Welcome, {{username}}": "Welcome, {{username}}",
     "Last {{days}} days": "Last {{days}} days",
     "No records match your filters": "No records match your filters",
@@ -77,6 +83,7 @@
     "Groups and pricing": "Groups and pricing",
     "Select a group to see prices for its models.": "Select a group to view the prices of its models.",
     "Group price": "Group price",
+    "Official pricing": "Official pricing",
     "Official price": "Official price",
     "Official reference": "Official price reference",
     "Channel benchmark": "Channel benchmark",

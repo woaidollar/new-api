@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / 百萬 Tokens",
+    "Model capabilities": "模型能力",
+    "Price details": "價格詳情",
+    "View all {{count}} tiers": "查看全部 {{count}} 級",
+    "Time pricing": "分時",
+    "No charge": "免費",
     "Welcome, {{username}}": "歡迎你，{{username}}",
     "Last {{days}} days": "近{{days}}天",
     "No records match your filters": "沒有符合篩選條件的記錄",
@@ -77,6 +83,7 @@
     "Groups and pricing": "分組與價格",
     "Select a group to see prices for its models.": "選擇分組後，查看該分組下模型的人民幣價格。",
     "Group price": "分組價格",
+    "Official pricing": "官方價格",
     "Official price": "官方定價",
     "Official reference": "官方價格參考",
     "Channel benchmark": "渠道基準價",

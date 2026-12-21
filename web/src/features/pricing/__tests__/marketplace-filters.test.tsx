@@ -16,6 +16,8 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { readFileSync } from 'node:fs'
+
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
   createMemoryHistory,
@@ -134,28 +136,50 @@ async function mount(includeGptContextModel = false) {
   await screen.findAllByText('text-model')
 }
 
-test('starts on text models and filters the model list by the selected category', async () => {
+test('switches views without resetting the vendor or pricing group', async () => {
   await mount()
-  expect(screen.getByRole('tab', { name: 'General model' })).toHaveAttribute(
-    'aria-selected',
-    'true'
-  )
-  expect(screen.getAllByText('text-model').length).toBeGreaterThan(0)
-  expect(screen.queryAllByText('image-model')).toHaveLength(0)
-  const textGroups = screen.getByLabelText('Groups').querySelectorAll('button')
-  expect(textGroups).toHaveLength(2)
+  const user = userEvent.setup()
+  const view = screen.getByRole('group', { name: 'View mode' })
   expect(
-    [...textGroups].map((button) => button.textContent).join(' ')
-  ).toContain('priority')
+    within(view).getByRole('button', { name: 'Card view' })
+  ).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: /priority/ }))
+  await user.click(within(view).getByRole('button', { name: 'Table view' }))
+  await user.click(within(view).getByRole('button', { name: 'Card view' }))
+  expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  expect(
+    screen.getByRole('article', { name: 'other-text-model' })
+  ).toBeVisible()
+  expect(screen.getByText('Priority description')).toBeVisible()
+  await user.click(screen.getByRole('button', { name: /Vendor B/ }))
+  expect(screen.getByRole('article', { name: 'image-model' })).toBeVisible()
+  expect(
+    within(view).getByRole('button', { name: 'Card view' })
+  ).toHaveAttribute('aria-pressed', 'true')
+  await user.click(within(view).getByRole('button', { name: 'Table view' }))
+  expect(
+    within(screen.getByRole('table')).getByText('image-model')
+  ).toBeVisible()
+  expect(screen.getByText('Image description')).toBeVisible()
+})
 
-  await userEvent
-    .setup()
-    .click(screen.getByRole('tab', { name: 'Image model' }))
-  expect(screen.getAllByText('text-model').length).toBeGreaterThan(0)
-  expect(screen.queryAllByText('other-text-model')).toHaveLength(0)
-  const imageGroups = screen.getByLabelText('Groups').querySelectorAll('button')
-  expect(imageGroups).toHaveLength(1)
-  expect(imageGroups[0]).toHaveTextContent('image-generation')
+test('card context selection updates only that model and keeps the table selection', async () => {
+  await mount(true)
+  const user = userEvent.setup()
+  expect(
+    screen.queryByRole('group', { name: 'Context length' })
+  ).not.toBeInTheDocument()
+  const card = within(screen.getByRole('article', { name: 'gpt-5.6-astra' }))
+  expect(card.getByText(/\$0\.96/)).toBeVisible()
+  const selector = card.getByRole('combobox', { name: /Context length/ })
+  await user.click(selector)
+  await user.click(await screen.findByRole('option', { name: /> 272,000/ }))
+  expect(card.getByText(/\$1\.92/)).toBeVisible()
+  expect(card.queryByText(/\$0\.96/)).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
+  expect(
+    within(screen.getByRole('table')).getByText('Official price $0.96')
+  ).toBeVisible()
 })
 
 test('shows selected vendor groups with group prices and no price mode switch', async () => {
@@ -163,7 +187,7 @@ test('shows selected vendor groups with group prices and no price mode switch', 
   const groupButtons = screen
     .getByLabelText('Groups')
     .querySelectorAll('button')
-  expect(groupButtons).toHaveLength(2)
+  expect(groupButtons).toHaveLength(3)
   expect(
     [...groupButtons].map((button) => button.textContent).join(' ')
   ).toContain('0.5×')
@@ -172,6 +196,7 @@ test('shows selected vendor groups with group prices and no price mode switch', 
   expect(
     screen.queryByRole('group', { name: 'Price display' })
   ).not.toBeInTheDocument()
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Table view' }))
   expect(within(screen.getByRole('table')).getByText('Model ID')).toBeVisible()
   expect(
     within(screen.getByRole('table')).getAllByText(/Official price/).length
@@ -181,6 +206,7 @@ test('shows selected vendor groups with group prices and no price mode switch', 
 test('shows the context selector only for GPT context tiers and switches one-row prices', async () => {
   await mount(true)
   const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: 'Table view' }))
   const selector = screen.getByRole('group', { name: 'Context length' })
   const table = screen.getByRole('table')
 
@@ -200,4 +226,34 @@ test('shows the context selector only for GPT context tiers and switches one-row
   )
   expect(within(table).getAllByRole('row')).toHaveLength(3)
   expect(within(table).getByText('Official price $1.92')).toBeVisible()
+})
+
+test('the view control wraps as a unit with a dashed divider and only the table scrolls horizontally', async () => {
+  await mount()
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Table view' }))
+  const style = document.createElement('style')
+  style.textContent = readFileSync('src/styles/pricing-catalog.css', 'utf8')
+  document.head.append(style)
+  try {
+    const view = screen.getByRole('group', { name: 'View mode' })
+    const toolbar = view.closest('.plaza-group-description')
+    const controls = view.closest('.plaza-view-controls')
+    const description = screen
+      .getByText('Default description')
+      .closest('.plaza-group-description-copy')
+    const scroller = screen.getByRole('table').closest('.plaza-table-scroll')
+    if (!toolbar || !controls || !description || !scroller) {
+      throw new Error('Missing pricing layout')
+    }
+    expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
+    expect(getComputedStyle(toolbar).overflow).toBe('clip')
+    expect(getComputedStyle(description).flexBasis).toBe('max-content')
+    expect(getComputedStyle(controls).flexShrink).toBe('0')
+    expect(getComputedStyle(scroller).overflowX).toBe('auto')
+    expect(style.textContent).toMatch(
+      /\.plaza-group-description-copy \+ \.plaza-view-controls::before\s*\{[^}]*border-top: 1px dashed/
+    )
+  } finally {
+    style.remove()
+  }
 })

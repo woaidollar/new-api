@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / 百万 Tokens",
+    "Model capabilities": "模型能力",
+    "Price details": "价格详情",
+    "View all {{count}} tiers": "查看全部 {{count}} 档",
+    "Time pricing": "分时",
+    "No charge": "免费",
     "Welcome, {{username}}": "欢迎你，{{username}}",
     "Last {{days}} days": "近{{days}}天",
     "No records match your filters": "没有符合筛选条件的记录",
@@ -77,6 +83,7 @@
     "Groups and pricing": "分组与价格",
     "Select a group to see prices for its models.": "选择分组后，查看该分组下模型的人民币价格。",
     "Group price": "分组价格",
+    "Official pricing": "官方价格",
     "Official price": "官方定价",
     "Official reference": "官方价格参考",
     "Channel benchmark": "渠道基准价",

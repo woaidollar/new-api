@@ -29,6 +29,8 @@ import type {
 import {
   splitBillingExprAndRequestRules,
   type ParsedTaskTier,
+  type ParsedTier,
+  type TierCondition,
   type TaskTierCondition,
 } from './billing-expr'
 import { formatBillingCondition } from './billing-expression/condition-display'
@@ -138,4 +140,63 @@ export function pricingDisplayFallbackKey(
   return missingUsageMetadata
     ? 'Task usage metadata is unavailable. Pricing details cannot be displayed.'
     : 'This expression cannot be expanded into a price table. View the original expression below.'
+}
+
+const VAR_LABELS: Record<string, string> = {
+  p: 'Input',
+  c: 'Output',
+  len: 'Full input length',
+}
+const OP_LABELS: Record<string, string> = {
+  '<': '<',
+  '<=': '≤',
+  '>': '>',
+  '>=': '≥',
+}
+function formatTokenHint(value: string | number): string {
+  const n = Number(value)
+  if (!Number.isFinite(n) || n === 0) return ''
+  if (n >= 1_000_000) {
+    return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`
+  }
+  if (n >= 1000) {
+    return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}K`
+  }
+  return String(n)
+}
+
+function formatConditionSummary(
+  conditions: TierCondition[],
+  t: (key: string) => string
+): string {
+  return conditions
+    .map((c) => {
+      const varLabel = t(VAR_LABELS[c.var] || c.var)
+      const hint = formatTokenHint(c.value)
+      return `${varLabel} ${OP_LABELS[c.op] || c.op} ${hint || c.value}`
+    })
+    .filter(Boolean)
+    .join(' && ')
+}
+
+export function formatBreakdownConditionSummary(
+  tier: ParsedTier | ParsedTaskTier,
+  t: (key: string) => string,
+  schema: BillingUsageSchema | undefined,
+  language: string,
+  tierCount: number
+): string {
+  if (!('unitPrices' in tier)) {
+    if (tier.conditionText) {
+      return (
+        formatBillingCondition(tier.conditionText, t, language) ??
+        t(tier.conditionText)
+      )
+    }
+    return formatConditionSummary(tier.conditions, t)
+  }
+  return (
+    taskTierConditions(tier as ParsedTaskTier, schema, language, t) ||
+    t(tierCount > 1 ? 'Other cases' : 'All requests')
+  )
 }

@@ -16,10 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Info } from 'lucide-react'
+import { Info, LayoutGrid, List } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import {
+  DataTableViewModeToggle,
+  useDataTableViewMode,
+} from '@/components/data-table'
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
 import { Button } from '@/components/ui/button'
@@ -27,12 +31,19 @@ import { useGroupLabel } from '@/hooks/use-group-label'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { resolveLocalizedDescription } from '@/lib/localized-description'
 
-import { ModelDetailsDrawer } from './components'
-import { MarketplacePricingTable } from './components/marketplace-pricing-table'
+import { ModelDetailsDialog } from './components'
+import { MarketplacePricingCard } from './components/marketplace-pricing-card'
+import {
+  MarketplaceBillingPeriodSwitch,
+  MarketplacePricingTable,
+  type MarketplaceBillingPeriod,
+} from './components/marketplace-pricing-table'
 import { usePricingData } from './hooks/use-pricing-data'
 import {
+  formatContextLength,
   getMarketplaceContextLengthThresholds,
   getMarketplaceDiscountInZhe,
+  getMarketplacePricingRows,
   getMarketplaceSavingsPercent,
   supportsMarketplaceContextTierSwitch,
   type MarketplaceContextTier,
@@ -48,21 +59,14 @@ const VENDOR_ORDER = [
   'deepseek',
 ]
 
-function formatContextLength(length: number): string {
-  if (length >= 1_000_000) {
-    const millions = length / 1_000_000
-    return `${Number(millions.toFixed(millions % 1 === 0 ? 0 : 1))}M`
-  }
-  const thousands = length / 1_000
-  return `${Number(thousands.toFixed(thousands % 1 === 0 ? 0 : 1))}K`
-}
-
 export function Pricing() {
   const { t, i18n } = useTranslation()
   const groupLabel = useGroupLabel()
   const pricing = usePricingData()
+  const [viewMode, setViewMode] = useDataTableViewMode({ defaultMode: 'card' })
   const [selectedVendor, setSelectedVendor] = useState<string | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
+  const [period, setPeriod] = useState<MarketplaceBillingPeriod>('off_peak')
   const [contextTier, setContextTier] =
     useState<MarketplaceContextTier>('short')
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
@@ -92,10 +96,7 @@ export function Pricing() {
       pricing.models.filter((model) => model.vendor_id === activeVendor?.id),
     [activeVendor?.id, pricing.models]
   )
-  const groups = useMemo(
-    () => getGroupsForModels(vendorModels),
-    [vendorModels]
-  )
+  const groups = useMemo(() => getGroupsForModels(vendorModels), [vendorModels])
   const activeGroup =
     groups.find((group) => group === selectedGroup) ?? groups[0]
   const groupModels = activeGroup
@@ -117,13 +118,13 @@ export function Pricing() {
         i18n.resolvedLanguage || i18n.language
       )
     : ''
-  const contextTierModels = groupModels
+  const contextTierModels = (viewMode === 'table' ? groupModels : [])
     .filter(supportsMarketplaceContextTierSwitch)
     .map((model) => ({
       model,
       thresholds: getMarketplaceContextLengthThresholds(model),
     }))
-    .filter(({ thresholds }) => thresholds.length > 0)
+    .filter(({ thresholds }) => thresholds.length === 1)
   const contextThresholdCounts = new Map<number, number>()
   for (const { thresholds } of contextTierModels) {
     for (const threshold of thresholds) {
@@ -136,9 +137,23 @@ export function Pricing() {
   const contextThreshold = [...contextThresholdCounts.entries()].sort(
     (a, b) => b[1] - a[1] || b[0] - a[0]
   )[0]?.[0]
-  const contextTierModelNames = contextTierModels.map(
-    ({ model }) => model.model_name
-  )
+  const contextTierModelNames = contextTierModels
+    .filter(({ thresholds }) => thresholds[0] === contextThreshold)
+    .map(({ model }) => model.model_name)
+
+  const showPeriodSwitch =
+    viewMode === 'table' &&
+    groupModels.some((model) => {
+      const rows = getMarketplacePricingRows(
+        model,
+        groupRatio,
+        pricing.priceRate,
+        pricing.usdExchangeRate
+      )
+      return (['off_peak', 'peak'] as const).every((kind) =>
+        rows.some((row) => row.isTimePricing && row.periodKind === kind)
+      )
+    })
 
   return (
     <PublicLayout
@@ -303,7 +318,7 @@ export function Pricing() {
                         })}
                       </div>
 
-                      {(groupDescription || contextThreshold !== undefined) && (
+                      {groupModels.length > 0 && (
                         <div className='plaza-group-description'>
                           {groupDescription && (
                             <div className='plaza-group-description-copy'>
@@ -317,44 +332,79 @@ export function Pricing() {
                               </span>
                             </div>
                           )}
-                          {contextThreshold !== undefined && (
-                            <div
-                              className='plaza-context-switch'
-                              role='group'
-                              aria-label={t('Context length')}
-                            >
-                              <span>{t('Context length')}</span>
-                              <div>
-                                <Button
-                                  type='button'
-                                  variant='ghost'
-                                  aria-pressed={contextTier === 'short'}
-                                  onClick={() => setContextTier('short')}
-                                >
-                                  {t('≤ {{length}}', {
-                                    length:
-                                      formatContextLength(contextThreshold),
-                                  })}
-                                </Button>
-                                <Button
-                                  type='button'
-                                  variant='ghost'
-                                  aria-pressed={contextTier === 'long'}
-                                  onClick={() => setContextTier('long')}
-                                >
-                                  {t('> {{length}}', {
-                                    length:
-                                      formatContextLength(contextThreshold),
-                                  })}
-                                </Button>
+                          <div className='plaza-view-controls'>
+                            <DataTableViewModeToggle
+                              className='plaza-view-toggle'
+                              icons={{ card: LayoutGrid, table: List }}
+                              value={viewMode}
+                              onChange={setViewMode}
+                            />
+                            {showPeriodSwitch && (
+                              <MarketplaceBillingPeriodSwitch
+                                period={period}
+                                onChange={setPeriod}
+                              />
+                            )}
+                            {contextThreshold !== undefined && (
+                              <div
+                                className='plaza-context-switch'
+                                role='group'
+                                aria-label={t('Context length')}
+                              >
+                                <span>{t('Context length')}</span>
+                                <div>
+                                  <Button
+                                    type='button'
+                                    variant='ghost'
+                                    aria-pressed={contextTier === 'short'}
+                                    onClick={() => setContextTier('short')}
+                                  >
+                                    {t('≤ {{length}}', {
+                                      length:
+                                        formatContextLength(contextThreshold),
+                                    })}
+                                  </Button>
+                                  <Button
+                                    type='button'
+                                    variant='ghost'
+                                    aria-pressed={contextTier === 'long'}
+                                    onClick={() => setContextTier('long')}
+                                  >
+                                    {t('> {{length}}', {
+                                      length:
+                                        formatContextLength(contextThreshold),
+                                    })}
+                                  </Button>
+                                </div>
                               </div>
-                            </div>
-                          )}
+                            )}
+                          </div>
                         </div>
                       )}
 
-                      {groupModels.length > 0 ? (
+                      {groupModels.length === 0 && (
+                        <p className='plaza-empty-inline'>
+                          {t('No models are available in this group.')}
+                        </p>
+                      )}
+                      {groupModels.length > 0 && viewMode === 'card' && (
+                        <div className='plaza-price-cards'>
+                          {groupModels.map((model) => (
+                            <MarketplacePricingCard
+                              key={model.model_name}
+                              model={model}
+                              selectedGroup={activeGroup}
+                              groupRatio={groupRatio}
+                              priceRate={pricing.priceRate}
+                              usdExchangeRate={pricing.usdExchangeRate}
+                              onModelClick={setSelectedModelName}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      {groupModels.length > 0 && viewMode === 'table' && (
                         <MarketplacePricingTable
+                          selectedGroup={activeGroup}
                           models={groupModels}
                           groupRatio={groupRatio}
                           priceRate={pricing.priceRate}
@@ -362,14 +412,11 @@ export function Pricing() {
                           benchmarkUsdExchangeRate={
                             pricing.benchmarkUsdExchangeRate
                           }
+                          period={period}
                           contextTier={contextTier}
                           contextTierModelNames={contextTierModelNames}
                           onModelClick={setSelectedModelName}
                         />
-                      ) : (
-                        <p className='plaza-empty-inline'>
-                          {t('No models are available in this group.')}
-                        </p>
                       )}
                     </>
                   ) : (
@@ -383,7 +430,7 @@ export function Pricing() {
           </main>
 
           {selectedModel && (
-            <ModelDetailsDrawer
+            <ModelDetailsDialog
               open
               onOpenChange={(open) => {
                 if (!open) setSelectedModelName(null)

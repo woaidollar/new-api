@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / million de tokens",
+    "Model capabilities": "Capacités du modèle",
+    "Price details": "Détail des prix",
+    "View all {{count}} tiers": "Voir les {{count}} paliers",
+    "Time pricing": "Tarif horaire",
+    "No charge": "Gratuit",
     "Welcome, {{username}}": "Bienvenue, {{username}}",
     "Last {{days}} days": "{{days}} derniers jours",
     "No records match your filters": "Aucun résultat pour ces filtres",
@@ -58,6 +64,7 @@
     "Go to wallet": "Accéder au portefeuille",
     "Last 24h": "Dernières 24 h",
     "Estimated time left": "Autonomie estimée",
+    "Official pricing": "Tarification officielle",
     "Official price": "Prix officiel",
     "Groups and pricing": "Groupes et tarifs",
     "All time": "Toute la journée",

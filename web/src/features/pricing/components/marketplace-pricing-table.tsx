@@ -16,22 +16,21 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, Copy } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
 
-import { Badge } from '@/components/ui/badge'
+import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 import {
+  formatContextLength,
   getMarketplacePricingRows,
   type MarketplaceContextTier,
   type MarketplacePriceField,
   type MarketplacePricingRow,
 } from '../lib/marketplace-prices'
 import type { PricingModel } from '../types'
+import { ModelPriceCell } from './model-price-cell'
 
 type MarketplacePricingTableProps = {
   models: PricingModel[]
@@ -39,6 +38,8 @@ type MarketplacePricingTableProps = {
   priceRate: number
   usdExchangeRate: number
   benchmarkUsdExchangeRate: number
+  selectedGroup?: string
+  period?: MarketplaceBillingPeriod
   contextTier?: MarketplaceContextTier
   contextTierModelNames?: string[]
   onModelClick?: (modelName: string) => void
@@ -48,6 +49,8 @@ const PRICE_COLUMNS: Array<{
   field: MarketplacePriceField
   title: string
 }> = [
+  { field: 'requestPrice', title: 'Price per request' },
+  { field: 'imagePrice', title: 'Price per image' },
   { field: 'inputPrice', title: 'Input price' },
   { field: 'outputPrice', title: 'Output price' },
   { field: 'cacheReadPrice', title: 'Cache Read' },
@@ -55,24 +58,6 @@ const PRICE_COLUMNS: Array<{
   { field: 'cacheCreate1hPrice', title: 'Cache Write (1h)' },
   { field: 'cacheCreate12hPrice', title: 'Cache Write (12h)' },
 ]
-
-function tierPeriodLabel(
-  label: string | undefined,
-  t: (key: string) => string
-) {
-  const normalized = label?.trim().toLowerCase().replaceAll('-', '_')
-  if (normalized === 'peak' || normalized === 'high_peak') {
-    return t('Peak period')
-  }
-  if (
-    normalized === 'off_peak' ||
-    normalized === 'idle' ||
-    normalized === 'offpeak'
-  ) {
-    return t('Off-peak period')
-  }
-  return label ? t(label) : t('All time')
-}
 
 function getPricingRowKey(row: MarketplacePricingRow) {
   const prices = Object.entries(row.prices)
@@ -93,17 +78,15 @@ function getPricingRowKey(row: MarketplacePricingRow) {
   ].join(':')
 }
 
-function formatContextLength(length: number): string {
-  if (length >= 1_000_000) {
-    const millions = length / 1_000_000
-    return `${Number(millions.toFixed(millions % 1 === 0 ? 0 : 1))}M`
-  }
-  const thousands = length / 1_000
-  return `${Number(thousands.toFixed(thousands % 1 === 0 ? 0 : 1))}K`
-}
-
-function PriceValue(props: { groupPrice?: string; benchmarkPrice?: string }) {
+function PriceValue(props: {
+  field?: MarketplacePriceField
+  groupPrice?: string
+  benchmarkPrice?: string
+}) {
   const { t } = useTranslation()
+  let unit = '1M tokens'
+  if (props.field === 'requestPrice') unit = 'request'
+  if (props.field === 'imagePrice') unit = 'image'
   const primary = props.groupPrice
   const reference = props.benchmarkPrice
 
@@ -112,7 +95,7 @@ function PriceValue(props: { groupPrice?: string; benchmarkPrice?: string }) {
   return (
     <span className='plaza-price-value'>
       <span className='plaza-price-primary'>{primary}</span>
-      <span className='plaza-price-unit'>/ {t('1M tokens')}</span>
+      <span className='plaza-price-unit'>/ {t(unit)}</span>
       {reference && (
         <span className='plaza-price-reference'>
           {t('Official price')} {reference}
@@ -122,16 +105,17 @@ function PriceValue(props: { groupPrice?: string; benchmarkPrice?: string }) {
   )
 }
 
+export type MarketplaceBillingPeriod = 'off_peak' | 'peak'
+
 export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
   const { t } = useTranslation()
-  const [copiedModel, setCopiedModel] = useState<string | null>(null)
-  const models = props.models.map((model) => {
-    let modelContextTier: MarketplaceContextTier = 'short'
-    if (props.contextTierModelNames?.includes(model.model_name)) {
-      modelContextTier = props.contextTier ?? 'short'
-    } else if (/anthropic/i.test(model.vendor_name ?? '')) {
-      modelContextTier = 'all'
-    }
+  const period = props.period ?? 'off_peak'
+  const allModels = props.models.map((model) => {
+    const modelContextTier = props.contextTierModelNames?.includes(
+      model.model_name
+    )
+      ? (props.contextTier ?? 'short')
+      : 'all'
     return {
       model,
       rows: getMarketplacePricingRows(
@@ -143,29 +127,44 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
       ),
     }
   })
+  const hasPeriodSwitch = allModels.some(({ rows }) =>
+    (['off_peak', 'peak'] as const).every((kind) =>
+      rows.some((row) => row.isTimePricing && row.periodKind === kind)
+    )
+  )
+  const models = allModels.map(({ model, rows }) => ({
+    model,
+    rows:
+      hasPeriodSwitch &&
+      rows.some((row) => row.periodKind === 'peak') &&
+      rows.some((row) => row.periodKind === 'off_peak')
+        ? rows.filter(
+            (row) =>
+              !row.isTimePricing ||
+              row.periodKind === period ||
+              row.periodKind === 'other'
+          )
+        : rows,
+  }))
   const priceColumns = PRICE_COLUMNS.filter(({ field }) =>
     models.some((item) => item.rows.some((row) => row.prices[field]))
   )
-  const hasTimePricing = models.some((item) =>
-    item.rows.some((row) => row.isTimePricing)
+  const writeLabels = new Set(
+    models.flatMap(({ rows }) =>
+      rows.flatMap(({ prices }) =>
+        prices.cacheCreatePrice
+          ? [prices.cacheCreatePrice.shortLabel ?? 'Cache write']
+          : []
+      )
+    )
   )
-  const hasTierColumn = hasTimePricing
+  const writeLabel =
+    writeLabels.size === 1 ? [...writeLabels][0] : 'Cache write'
   const hasContextPricing = models.some((item) =>
     item.rows.some((row) => row.contextConditions?.length)
   )
-  const tableColumnCount = 1 + (hasTierColumn ? 1 : 0) + priceColumns.length
+  const tableColumnCount = 1 + Math.max(1, priceColumns.length)
   const tableColumnWidth = 100 / (tableColumnCount + 0.2)
-  const copyModelId = async (modelName: string) => {
-    try {
-      await navigator.clipboard.writeText(modelName)
-      setCopiedModel(modelName)
-      toast.success(t('Copied'))
-      window.setTimeout(() => setCopiedModel(null), 1200)
-    } catch {
-      toast.error(t('Copy failed'))
-    }
-  }
-
   const renderModelId = (model: PricingModel) => (
     <span className='plaza-model-id'>
       {props.onModelClick ? (
@@ -179,20 +178,13 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
       ) : (
         model.model_name
       )}
-      <Button
-        type='button'
-        variant='ghost'
-        size='icon-xs'
+      <CopyButton
+        value={model.model_name}
+        className='size-6'
+        iconClassName='size-3.5 stroke-[1.5]'
         aria-label={`${t('Copy')} ${model.model_name}`}
-        title={t('Copy model ID')}
-        onClick={() => void copyModelId(model.model_name)}
-      >
-        {copiedModel === model.model_name ? (
-          <Check aria-hidden='true' />
-        ) : (
-          <Copy aria-hidden='true' />
-        )}
-      </Button>
+        tooltip={t('Copy model ID')}
+      />
     </span>
   )
 
@@ -220,25 +212,11 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
     )
   }
 
-  const renderPeriod = (row: MarketplacePricingRow) => {
-    const label = tierPeriodLabel(row.periodLabel, t)
-    return (
-      <Badge
-        variant='secondary'
-        className='plaza-period-badge'
-        data-period-kind={row.periodKind ?? 'all'}
-      >
-        {label}
-      </Badge>
-    )
-  }
-
   return (
     <div className='plaza-table-scroll'>
       <table
         className={cn(
           'plaza-pricing-table',
-          hasTierColumn && 'plaza-pricing-table-time',
           hasContextPricing && 'plaza-pricing-table-context'
         )}
       >
@@ -255,14 +233,14 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
         <thead>
           <tr>
             <th scope='col'>{t('Model ID')}</th>
-            {hasTierColumn && (
-              <th scope='col' className='plaza-billing-period'>
-                {t('Billing period')}
-              </th>
-            )}
+            {priceColumns.length === 0 && <th scope='col'>{t('Price')}</th>}
             {priceColumns.map((column) => (
               <th key={column.field} scope='col'>
-                {t(column.title)}
+                {t(
+                  column.field === 'cacheCreatePrice'
+                    ? writeLabel
+                    : column.title
+                )}
               </th>
             ))}
           </tr>
@@ -300,7 +278,7 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
               }
               return (
                 <tr
-                  key={`${model.id}-${getPricingRowKey(row)}`}
+                  key={`${model.model_name}-${getPricingRowKey(row)}`}
                   data-period-kind={row.periodKind ?? 'all'}
                   className={cn(
                     rowIndex < rows.length - 1 && 'plaza-pricing-table-subrow',
@@ -310,87 +288,67 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                   )}
                 >
                   {modelCell}
-                  {hasTierColumn && (
-                    <td className='plaza-billing-period'>
-                      {renderPeriod(row)}
+                  {Object.keys(row.prices).length === 0 ? (
+                    <td colSpan={Math.max(1, priceColumns.length)}>
+                      <ModelPriceCell
+                        model={model}
+                        options={{
+                          selectedGroup: props.selectedGroup,
+                          priceRate: props.priceRate,
+                          usdExchangeRate: props.usdExchangeRate,
+                          showRechargePrice: true,
+                          tokenUnit: 'M',
+                        }}
+                        showExpression={false}
+                      />
                     </td>
+                  ) : (
+                    priceColumns.map((column) => (
+                      <td key={column.field}>
+                        <PriceValue {...row.prices[column.field]} />
+                      </td>
+                    ))
                   )}
-                  {priceColumns.map((column) => (
-                    <td key={column.field}>
-                      <PriceValue {...row.prices[column.field]} />
-                    </td>
-                  ))}
                 </tr>
               )
             })
           })}
         </tbody>
       </table>
-      <div className='plaza-mobile-pricing-list'>
-        {models.map(({ model, rows }) => (
-          <article
-            className='plaza-mobile-model'
-            data-tiered-pricing={String(
-              rows.length > 1 || rows.some((row) => row.isTimePricing)
-            )}
-            data-context-pricing={
-              rows.some((row) => row.contextConditions?.length)
-                ? 'true'
-                : 'false'
-            }
-            key={model.id}
-          >
-            {!rows.some((row) => row.contextConditions?.length) && (
-              <header>
-                <span className='plaza-mobile-label'>{t('Model ID')}</span>
-                {renderModelId(model)}
-              </header>
-            )}
-            {rows.map((row) => {
-              const mobilePriceColumns = priceColumns.filter(
-                ({ field }) => row.prices[field]
-              )
-              return (
-                <section
-                  className='plaza-mobile-price-row'
-                  data-period-kind={row.periodKind ?? 'all'}
-                  key={getPricingRowKey(row)}
-                >
-                  {hasTierColumn && (
-                    <div className='plaza-mobile-period'>
-                      {renderPeriod(row)}
-                    </div>
-                  )}
-                  {row.contextConditions?.length ? (
-                    <div className='plaza-mobile-model-context'>
-                      {renderModelId(model)}
-                      {renderContextTier(row)}
-                    </div>
-                  ) : null}
-                  {mobilePriceColumns.length > 0 && (
-                    <div
-                      className='plaza-mobile-price-grid'
-                      data-price-count={mobilePriceColumns.length}
-                    >
-                      {mobilePriceColumns.map((column) => (
-                        <div
-                          className='plaza-mobile-price-item'
-                          key={column.field}
-                        >
-                          <span className='plaza-mobile-label'>
-                            {t(column.title)}
-                          </span>
-                          <PriceValue {...row.prices[column.field]} />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )
-            })}
-          </article>
-        ))}
-      </div>
+    </div>
+  )
+}
+
+export function MarketplaceBillingPeriodSwitch(props: {
+  period: MarketplaceBillingPeriod
+  onChange: (period: MarketplaceBillingPeriod) => void
+}) {
+  const { t } = useTranslation()
+  const { period } = props
+  const setPeriod = props.onChange
+  return (
+    <div
+      className='plaza-table-period-switch'
+      role='group'
+      aria-label={t('Billing period')}
+    >
+      <span>{t('Billing period')}</span>
+      <Button
+        type='button'
+        variant='ghost'
+        aria-pressed={period === 'off_peak'}
+        onClick={() => setPeriod('off_peak')}
+      >
+        {t('Off-peak period')}
+      </Button>
+      <Button
+        type='button'
+        variant='ghost'
+        aria-pressed={period === 'peak'}
+        onClick={() => setPeriod('peak')}
+      >
+        {t('Peak period')}
+      </Button>
     </div>
   )
 }

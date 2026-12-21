@@ -34,6 +34,8 @@ export const DEFAULT_USD_EXCHANGE_RATE = 7
 export type MarketplaceContextTier = 'short' | 'long' | 'all'
 
 export type MarketplacePriceField =
+  | 'requestPrice'
+  | 'imagePrice'
   | 'inputPrice'
   | 'outputPrice'
   | 'cacheCreatePrice'
@@ -43,6 +45,8 @@ export type MarketplacePriceField =
 
 export type MarketplacePriceValue = {
   field: MarketplacePriceField
+  shortLabel?: string
+  isFree: boolean
   groupPrice: string
   benchmarkPrice: string
 }
@@ -53,6 +57,7 @@ export type MarketplacePricingRow = {
   periodKind?: 'peak' | 'off_peak' | 'all' | 'other'
   periodMultiplier?: number
   isTimePricing?: boolean
+  isCurrentPeriod?: boolean
   isContextPricing?: boolean
   contextConditions?: TierCondition[]
   prices: Partial<Record<MarketplacePriceField, MarketplacePriceValue>>
@@ -66,15 +71,6 @@ const MARKETPLACE_PRICE_FIELDS = new Set<MarketplacePriceField>([
   'cacheCreate12hPrice',
   'cacheReadPrice',
 ])
-
-const PERIOD_MULTIPLIER_FIELDS: MarketplacePriceField[] = [
-  'inputPrice',
-  'outputPrice',
-  'cacheReadPrice',
-  'cacheCreatePrice',
-  'cacheCreate1hPrice',
-  'cacheCreate12hPrice',
-]
 
 function getMarketplacePeriodKind(
   label: string | undefined
@@ -91,11 +87,43 @@ function getMarketplacePeriodKind(
   return label ? 'other' : 'all'
 }
 
-function getTierPrice(tier: ParsedTier, field: MarketplacePriceField) {
-  const value = tier[field]
-  return typeof value === 'number' && Number.isFinite(value) && value > 0
-    ? value
-    : undefined
+export function tierPeriodLabel(
+  label: string | undefined,
+  t: (key: string) => string
+) {
+  const kind = getMarketplacePeriodKind(label)
+  if (kind === 'peak') return t('Peak period')
+  if (kind === 'off_peak') return t('Off-peak period')
+  return label || t('All time')
+}
+
+// A single badge multiplier is meaningful only when every priced field scales alike.
+function getPeriodMultiplier(
+  peak: ParsedTier,
+  offPeak: ParsedTier
+): number | undefined {
+  if (peak.billingUnit === 'request' || offPeak.billingUnit === 'request') {
+    if (
+      peak.imageCount !== offPeak.imageCount ||
+      peak.fixedPrice === undefined ||
+      !offPeak.fixedPrice
+    ) {
+      return undefined
+    }
+    return peak.fixedPrice / offPeak.fixedPrice
+  }
+  let multiplier: number | undefined
+  for (const field of MARKETPLACE_PRICE_FIELDS) {
+    const price = peak[field]
+    const base = offPeak[field]
+    if (price === undefined && base === undefined) continue
+    if (typeof price !== 'number' || typeof base !== 'number') return undefined
+    if (base === 0 && price === 0) continue
+    if (base === 0) return undefined
+    multiplier ??= price / base
+    if (Math.abs(price / base - multiplier) > 1e-8) return undefined
+  }
+  return multiplier
 }
 
 export function getMarketplacePriceAmounts(
@@ -134,27 +162,10 @@ export function getMarketplaceDiscountInZhe(
 function getBasePrices(
   model: PricingModel
 ): Partial<Record<MarketplacePriceField, number>> {
-  if (model.quota_type !== QUOTA_TYPE_VALUES.TOKEN) return {}
-
-  const dynamic = getDynamicPricingSummary(model, {
-    tokenUnit: 'M',
-    groupRatioMultiplier: 1,
-    showCurrencySymbol: false,
-  })
-
-  if (dynamic) {
-    if (dynamic.isSpecialExpression || dynamic.isTaskUsage) return {}
-    const values: Partial<Record<MarketplacePriceField, number>> = {}
-    for (const entry of dynamic.entries) {
-      if (
-        entry.unit === 'token' &&
-        MARKETPLACE_PRICE_FIELDS.has(entry.field as MarketplacePriceField) &&
-        values[entry.field as MarketplacePriceField] === undefined
-      ) {
-        values[entry.field as MarketplacePriceField] = entry.value
-      }
-    }
-    return values
+  if (model.quota_type === QUOTA_TYPE_VALUES.REQUEST) {
+    return typeof model.model_price === 'number' && model.model_price >= 0
+      ? { requestPrice: model.model_price }
+      : {}
   }
 
   return {
@@ -180,6 +191,7 @@ function toMarketplacePriceValue(
   )
   return {
     field,
+    isFree: groupPrice === 0,
     groupPrice: formatAmount(groupPrice),
     benchmarkPrice: formatUsdAmount(benchmarkPrice),
   }
@@ -234,12 +246,20 @@ export function getMarketplacePriceValues(
   priceRate: number,
   usdExchangeRate: number
 ): Partial<Record<MarketplacePriceField, MarketplacePriceValue>> {
-  return toMarketplacePriceValues(
-    getBasePrices(model),
+  const rows = getMarketplacePricingRows(
+    model,
     groupRatio,
     priceRate,
     usdExchangeRate
   )
+  return (rows.find((row) => row.isCurrentPeriod) ?? rows[0]).prices
+}
+
+export function formatContextLength(length: number): string {
+  if (length >= 1_000_000 && length % 100_000 === 0) {
+    return `${length / 1_000_000}M`
+  }
+  return length % 1_000 === 0 ? `${length / 1_000}K` : String(length)
 }
 
 export function getMarketplaceContextLengthThresholds(
@@ -261,31 +281,49 @@ export function getMarketplaceContextLengthThresholds(
 export function supportsMarketplaceContextTierSwitch(
   model: PricingModel
 ): boolean {
-  const isOpenAIContextModel = /gpt|chatgpt/i.test(model.model_name)
-  const isSpaceXSIContextModel = /spacex\s*si/i.test(model.vendor_name ?? '')
+  if (
+    !/gpt|chatgpt/i.test(model.model_name) &&
+    !/spacex\s*si/i.test(model.vendor_name ?? '')
+  ) {
+    return false
+  }
+  // The table switch represents just two complementary length ranges.
+  const tiers = getDynamicPricingTiers(model)
+  if (
+    tiers.length !== 2 ||
+    tiers.some((tier) => 'unitPrices' in tier || tier.conditionText)
+  ) {
+    return false
+  }
+  const condition = tiers[0].conditions[0]
   return (
-    (isOpenAIContextModel || isSpaceXSIContextModel) &&
-    getMarketplaceContextLengthThresholds(model).length > 0
+    tiers[0].conditions.length === 1 &&
+    'var' in condition &&
+    condition.var === 'len' &&
+    tiers[1].conditions.length === 0 &&
+    (condition.op === '<=' || condition.op === '>')
   )
 }
 
-function getTierContextConditions(
+export function getTierContextConditions(
   tiers: ParsedTier[],
   tierIndex: number
 ): TierCondition[] {
   const conditions = tiers[tierIndex].conditions.filter(
     (condition) => condition.var === 'len'
   )
-  if (conditions.length > 0) return conditions
+  // Ordered ranges such as <= 8k, <= 32k, fallback inherit a lower bound.
+  const previousContextCondition = tiers[tierIndex - 1]?.conditions.at(-1)
+  if (previousContextCondition?.var !== 'len' || conditions.length > 1) {
+    return conditions
+  }
 
-  const previousContextCondition = tiers
-    .slice(0, tierIndex)
-    .reverse()
-    .flatMap((tier) =>
-      tier.conditions.filter((condition) => condition.var === 'len')
-    )
-    .at(-1)
-  if (!previousContextCondition) return []
+  if (
+    conditions.length &&
+    conditions[0].op[0] !== previousContextCondition.op[0]
+  ) {
+    return conditions
+  }
 
   const inverseOperator: Record<TierCondition['op'], TierCondition['op']> = {
     '<': '>=',
@@ -298,6 +336,7 @@ function getTierContextConditions(
       ...previousContextCondition,
       op: inverseOperator[previousContextCondition.op],
     },
+    ...conditions,
   ]
 }
 
@@ -327,17 +366,18 @@ export function getMarketplacePricingRows(
   groupRatio: number,
   priceRate: number,
   usdExchangeRate: number,
-  contextTier: MarketplaceContextTier = 'all'
+  contextTier: MarketplaceContextTier = 'all',
+  now?: Date
 ): MarketplacePricingRow[] {
   const summary = getDynamicPricingSummary(model, {
     tokenUnit: 'M',
     groupRatioMultiplier: 1,
     showCurrencySymbol: false,
+    now,
   })
-
   const tokenTiers =
-    model.quota_type === QUOTA_TYPE_VALUES.TOKEN
-      ? getDynamicPricingTiers(model).filter(
+    summary && !summary.isTaskUsage
+      ? summary.tiers.filter(
           (tier): tier is ParsedTier => !('unitPrices' in tier)
         )
       : []
@@ -346,12 +386,8 @@ export function getMarketplacePricingRows(
     tokenTiers.some((tier) =>
       tier.conditions.some((condition) => condition.var === 'len')
     )
-  const hasTieredPricing = summary?.isTimePricing || hasContextLengthPricing
-
-  if (hasTieredPricing) {
-    let tiers = tokenTiers.filter(
-      (tier): tier is ParsedTier => tier.billingUnit !== 'request'
-    )
+  if (tokenTiers.length > 0) {
+    let tiers = tokenTiers
     if (
       hasContextLengthPricing &&
       !summary?.isTimePricing &&
@@ -381,57 +417,54 @@ export function getMarketplacePricingRows(
     const offPeakTier = tiers.find(
       (tier) => getMarketplacePeriodKind(tier.label) === 'off_peak'
     )
-    const multiplierField =
-      tiers.length > 1
-        ? PERIOD_MULTIPLIER_FIELDS.find((field) =>
-            tiers.every((tier) => getTierPrice(tier, field) !== undefined)
-          )
-        : undefined
-    const multiplierBaseline = multiplierField
-      ? (offPeakTier ??
-        tiers.reduce((lowest, tier) =>
-          (getTierPrice(tier, multiplierField) ?? Number.POSITIVE_INFINITY) <
-          (getTierPrice(lowest, multiplierField) ?? Number.POSITIVE_INFINITY)
-            ? tier
-            : lowest
-        ))
-      : undefined
-    const baselinePrice =
-      multiplierField && multiplierBaseline
-        ? getTierPrice(multiplierBaseline, multiplierField)
-        : undefined
     const rows = tiers.map((tier, tierIndex) => {
-      const prices: Partial<Record<MarketplacePriceField, number>> = {}
+      const prices: MarketplacePricingRow['prices'] = {}
       for (const entry of getDynamicPriceEntries(tier, {
         tokenUnit: 'M',
         modelName: model.model_name,
         cachePricingMode,
         showCurrencySymbol: false,
       })) {
-        const field = entry.field as MarketplacePriceField
-        if (
-          entry.unit === 'token' &&
-          MARKETPLACE_PRICE_FIELDS.has(field) &&
-          prices[field] === undefined
+        let field = entry.field as MarketplacePriceField
+        if (entry.unit === 'request') field = 'requestPrice'
+        else if (entry.unit === 'image') field = 'imagePrice'
+        else if (
+          entry.unit !== 'token' ||
+          !MARKETPLACE_PRICE_FIELDS.has(field)
         ) {
-          prices[field] = entry.value
+          continue
+        }
+
+        prices[field] = {
+          ...toMarketplacePriceValue(
+            field,
+            entry.value,
+            groupRatio,
+            priceRate,
+            usdExchangeRate
+          ),
+          shortLabel: entry.shortLabel,
         }
       }
       const periodKind = summary?.isTimePricing
         ? getMarketplacePeriodKind(tier.label)
         : 'all'
-      const periodPrice =
-        summary?.isTimePricing && multiplierField && periodKind === 'peak'
-          ? getTierPrice(tier, multiplierField)
+      const multiplier =
+        periodKind === 'peak' && offPeakTier
+          ? getPeriodMultiplier(tier, offPeakTier)
           : undefined
       return {
         periodLabel: tier.label,
         periodCondition: tier.conditionText,
         periodKind,
-        ...(summary?.isTimePricing && periodPrice !== undefined && baselinePrice
-          ? { periodMultiplier: periodPrice / baselinePrice }
+        periodMultiplier: multiplier,
+        ...(summary?.isTimePricing
+          ? {
+              isTimePricing: true,
+              isCurrentPeriod:
+                tier.conditionText === summary.tier?.conditionText,
+            }
           : {}),
-        ...(summary?.isTimePricing ? { isTimePricing: true } : {}),
         ...(hasContextLengthPricing
           ? {
               isContextPricing: true,
@@ -445,12 +478,7 @@ export function getMarketplacePricingRows(
                 : {}),
             }
           : {}),
-        prices: toMarketplacePriceValues(
-          prices,
-          groupRatio,
-          priceRate,
-          usdExchangeRate
-        ),
+        prices,
       }
     })
     if (rows.length > 0) return rows
@@ -459,12 +487,14 @@ export function getMarketplacePricingRows(
   return [
     {
       periodKind: 'all',
-      prices: getMarketplacePriceValues(
-        model,
-        groupRatio,
-        priceRate,
-        usdExchangeRate
-      ),
+      prices: summary
+        ? {}
+        : toMarketplacePriceValues(
+            getBasePrices(model),
+            groupRatio,
+            priceRate,
+            usdExchangeRate
+          ),
     },
   ]
 }

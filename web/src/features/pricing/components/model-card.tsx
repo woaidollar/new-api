@@ -295,8 +295,8 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           <CopyButton
             value={props.model.model_name}
             tooltip={t('Copy model name')}
-            className='size-8 shrink-0'
-            iconClassName='size-4'
+            className='size-7 shrink-0'
+            iconClassName='size-3.5 stroke-[1.5]'
           />
         </CardHeader>
         <CardContent className='marketplace-model-body'>
@@ -397,7 +397,7 @@ export const ModelCard = memo(function ModelCard(props: ModelCardProps) {
           value={props.model.model_name}
           tooltip={t('Copy model name')}
           className='size-7'
-          iconClassName='size-3.5'
+          iconClassName='size-3.5 stroke-[1.5]'
         />
       </CardHeader>
       <CardContent className='flex flex-1 flex-col gap-3'>

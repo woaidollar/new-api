@@ -1,5 +1,11 @@
 {
   "translation": {
+    "{{currency}} / million tokens": "{{currency}} / млн токенов",
+    "Model capabilities": "Возможности модели",
+    "Price details": "Подробнее о ценах",
+    "View all {{count}} tiers": "Все тарифы ({{count}})",
+    "Time pricing": "По времени",
+    "No charge": "Бесплатно",
     "Welcome, {{username}}": "Добро пожаловать, {{username}}",
     "Last {{days}} days": "За {{days}} дн.",
     "No records match your filters": "Нет записей по выбранным фильтрам",
@@ -58,6 +64,7 @@
     "Go to wallet": "Перейти в кошелёк",
     "Last 24h": "За 24 ч",
     "Estimated time left": "Хватит примерно на",
+    "Official pricing": "Официальная цена",
     "Official price": "Официальная цена",
     "Groups and pricing": "Группы и цены",
     "All time": "Весь день",

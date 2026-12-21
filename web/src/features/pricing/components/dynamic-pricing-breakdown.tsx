@@ -43,7 +43,6 @@ import {
   type RequestCondition,
   type RequestRuleGroup,
   type RequestRuleTrace,
-  type TierCondition,
 } from '../lib/billing-expr'
 import { formatBillingCondition } from '../lib/billing-expression/condition-display'
 import { compileBillingExpression } from '../lib/billing-expression/parser'
@@ -61,7 +60,7 @@ import { getTaskPricingDisplayTiers } from '../lib/task-matrix-display'
 import {
   taskPriceLabel,
   taskUsageUnitLabel,
-  taskTierConditions,
+  formatBreakdownConditionSummary,
   pricingDisplayFallbackKey,
 } from '../lib/task-price-display'
 import type { BillingUsageSchema, BillingUsageUnit } from '../types'
@@ -91,6 +90,7 @@ type DynamicPricingBreakdownProps = {
    * icon header and uses the dialog's small text sizes. Defaults to false.
    */
   compact?: boolean
+  rulesOnly?: boolean
   usageSchema?: BillingUsageSchema
   taskPriceOptions?: Pick<
     DynamicPriceOptions,
@@ -129,17 +129,6 @@ function breakdownPriceFieldLabel(
     : t(field.label)
 }
 
-const VAR_LABELS: Record<string, string> = {
-  p: 'Input',
-  c: 'Output',
-  len: 'Full input length',
-}
-const OP_LABELS: Record<string, string> = {
-  '<': '<',
-  '<=': '≤',
-  '>': '>',
-  '>=': '≥',
-}
 const TIME_FUNC_LABELS: Record<string, string> = {
   hour: 'Hour',
   minute: 'Minute',
@@ -148,56 +137,8 @@ const TIME_FUNC_LABELS: Record<string, string> = {
   day: 'Day',
 }
 
-function formatTokenHint(value: string | number): string {
-  const n = Number(value)
-  if (!Number.isFinite(n) || n === 0) return ''
-  if (n >= 1_000_000) {
-    return `${(n / 1_000_000).toFixed(n % 1_000_000 === 0 ? 0 : 1)}M`
-  }
-  if (n >= 1000) {
-    return `${(n / 1000).toFixed(n % 1000 === 0 ? 0 : 1)}K`
-  }
-  return String(n)
-}
-
-function formatConditionSummary(
-  conditions: TierCondition[],
-  t: (key: string) => string
-): string {
-  return conditions
-    .map((c) => {
-      const varLabel = t(VAR_LABELS[c.var] || c.var)
-      const hint = formatTokenHint(c.value)
-      return `${varLabel} ${OP_LABELS[c.op] || c.op} ${hint || c.value}`
-    })
-    .filter(Boolean)
-    .join(' && ')
-}
-
 function isTaskBreakdownTier(tier: BreakdownTier): tier is ParsedTaskTier {
   return 'unitPrices' in tier
-}
-
-function formatBreakdownConditionSummary(
-  tier: BreakdownTier,
-  t: (key: string) => string,
-  schema: BillingUsageSchema | undefined,
-  language: string,
-  tierCount: number
-): string {
-  if (!isTaskBreakdownTier(tier)) {
-    if (tier.conditionText) {
-      return (
-        formatBillingCondition(tier.conditionText, t, language) ??
-        t(tier.conditionText)
-      )
-    }
-    return formatConditionSummary(tier.conditions, t)
-  }
-  return (
-    taskTierConditions(tier, schema, language, t) ||
-    t(tierCount > 1 ? 'Other cases' : 'All requests')
-  )
 }
 
 function formatBreakdownPrice(
@@ -294,6 +235,7 @@ export function DynamicPricingBreakdown({
   requestRules,
   hideCacheColumns = false,
   compact = false,
+  rulesOnly = false,
   usageSchema,
   taskPriceOptions,
   usageFacts,
@@ -485,7 +427,7 @@ export function DynamicPricingBreakdown({
         </div>
       )}
 
-      {hasTiers && (
+      {hasTiers && !rulesOnly && (
         <div className={cn(compact ? cn(hasRules && 'mb-2') : 'mb-3 sm:mb-4')}>
           {!usageSchema && (
             <div

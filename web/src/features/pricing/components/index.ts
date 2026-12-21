@@ -26,6 +26,6 @@ export { SearchBar } from './search-bar'
 export {
   ModelDetails,
   ModelDetailsContent,
-  ModelDetailsDrawer,
+  ModelDetailsDialog,
 } from './model-details'
 export { PricingTable } from './pricing-table'
