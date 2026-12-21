@@ -31,7 +31,6 @@ import {
   type TableEmptyState,
   useDataTable,
 } from '@/components/data-table'
-import { StatusBadge } from '@/components/status-badge'
 import {
   InputGroup,
   InputGroupAddon,
@@ -46,8 +45,9 @@ import { createServerError } from '@/lib/server-error-message'
 import { cn } from '@/lib/utils'
 
 import { getApiKeys, searchApiKeys } from '../api'
-import { API_KEY_STATUS, API_KEY_STATUSES, ERROR_MESSAGES } from '../constants'
+import { API_KEY_STATUS, ERROR_MESSAGES } from '../constants'
 import type { ApiKey } from '../types'
+import { ApiKeyStatusSwitch } from './api-key-status-switch'
 import { ApiKeyQuotaCell } from './api-key-quota-cell'
 import { ApiKeyActivityCell } from './api-key-timestamp-cell'
 import {
@@ -206,7 +206,6 @@ function ApiKeysMobileList({
     <div className='divide-y overflow-hidden'>
       {rows.map((row) => {
         const apiKey = row.original
-        const statusConfig = API_KEY_STATUSES[apiKey.status]
         const groupCell = row
           .getAllCells()
           .find((cell) => cell.column.id === 'group')
@@ -228,14 +227,7 @@ function ApiKeysMobileList({
                   {apiKey.name}
                 </div>
               </div>
-              {statusConfig && (
-                <StatusBadge
-                  label={t(statusConfig.label)}
-                  variant={statusConfig.variant}
-                  copyable={false}
-                  className='shrink-0 px-0 text-xs font-normal'
-                />
-              )}
+              <ApiKeyStatusSwitch apiKey={apiKey} />
             </div>
 
             <div className='flex min-w-0 items-center justify-between gap-2'>

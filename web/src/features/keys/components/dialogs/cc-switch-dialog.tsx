@@ -152,15 +152,15 @@ export function CCSwitchDialog(props: Props) {
       open={props.open}
       onOpenChange={props.onOpenChange}
       title={t('Import to CC Switch')}
-      contentClassName='sm:max-w-md'
+      contentClassName='sm:max-w-md [&_label]:font-normal [&_label]:text-muted-foreground [&_input]:font-normal [&_button]:font-normal'
       contentHeight='auto'
       bodyClassName='space-y-4'
       footer={
         <>
-          <Button variant='outline' onClick={() => props.onOpenChange(false)}>
+          <Button variant='outline' className='text-muted-foreground font-normal' onClick={() => props.onOpenChange(false)}>
             {t('Cancel')}
           </Button>
-          <Button onClick={handleSubmit}>{t('Open CC Switch')}</Button>
+          <Button className='font-normal' onClick={handleSubmit}>{t('Open CC Switch')}</Button>
         </>
       }
     >

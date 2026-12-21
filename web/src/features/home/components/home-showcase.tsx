@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import { sortModels } from '@/features/pricing/lib/filters'
 import { getMarketplaceDiscountInZhe } from '@/features/pricing/lib/marketplace-prices'
 import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
@@ -29,12 +30,6 @@ import { HomeUsageDemo } from './home-usage-demo'
 
 import '../home-showcase.css'
 
-const exampleModels = [
-  'gpt-5.5',
-  'claude-opus-4-8',
-  'gemini-3.1-pro',
-  'deepseek-v4-pro',
-]
 const providerIcons = [
   'OpenAI',
   'Anthropic',
@@ -136,13 +131,20 @@ function ProviderDiagram() {
 function Capabilities() {
   const { t } = useTranslation()
   const { status } = useStatus()
+  const pricing = usePricingData()
+  const models = useMemo(
+    () => sortModels(pricing.models, 'recommended', pricing.modelOrder)
+      .filter((model) => model.enable_groups?.length > 0)
+      .map((model) => model.model_name),
+    [pricing.models, pricing.modelOrder]
+  )
   const [selected, setSelected] = useState('')
   const [query, setQuery] = useState('')
   const matches = selected
-    ? exampleModels
-    : exampleModels.filter((model) =>
+    ? models.slice(0, 4)
+    : models.filter((model) =>
         model.includes(query.trim().toLowerCase())
-      )
+      ).slice(0, 4)
   const docs =
     typeof status?.docs_link === 'string' &&
     /^(https?:\/\/|\/)/i.test(status.docs_link)

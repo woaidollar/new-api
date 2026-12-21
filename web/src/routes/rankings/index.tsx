@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { requestRouteLogin } from '@/features/auth/lib/auth-prompt'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import z from 'zod'
 
@@ -32,7 +33,7 @@ const rankingsSearchSchema = z.object({
 
 export const Route = createFileRoute('/rankings/')({
   validateSearch: rankingsSearchSchema,
-  beforeLoad: async ({ context, location }) => {
+  beforeLoad: async ({ context, location, preload }) => {
     const access = await getModuleAccessForGuard(
       context.queryClient,
       'rankings'
@@ -43,10 +44,7 @@ export const Route = createFileRoute('/rankings/')({
     if (access.requireAuth) {
       const { auth } = useAuthStore.getState()
       if (!auth.user) {
-        throw redirect({
-          to: '/sign-in',
-          search: { redirect: location.href },
-        })
+        throw redirect({ href: requestRouteLogin(location.href, preload) })
       }
     }
   },

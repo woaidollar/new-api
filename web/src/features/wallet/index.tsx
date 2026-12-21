@@ -267,7 +267,7 @@ export function Wallet(props: WalletProps) {
       <SectionPageLayout contentClassName='px-4 pt-6 pb-6 sm:px-6'>
         <SectionPageLayout.Content>
           <div
-            className='mx-auto flex w-full flex-col gap-5'
+            className='wallet-page text-muted-foreground mx-auto flex w-full flex-col gap-5'
             style={{
               fontFamily:
                 '"Public Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',

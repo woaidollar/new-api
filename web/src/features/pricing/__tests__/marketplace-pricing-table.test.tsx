@@ -98,7 +98,7 @@ it('shows Anthropic context-priced models as labeled price subrows', () => {
   expect(
     within(table).queryByRole('columnheader', { name: 'Billing period' })
   ).not.toBeInTheDocument()
-  expect(within(table).getAllByRole('columnheader')).toHaveLength(4)
+  expect(within(table).getAllByRole('columnheader')).toHaveLength(3)
   expect(
     within(rows[1]).getByText((_content, element) =>
       element?.classList.contains('plaza-context-tier') ?? false

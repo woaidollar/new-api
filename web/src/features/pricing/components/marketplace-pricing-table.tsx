@@ -27,7 +27,6 @@ import { cn } from '@/lib/utils'
 
 import {
   getMarketplacePricingRows,
-  getMarketplaceSavingsPercent,
   type MarketplaceContextTier,
   type MarketplacePriceField,
   type MarketplacePricingRow,
@@ -154,7 +153,7 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
   const hasContextPricing = models.some((item) =>
     item.rows.some((row) => row.contextConditions?.length)
   )
-  const tableColumnCount = 1 + (hasTierColumn ? 1 : 0) + priceColumns.length + 1
+  const tableColumnCount = 1 + (hasTierColumn ? 1 : 0) + priceColumns.length
   const tableColumnWidth = 100 / (tableColumnCount + 0.2)
   const copyModelId = async (modelName: string) => {
     try {
@@ -234,32 +233,6 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
     )
   }
 
-  const getSavingsValue = (rows: MarketplacePricingRow[]) => {
-    const hasPrices = rows.some((row) => Object.keys(row.prices).length > 0)
-    const savings = getMarketplaceSavingsPercent(
-      props.groupRatio,
-      props.priceRate,
-      props.benchmarkUsdExchangeRate
-    )
-    if (hasPrices && savings > 0) {
-      return (
-        <span className='plaza-savings'>
-          {t('Save {{percent}}%', { percent: Math.round(savings) })}
-        </span>
-      )
-    }
-    if (hasPrices && savings < 0) {
-      return (
-        <span className='plaza-savings plaza-savings-negative'>
-          {t('{{percent}}% above benchmark', {
-            percent: Math.round(Math.abs(savings)),
-          })}
-        </span>
-      )
-    }
-    return <span className='plaza-price-empty'>—</span>
-  }
-
   return (
     <div className='plaza-table-scroll'>
       <table
@@ -292,7 +265,6 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                 {t(column.title)}
               </th>
             ))}
-            <th scope='col'>{t('Savings')}</th>
           </tr>
         </thead>
         <tbody>
@@ -348,19 +320,6 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                       <PriceValue {...row.prices[column.field]} />
                     </td>
                   ))}
-                  {(modelHasContextPricing || rowIndex === 0) && (
-                    <td
-                      rowSpan={modelHasContextPricing ? undefined : rows.length}
-                      className={cn(
-                        'plaza-pricing-table-savings',
-                        modelIndex === models.length - 1 &&
-                          !modelHasContextPricing &&
-                          'plaza-pricing-table-edge-span'
-                      )}
-                    >
-                      {getSavingsValue(rows)}
-                    </td>
-                  )}
                 </tr>
               )
             })
@@ -429,10 +388,6 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                 </section>
               )
             })}
-            <footer>
-              <span className='plaza-mobile-label'>{t('Savings')}</span>
-              {getSavingsValue(rows)}
-            </footer>
           </article>
         ))}
       </div>

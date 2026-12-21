@@ -21,6 +21,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { FormItem } from '@/components/ui/form'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { cn } from '@/lib/utils'
 
 type SettingsFormGridProps = {
@@ -44,6 +45,7 @@ type SettingsSwitchFieldProps = SettingsSwitchRowProps & {
   description?: ReactNode
   disabled?: boolean
   /** Extra classes for the switch, e.g. a warning color while it is on. */
+  labelled?: boolean
   switchClassName?: string
 }
 
@@ -118,6 +120,7 @@ export function SettingsSwitchField({
   disabled,
   className,
   switchClassName,
+  labelled = false,
   ...props
 }: SettingsSwitchFieldProps) {
   return (
@@ -135,16 +138,27 @@ export function SettingsSwitchField({
           </p>
         ) : null}
       </SettingsSwitchContent>
-      <Switch
-        id={controlId}
-        aria-describedby={
-          controlId && description ? `${controlId}-description` : undefined
-        }
-        checked={checked}
-        onCheckedChange={onCheckedChange}
-        disabled={disabled}
-        className={switchClassName}
-      />
+      {labelled ? (
+        <LabelledSwitch
+          id={controlId}
+          aria-describedby={controlId && description ? `${controlId}-description` : undefined}
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={disabled}
+          className={switchClassName}
+        />
+      ) : (
+        <Switch
+          id={controlId}
+          aria-describedby={
+            controlId && description ? `${controlId}-description` : undefined
+          }
+          checked={checked}
+          onCheckedChange={onCheckedChange}
+          disabled={disabled}
+          className={switchClassName}
+        />
+      )}
     </SettingsSwitchRow>
   )
 }

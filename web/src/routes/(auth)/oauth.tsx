@@ -57,7 +57,7 @@ function OAuthComponent() {
           AuthOperationError.from(error, i18next.t('OAuth failed'))
         )
       }
-      navigate({ to: '/sign-in', replace: true })
+      navigate({ to: '/', replace: true })
     })()
   }, [navigate, search])
 

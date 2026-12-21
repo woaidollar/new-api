@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { ChevronDown, KeyRound, Settings2, WalletCards } from 'lucide-react'
+import { ChevronDown, Settings2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, type SubmitErrorHandler } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
@@ -28,7 +28,6 @@ import { DateTimePicker } from '@/components/datetime-picker'
 import {
   SideDrawerSection,
   SideDrawerSectionHeader,
-  sideDrawerContentClassName,
   sideDrawerFooterClassName,
   sideDrawerFormClassName,
   sideDrawerHeaderClassName,
@@ -52,15 +51,15 @@ import {
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import { Switch } from '@/components/ui/switch'
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { Textarea } from '@/components/ui/textarea'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
 import { useGroupLabel } from '@/hooks/use-group-label'
@@ -379,22 +378,20 @@ export function ApiKeysMutateDrawer({
   const unlimitedQuota = form.watch('unlimited_quota')
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        className={sideDrawerContentClassName(
-          'api-key-drawer max-w-none sm:!max-w-[620px]'
-        )}
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className='api-key-drawer bg-background text-foreground flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[620px]'
       >
-        <SheetHeader className={sideDrawerHeaderClassName()}>
-          <SheetTitle className='text-foreground/85 text-[16px] font-medium'>
+        <DialogHeader className={sideDrawerHeaderClassName()}>
+          <DialogTitle className='text-foreground/85 text-[16px] font-medium'>
             {isUpdate ? t('Update API Key') : t('Create API Key')}
-          </SheetTitle>
-          <SheetDescription className='text-[13px] font-normal'>
+          </DialogTitle>
+          <DialogDescription className='text-[13px] font-normal'>
             {isUpdate
               ? t('Update the API key by providing necessary info.')
               : t('Add a new API key by providing necessary info.')}
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
         <Form {...form}>
           <form
             id='api-key-form'
@@ -403,13 +400,7 @@ export function ApiKeysMutateDrawer({
             inert={!isFormInitialized || isSubmitting ? true : undefined}
             className={sideDrawerFormClassName('gap-5')}
           >
-            <SideDrawerSection>
-              <SideDrawerSectionHeader
-                title={t('Basic Information')}
-                description={t('Set API key basic information')}
-                icon={<KeyRound className='size-4' />}
-                iconTone='info'
-              />
+            <SideDrawerSection className='border-0 pb-0'>
               <FormField
                 control={form.control}
                 name='name'
@@ -513,7 +504,7 @@ export function ApiKeysMutateDrawer({
                         </FormDescription>
                       </div>
                       <FormControl>
-                        <Switch
+                        <LabelledSwitch
                           checked={!!field.value}
                           onCheckedChange={field.onChange}
                         />
@@ -614,13 +605,7 @@ export function ApiKeysMutateDrawer({
               )}
             </SideDrawerSection>
 
-            <SideDrawerSection>
-              <SideDrawerSectionHeader
-                title={t('Quota Settings')}
-                description={t('Set quota amount and limits')}
-                icon={<WalletCards className='size-4' />}
-                iconTone='success'
-              />
+            <div className='flex flex-col gap-4'>
               {!unlimitedQuota && (
                 <FormField
                   control={form.control}
@@ -658,7 +643,7 @@ export function ApiKeysMutateDrawer({
                 control={form.control}
                 name='unlimited_quota'
                 render={({ field }) => (
-                  <FormItem className={sideDrawerSwitchItemClassName()}>
+                  <FormItem className={sideDrawerSwitchItemClassName('border-0')}>
                     <div className='flex flex-col gap-0.5'>
                       <FormLabel className='text-sm'>
                         {t('Unlimited Quota')}
@@ -668,7 +653,7 @@ export function ApiKeysMutateDrawer({
                       </FormDescription>
                     </div>
                     <FormControl>
-                      <Switch
+                      <LabelledSwitch
                         checked={field.value}
                         onCheckedChange={field.onChange}
                       />
@@ -676,7 +661,7 @@ export function ApiKeysMutateDrawer({
                   </FormItem>
                 )}
               />
-            </SideDrawerSection>
+            </div>
 
             <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
               <SideDrawerSection>
@@ -774,7 +759,7 @@ export function ApiKeysMutateDrawer({
                             </FormDescription>
                           </div>
                           <FormControl>
-                            <Switch
+                            <LabelledSwitch
                               checked={field.value}
                               onCheckedChange={field.onChange}
                             />
@@ -788,8 +773,10 @@ export function ApiKeysMutateDrawer({
             </Collapsible>
           </form>
         </Form>
-        <SheetFooter className={sideDrawerFooterClassName()}>
-          <SheetClose
+        <DialogFooter
+          className={cn('m-0 rounded-none', sideDrawerFooterClassName())}
+        >
+          <DialogClose
             render={
               <Button
                 variant='outline'
@@ -798,7 +785,7 @@ export function ApiKeysMutateDrawer({
             }
           >
             {t('Close')}
-          </SheetClose>
+          </DialogClose>
           <Button
             type='button'
             onClick={form.handleSubmit(onSubmit, onInvalid)}
@@ -807,8 +794,8 @@ export function ApiKeysMutateDrawer({
           >
             {isSubmitting ? t('Saving...') : t('Save changes')}
           </Button>
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

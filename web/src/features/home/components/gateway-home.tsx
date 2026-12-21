@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
+import { openAuthDialog } from '@/features/auth/lib/auth-prompt'
 import { ModelPriceCell } from '@/features/pricing/components/model-price-cell'
 import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
 import { sortModels } from '@/features/pricing/lib/filters'
@@ -171,7 +172,6 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
   const baseUrl = `${((typeof status?.server_address === 'string' && status.server_address.trim()) || window.location.origin).replace(/\/+$/, '').replace(/\/v1$/, '')}/v1`
-  const keyRoute = props.isAuthenticated ? '/keys' : '/sign-up'
   const options = {
     tokenUnit: 'M' as const,
     priceRate: pricing.priceRate,
@@ -194,7 +194,8 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
             <div className='gateway-actions'>
               <Button
                 className='gateway-primary'
-                render={<Link to={keyRoute} />}
+                render={props.isAuthenticated ? <Link to='/keys' /> : undefined}
+                onClick={props.isAuthenticated ? undefined : () => openAuthDialog('/keys')}
               >
                 {t('Get an API key')}
               </Button>

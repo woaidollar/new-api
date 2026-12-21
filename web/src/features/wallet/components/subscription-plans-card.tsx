@@ -310,10 +310,10 @@ export function SubscriptionPlansCard({
         <div className='rounded-xl border p-3 sm:p-4'>
           <div className='flex flex-wrap items-center justify-between gap-2.5 sm:gap-3'>
             <div className='flex min-w-0 flex-wrap items-center gap-2'>
-              <span className='text-sm font-medium'>
+              <span className='text-sm font-normal'>
                 {t('My Subscriptions')}
               </span>
-              <span className='flex items-center gap-1.5 text-xs font-medium'>
+              <span className='flex items-center gap-1.5 text-xs font-normal'>
                 <span
                   className={cn(
                     'size-1.5 shrink-0 rounded-full',
@@ -491,7 +491,7 @@ export function SubscriptionPlansCard({
                     >
                       <div className='flex items-center justify-between'>
                         <div className='flex items-center gap-2'>
-                          <span className='font-medium'>
+                          <span className='font-normal'>
                             {planTitle
                               ? `${planTitle} · ${t('Subscription')} #${subscription?.id}`
                               : `${t('Subscription')} #${subscription?.id}`}
@@ -621,7 +621,7 @@ export function SubscriptionPlansCard({
                     </div>
 
                     <div className='py-2'>
-                      <span className='text-primary text-2xl font-bold'>
+                      <span className='text-primary text-2xl font-semibold'>
                         ${price}
                       </span>
                     </div>

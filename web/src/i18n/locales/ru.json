@@ -40,6 +40,7 @@
     "Compare models and prices.": "Сравните модели и цены.",
     "Compare available models and group discounts by provider.": "Сравните доступные модели и групповые скидки по провайдерам.",
     "As low as": "От",
+    "About {{discount}}折": "Около {{discount}}折",
     "{{discount}}折": "{{percent}} %",
     "Rates reflect the lowest available group multiplier for general models after currency conversion. See the model marketplace for details.": "Показан минимальный групповой коэффициент для универсальных моделей с учётом курса валют. Точные цены смотрите в каталоге.",
     "Usage analysis": "Анализ использования",

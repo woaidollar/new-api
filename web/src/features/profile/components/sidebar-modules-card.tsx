@@ -30,7 +30,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
-import { Switch } from '@/components/ui/switch'
+import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { parseSidebarModulesAdmin } from '@/features/system-settings/maintenance/config'
 import { useStatus } from '@/hooks/use-status'
 import { api } from '@/lib/api'
@@ -259,7 +259,8 @@ export function SidebarModulesCard() {
                     {section.description}
                   </p>
                 </div>
-                <Switch
+                <LabelledSwitch
+                  aria-label={section.title}
                   checked={sectionEnabled}
                   onCheckedChange={(v) => toggleSection(section.key, v)}
                 />
@@ -280,7 +281,8 @@ export function SidebarModulesCard() {
                         {mod.description}
                       </p>
                     </div>
-                    <Switch
+                    <LabelledSwitch
+                      aria-label={mod.title}
                       checked={config[section.key]?.[mod.key] !== false}
                       onCheckedChange={(v) =>
                         toggleModule(section.key, mod.key, v)

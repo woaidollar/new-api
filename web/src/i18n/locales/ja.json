@@ -40,6 +40,7 @@
     "Compare models and prices.": "モデルと料金を比較。",
     "Compare available models and group discounts by provider.": "プロバイダー別にモデルとグループ割引を比較できます。",
     "As low as": "最低",
+    "About {{discount}}折": "約 {{discount}} 割",
     "{{discount}}折": "{{percent}}%",
     "Rates reflect the lowest available group multiplier for general models after currency conversion. See the model marketplace for details.": "汎用モデルの最低グループ倍率と為替レートを基に計算しています。詳細はモデル一覧をご覧ください。",
     "Usage analysis": "利用状況分析",

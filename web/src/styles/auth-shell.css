@@ -66,8 +66,16 @@
   background: var(--card);
   box-shadow: 0 16px 60px -28px rgb(0 0 0 / 20%);
 }
+.auth-card[data-slot='dialog-content'] {
+  width: calc(100% - 2rem);
+}
 .auth-card h2 {
   text-align: center;
+  font-weight: 500;
+}
+.auth-card label,
+.auth-card button {
+  font-weight: 400;
 }
 .auth-card
   input:not([type='checkbox']):not([type='radio']):not([type='hidden']),

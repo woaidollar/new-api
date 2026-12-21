@@ -25,7 +25,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { updateUserSettings } from '@/features/profile/api'
 import { parseUserSettings } from '@/features/profile/lib/format'
 import type { UserProfile } from '@/features/profile/types'
@@ -74,7 +74,7 @@ export function PrivacyCard(props: PrivacyCardProps) {
             {t('Log IP address for usage and error logs')}
           </p>
         </div>
-        <Switch
+        <LabelledSwitch
           id='security-record-ip'
           checked={recordIpLog}
           onCheckedChange={setRecordIpLog}

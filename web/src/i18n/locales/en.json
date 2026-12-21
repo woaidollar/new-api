@@ -69,6 +69,7 @@
     "Beijing Time (UTC+8)": "Beijing Time (UTC+8)",
     "Peak period schedule: {{conditions}}. Remaining time is off-peak.": "Peak period schedule: {{conditions}}. Remaining time is off-peak.",
     "Time pricing rules: {{conditions}}": "Time pricing rules: {{conditions}}",
+    "About {{discount}}折": "About {{discount}}折",
     "{{discount}}折": "{{percent}}%",
     "{{ratio}}× multiplier · equivalent to {{discount}}折": "{{ratio}}× multiplier · about {{percent}}% after exchange conversion",
     "No vendors available.": "No vendors available.",

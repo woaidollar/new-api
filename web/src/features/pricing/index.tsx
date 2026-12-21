@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { AlignLeft, Image as ImageIcon, Video } from 'lucide-react'
+import { Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -33,24 +33,19 @@ import { usePricingData } from './hooks/use-pricing-data'
 import {
   getMarketplaceContextLengthThresholds,
   getMarketplaceDiscountInZhe,
+  getMarketplaceSavingsPercent,
   supportsMarketplaceContextTierSwitch,
   type MarketplaceContextTier,
 } from './lib/marketplace-prices'
-import {
-  getGroupCategory,
-  getGroupsForModels,
-  getModelsForCategory,
-  type ModelCategory,
-} from './lib/model-category'
+import { getGroupsForModels } from './lib/model-category'
 
-const CATEGORY_OPTIONS: Array<{
-  id: ModelCategory
-  label: string
-  Icon: typeof AlignLeft
-}> = [
-  { id: 'text', label: 'General model', Icon: AlignLeft },
-  { id: 'image', label: 'Image model', Icon: ImageIcon },
-  { id: 'video', label: 'Video model', Icon: Video },
+const VENDOR_ORDER = [
+  'anthropic',
+  'openai',
+  'google',
+  'meta',
+  'spacexsi',
+  'deepseek',
 ]
 
 function formatContextLength(length: number): string {
@@ -66,7 +61,6 @@ export function Pricing() {
   const { t, i18n } = useTranslation()
   const groupLabel = useGroupLabel()
   const pricing = usePricingData()
-  const [category, setCategory] = useState<ModelCategory>('text')
   const [selectedVendor, setSelectedVendor] = useState<string | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
   const [contextTier, setContextTier] =
@@ -74,39 +68,33 @@ export function Pricing() {
   const [selectedModelName, setSelectedModelName] = useState<string | null>(
     null
   )
-  const videoModels = useMemo(
-    () => getModelsForCategory(pricing.models, 'video'),
-    [pricing.models]
-  )
-  const showVideoComingSoon =
-    !pricing.isLoading && !pricing.error && videoModels.length === 0
-
-  const categoryModels = useMemo(
-    () => getModelsForCategory(pricing.models, category),
-    [pricing.models, category]
-  )
   const vendors = useMemo(
     () =>
       pricing.vendors
         .filter((vendor) =>
-          categoryModels.some((model) => model.vendor_id === vendor.id)
+          pricing.models.some((model) => model.vendor_id === vendor.id)
         )
-        .sort((a, b) => a.name.localeCompare(b.name, 'en')),
-    [categoryModels, pricing.vendors]
+        .sort((a, b) => {
+          const rank = (name: string) => {
+            const index = VENDOR_ORDER.indexOf(name.trim().toLowerCase())
+            return index < 0 ? VENDOR_ORDER.length : index
+          }
+          return (
+            rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'en')
+          )
+        }),
+    [pricing.models, pricing.vendors]
   )
   const activeVendor =
     vendors.find((vendor) => vendor.name === selectedVendor) ?? vendors[0]
   const vendorModels = useMemo(
     () =>
-      categoryModels.filter((model) => model.vendor_id === activeVendor?.id),
-    [activeVendor?.id, categoryModels]
+      pricing.models.filter((model) => model.vendor_id === activeVendor?.id),
+    [activeVendor?.id, pricing.models]
   )
   const groups = useMemo(
-    () =>
-      getGroupsForModels(vendorModels).filter(
-        (group) => getGroupCategory(group) === category
-      ),
-    [category, vendorModels]
+    () => getGroupsForModels(vendorModels),
+    [vendorModels]
   )
   const activeGroup =
     groups.find((group) => group === selectedGroup) ?? groups[0]
@@ -181,7 +169,7 @@ export function Pricing() {
                 >
                   <header className='plaza-price-heading'>
                     <div className='plaza-price-title'>
-                      <h1>{t('Groups and pricing')}</h1>
+                      <h1>{t('Model marketplace')}</h1>
                       <p className='plaza-rules-inline'>
                         {pricing.benchmarkUsdExchangeRateDate
                           ? t(
@@ -203,38 +191,24 @@ export function Pricing() {
                             )}
                       </p>
                     </div>
+                    <dl className='plaza-stats'>
+                      <div>
+                        <dt>{t('Available Models')}</dt>
+                        <dd>{pricing.models.length}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('Vendors')}</dt>
+                        <dd>{vendors.length}</dd>
+                      </div>
+                      <div>
+                        <dt>{t('Groups')}</dt>
+                        <dd>{groups.length}</dd>
+                      </div>
+                    </dl>
                   </header>
 
                   <section className='plaza-selection-panel'>
-                    <div
-                      className='plaza-category-tabs'
-                      role='tablist'
-                      aria-label={t('Model type')}
-                    >
-                      {CATEGORY_OPTIONS.map(({ id, label, Icon }) => (
-                        <Button
-                          key={id}
-                          type='button'
-                          role='tab'
-                          aria-selected={category === id}
-                          aria-controls='plaza-catalog-panel'
-                          variant='ghost'
-                          className='plaza-category-tab'
-                          onClick={() => {
-                            setCategory(id)
-                            setSelectedGroup(null)
-                          }}
-                        >
-                          <Icon aria-hidden='true' />
-                          {t(label)}
-                          {id === 'video' && showVideoComingSoon && (
-                            <span className='plaza-coming-soon'>
-                              {t('Coming soon')}
-                            </span>
-                          )}
-                        </Button>
-                      ))}
-                    </div>
+                    <h2 className='plaza-filter-heading'>{t('Vendors')}</h2>
                     <div className='plaza-vendors' aria-label={t('Vendors')}>
                       {vendors.length ? (
                         vendors.map((vendor) => {
@@ -256,6 +230,13 @@ export function Pricing() {
                             >
                               {vendorIcon}
                               <span>{vendor.name}</span>
+                              <span className='plaza-vendor-count'>
+                                {
+                                  pricing.models.filter(
+                                    (model) => model.vendor_id === vendor.id
+                                  ).length
+                                }
+                              </span>
                             </Button>
                           )
                         })
@@ -269,6 +250,7 @@ export function Pricing() {
 
                   {groups.length > 0 ? (
                     <>
+                      <h2 className='plaza-filter-heading'>{t('Groups')}</h2>
                       <div className='plaza-groups' aria-label={t('Groups')}>
                         {groups.map((group) => {
                           const ratio =
@@ -276,6 +258,11 @@ export function Pricing() {
                             pricing.groupRatio[group] ??
                             1
                           const discountInZhe = getMarketplaceDiscountInZhe(
+                            ratio,
+                            pricing.priceRate,
+                            pricing.benchmarkUsdExchangeRate
+                          )
+                          const savings = getMarketplaceSavingsPercent(
                             ratio,
                             pricing.priceRate,
                             pricing.benchmarkUsdExchangeRate
@@ -290,23 +277,26 @@ export function Pricing() {
                               onClick={() => setSelectedGroup(group)}
                             >
                               <span className='plaza-group-card-title'>
-                                {groupLabel(group)}
+                                <span className='plaza-group-name'>
+                                  {groupLabel(group)}
+                                </span>
+                                {savings > 0 && (
+                                  <span className='plaza-group-savings'>
+                                    {t('Save {{percent}}%', {
+                                      percent: Math.round(savings),
+                                    })}
+                                  </span>
+                                )}
+                              </span>
+                              <span className='plaza-group-card-ratio'>
+                                {Number(ratio.toPrecision(4))}×{' '}
+                                {t('Multiplier')}
                                 <span>
-                                  {t('{{discount}}折', {
+                                  {t('About {{discount}}折', {
                                     discount: discountInZhe.toFixed(1),
                                     percent: (discountInZhe * 10).toFixed(0),
                                   })}
                                 </span>
-                              </span>
-                              <span className='plaza-group-card-ratio'>
-                                {t(
-                                  '{{ratio}}× multiplier · equivalent to {{discount}}折',
-                                  {
-                                    ratio: Number(ratio.toPrecision(4)),
-                                    discount: discountInZhe.toFixed(1),
-                                    percent: (discountInZhe * 10).toFixed(0),
-                                  }
-                                )}
                               </span>
                             </Button>
                           )
@@ -317,7 +307,11 @@ export function Pricing() {
                         <div className='plaza-group-description'>
                           {groupDescription && (
                             <div className='plaza-group-description-copy'>
-                              <strong>{t('Group introduction')}</strong>
+                              <Info
+                                className='plaza-group-description-icon'
+                                role='img'
+                                aria-label={t('Group introduction')}
+                              />
                               <span title={groupDescription}>
                                 {groupDescription}
                               </span>

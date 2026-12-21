@@ -40,6 +40,7 @@
     "Compare models and prices.": "Comparez les modèles et les prix.",
     "Compare available models and group discounts by provider.": "Comparez les modèles et les remises par groupe de chaque fournisseur.",
     "As low as": "Dès",
+    "About {{discount}}折": "Environ {{discount}}折",
     "{{discount}}折": "{{percent}} %",
     "Rates reflect the lowest available group multiplier for general models after currency conversion. See the model marketplace for details.": "Les taux reflètent le multiplicateur de groupe le plus bas pour les modèles généraux après conversion. Consultez le catalogue pour les tarifs.",
     "Usage analysis": "Analyse de l’utilisation",

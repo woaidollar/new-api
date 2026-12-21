@@ -199,7 +199,7 @@ function OAuthCallback() {
 
     if (!code && !search.error) {
       toast.error(i18next.t('Missing code'))
-      safeNavigate('/sign-in', '/sign-in')
+      safeNavigate('/', '/')
       return
     }
 
@@ -251,7 +251,7 @@ function OAuthCallback() {
           AuthOperationError.from(error, i18next.t('OAuth failed'))
         )
       }
-      safeNavigate('/sign-in', '/sign-in')
+      safeNavigate('/', '/')
     })()
     return () => {
       active = false

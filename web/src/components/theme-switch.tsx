@@ -56,11 +56,11 @@ export function ThemeSwitch({
         aria-label={t('Toggle theme')}
         title={isDark ? t('Light') : t('Dark')}
         onClick={() => setTheme(isDark ? 'light' : 'dark')}
-        className='hover:border-primary focus-visible:ring-ring/50 dark:hover:border-primary relative mx-1 h-[22px] w-[40px] shrink-0 cursor-pointer rounded-full border border-[#c2c2c4] bg-[rgba(142,150,170,0.14)] transition-colors duration-250 outline-none focus-visible:ring-2 max-md:hidden dark:border-[#3c3f44] dark:bg-[rgba(101,117,133,0.16)]'
+        className='hover:border-primary focus-visible:ring-ring/50 dark:hover:border-primary mx-1 box-border inline-flex h-[22px] w-[40px] shrink-0 cursor-pointer items-center rounded-full border border-[#c2c2c4] bg-[rgba(142,150,170,0.14)] p-[1px] transition-colors duration-250 outline-none focus-visible:ring-2 dark:border-[#3c3f44] dark:bg-[rgba(101,117,133,0.16)]'
       >
         <span
           aria-hidden='true'
-          className='pointer-events-none absolute top-px left-px grid size-[18px] place-items-center rounded-full bg-white text-[#67676c] shadow-sm transition-transform duration-250 motion-reduce:transition-none dark:translate-x-[18px] dark:bg-black dark:text-[#dfdfd6]'
+          className='pointer-events-none grid size-[18px] shrink-0 place-items-center rounded-full bg-white text-[#67676c] shadow-sm transition-transform duration-250 motion-reduce:transition-none dark:translate-x-[18px] dark:bg-black dark:text-[#dfdfd6]'
         >
           {isDark ? <Moon className='size-[12px]' /> : <Sun className='size-[12px]' />}
         </span>

@@ -1121,3 +1121,20 @@ body {
   width: 42px;
   background: transparent;
 }
+
+/* Wallet controls and values use the same regular weight as other workspace forms. */
+.workspace-shell .wallet-page :is(button, input, label, [data-slot='tabs-trigger']) {
+  font-weight: 400;
+}
+
+.workspace-shell .wallet-page :is(h1, h2, h3, h4) {
+  color: var(--foreground);
+}
+
+.workspace-shell .wallet-page [data-slot='button']:not([class*='bg-primary']):not([class*='text-primary']):not([class*='text-destructive']) {
+  color: var(--muted-foreground);
+}
+
+.workspace-shell .wallet-page [data-slot='tabs-trigger'] {
+  font-weight: 600;
+}

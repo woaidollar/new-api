@@ -25,7 +25,7 @@ import { PasswordInput } from '@/components/password-input'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
+import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   SettingsControlChildren,
@@ -327,6 +327,7 @@ export function NotificationTab({
               {quotaRemindEnabled && (
                 <>
                   <SettingsSwitchField
+                    labelled
                     controlId='quotaWarningEnabled'
                     label={t('Low balance reminder')}
                     description={t(
@@ -375,6 +376,7 @@ export function NotificationTab({
               {isAdmin && (
                 <>
                   <SettingsSwitchField
+                    labelled
                     controlId='channelNotify'
                     label={t('Channel notifications')}
                     description={t(
@@ -386,6 +388,7 @@ export function NotificationTab({
                     }
                   />
                   <SettingsSwitchField
+                    labelled
                     controlId='upstreamModelUpdateNotify'
                     label={t('Upstream Model Updates')}
                     description={t(
@@ -430,7 +433,7 @@ export function NotificationTab({
               {t('Allow using models without price configuration')}
             </p>
           </div>
-          <Switch
+          <LabelledSwitch
             id='acceptUnsetPrice'
             className='shrink-0'
             checked={settings.accept_unset_model_ratio_model}

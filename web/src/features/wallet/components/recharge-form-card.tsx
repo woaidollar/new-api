@@ -264,7 +264,7 @@ export function RechargeFormCard({
                       <>
                         {presetAmounts.length > 0 && (
                           <div className='space-y-2.5'>
-                            <Label className='text-foreground text-sm font-semibold'>
+                            <Label className='text-muted-foreground text-sm font-normal'>
                               {t('Amount')}
                             </Label>
                             <div className='grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 xl:grid-cols-4'>
@@ -297,11 +297,11 @@ export function RechargeFormCard({
                                     onClick={() => onSelectPreset(preset)}
                                   >
                                     <div className='flex w-full items-center justify-between'>
-                                      <div className='text-base font-semibold'>
+                                      <div className='text-foreground text-base font-semibold'>
                                         {formatNumber(displayValue)}
                                       </div>
                                       {hasDiscount && (
-                                        <div className='text-[11px] font-medium text-green-600'>
+                                        <div className='text-[11px] font-normal text-green-600'>
                                           {getDiscountLabel(discount, t)}
                                         </div>
                                       )}
@@ -337,7 +337,7 @@ export function RechargeFormCard({
                         <div className='space-y-2.5'>
                           <Label
                             htmlFor='topup-amount'
-                            className='text-foreground text-sm font-semibold'
+                            className='text-muted-foreground text-sm font-normal'
                           >
                             {t('Custom Amount')}
                           </Label>
@@ -362,7 +362,7 @@ export function RechargeFormCard({
                               {calculating ? (
                                 <Skeleton className='h-5 w-16' />
                               ) : (
-                                <span className='text-sm font-medium'>
+                                <span className='text-sm font-semibold'>
                                   {formatCurrency(paymentAmount)}
                                 </span>
                               )}
@@ -371,7 +371,7 @@ export function RechargeFormCard({
                         </div>
 
                         <div className='space-y-2.5'>
-                          <Label className='text-foreground text-sm font-semibold'>
+                          <Label className='text-muted-foreground text-sm font-normal'>
                             {t('Payment Method')}
                           </Label>
                           {hasStandardPaymentMethods ? (
@@ -433,7 +433,7 @@ export function RechargeFormCard({
                                       )
                                     )}
                                     <span className='flex min-w-0 flex-col items-start gap-0.5'>
-                                      <span className='max-w-full truncate'>
+                                      <span className='text-foreground max-w-full truncate'>
                                         {displayName}
                                       </span>
                                       {disabledLabel && (
@@ -476,7 +476,7 @@ export function RechargeFormCard({
                           hasWaffoPaymentMethods &&
                           onWaffoMethodSelect && (
                             <div className='space-y-2.5'>
-                              <Label className='text-foreground text-sm font-semibold'>
+                              <Label className='text-muted-foreground text-sm font-normal'>
                                 {t('Waffo Payment')}
                               </Label>
                               <div className='grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3'>
@@ -581,7 +581,7 @@ export function RechargeFormCard({
                   creemProducts.length > 0 &&
                   onCreemProductSelect && (
                     <div className='space-y-2.5 border-t pt-5'>
-                      <Label className='text-foreground text-sm font-semibold'>
+                      <Label className='text-muted-foreground text-sm font-normal'>
                         {t('Creem Payment')}
                       </Label>
                       <CreemProductsSection

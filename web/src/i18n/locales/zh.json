@@ -69,6 +69,7 @@
     "Beijing Time (UTC+8)": "北京时间（UTC+8）",
     "Peak period schedule: {{conditions}}. Remaining time is off-peak.": "高峰时段为{{conditions}}（其余时段为空闲时段）。",
     "Time pricing rules: {{conditions}}": "计费时段：{{conditions}}",
+    "About {{discount}}折": "约 {{discount}} 折",
     "{{discount}}折": "{{discount}}折",
     "{{ratio}}× multiplier · equivalent to {{discount}}折": "{{ratio}}× 倍率 · 兑换汇率后相当于约 {{discount}} 折",
     "No vendors available.": "暂无可用供应商。",
