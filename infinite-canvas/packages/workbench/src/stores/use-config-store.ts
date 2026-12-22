@@ -53,6 +53,22 @@ export type AiConfig = {
 
 export const CONFIG_STORE_KEY = "infinite-canvas-v1:ai_config_store";
 const GROUP_MODEL_SEPARATOR = "::";
+export const siteApiOnly = import.meta.env?.VITE_SITE_API_ONLY === "true";
+export const siteApiBase = () => window.location.origin;
+
+function normalizeSiteChannels(channels: ModelChannel[]): ModelChannel[] {
+    if (!siteApiOnly) return channels;
+    const origin = siteApiBase();
+    return channels.map(channel => {
+        let sameSite = false;
+        try { sameSite = new URL(channel.baseUrl).origin === origin; } catch { /* no valid address */ }
+        return {
+            ...channel, name: "本站 NewAPI", baseUrl: origin,
+            groups: sameSite ? channel.groups : channel.groups.map(group => ({ ...group, apiKey: "", hasApiKey: false })),
+        };
+    });
+}
+
 const OPENAI_BASE_URL = "https://api.openai.com";
 export const LOCAL_PROXY_PACKAGE = "@basketikun/canvas-proxy";
 export const DEFAULT_LOCAL_PROXY_URL = "http://127.0.0.1:23210";
@@ -286,9 +302,10 @@ export const channelWrites = createSettingsWriter(async (value: ModelChannel[]) 
 
 export async function loadChannelConfig() {
     const saved = await channels.load();
-    const initial = saved === null ? await channels.save(defaultConfig.channels) : saved;
+    const initial = normalizeSiteChannels(saved === null ? defaultConfig.channels : saved);
+    if (saved === null) await channels.save(initial);
     useConfigStore.setState((state) => ({ config: withChannels(state.config, initial.map(createModelChannel)) }));
-    void importChannelFromUrl();
+    if (!siteApiOnly) void importChannelFromUrl();
 }
 
 /** 地址栏带 baseUrl 与 apiKey 时补齐渠道与分组，读取后立即从地址栏移除；模型由渠道设置面板自动拉取。 */
@@ -322,7 +339,7 @@ async function importChannelFromUrl() {
 }
 
 export function updateChannels(value: ModelChannel[]) {
-    value = value.map(createModelChannel);
+    value = normalizeSiteChannels(value.map(createModelChannel));
     useConfigStore.setState((state) => ({ config: withChannels(state.config, value) }));
     return channelWrites.save(value);
 }

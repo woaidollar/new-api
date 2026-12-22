@@ -1,10 +1,11 @@
-import { normalizeLocalProxyUrl, useConfigStore } from "@workbench/stores/use-config-store";
+import { normalizeLocalProxyUrl, siteApiOnly, useConfigStore } from "@workbench/stores/use-config-store";
 import type { NetworkAdapter } from "./runtime";
 
 export function createBrowserNetwork(): NetworkAdapter {
     return {
         kind: "browser",
         url(url, mode) {
+            if (siteApiOnly) return url;
             const { proxyEnabled, proxyUrl } = useConfigStore.getState().config;
             if (!proxyEnabled || !/^https?:\/\//i.test(url)) return url;
             const base = normalizeLocalProxyUrl(proxyUrl);
