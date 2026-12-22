@@ -61,7 +61,7 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
     const [hoveredChannelId, setHoveredChannelId] = useState<string | null>(null);
     const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
     return <div className={`${styles.channels} flex min-h-0 flex-1 flex-col`}>
-        <div data-channel-navigation className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-3 lg:hidden">
+        {!siteApiOnly && <div data-channel-navigation className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-3 lg:hidden">
             <div className="mb-2 flex items-center justify-between text-xs"><span>渠道</span><Button type="button" variant="ghost" size="xs" aria-label="新增渠道" className="w-6 px-0!" onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-3.5" /></Button></div>
             <div className="flex items-center gap-2">
                 <Select value={selectedChannel?.id} onValueChange={chooseChannel}>
@@ -70,9 +70,9 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                 </Select>
                 {selectedChannel && <RemoveNavigationItem key={selectedChannel.id} title="删除渠道" label={`删除渠道 ${selectedChannel.name}`} question={`删除渠道「${selectedChannel.name}」及全部分组？`} onConfirm={() => deleteChannel(selectedChannel.id)} />}
             </div>
-        </div>
+        </div>}
         <div className="flex min-h-0 flex-1">
-            <div data-channel-navigation className="settings-network generation-workspace-controls hidden w-44 shrink-0 flex-col border-r border-(--channel-line) lg:flex">
+            {!siteApiOnly && <div data-channel-navigation className="settings-network generation-workspace-controls hidden w-44 shrink-0 flex-col border-r border-(--channel-line) lg:flex">
                 <div className="flex h-14 shrink-0 items-center justify-between px-4"><h2 className="m-0 text-sm font-semibold">渠道</h2><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label="新增渠道" title="新增渠道" onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-4" /></Button></div>
                 <LayoutGroup id="config-channels-list">
                     <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-3" onMouseLeave={() => setHoveredChannelId(null)}>
@@ -91,7 +91,7 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                         })}
                     </div>
                 </LayoutGroup>
-            </div>
+            </div>}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 {selectedChannel && !siteApiOnly ? <div className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-4">
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
