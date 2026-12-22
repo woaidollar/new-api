@@ -1,3 +1,11 @@
+FROM node:24-bookworm-slim AS canvas-builder
+
+RUN npm install --global pnpm@12.6.0
+WORKDIR /build/canvas
+COPY infinite-canvas/ ./
+RUN --mount=type=cache,target=/pnpm/store pnpm install --frozen-lockfile --ignore-scripts --filter @infinite-canvas/web... --store-dir=/pnpm/store
+RUN VITE_BASE=/infinite-canvas/ pnpm --filter @infinite-canvas/web build
+
 FROM oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d AS builder
 
 WORKDIR /build/web
@@ -37,6 +45,7 @@ RUN go mod download
 COPY . .
 COPY --from=builder /build/web/dist ./web/dist
 COPY --from=docs-builder /build/docs/.vitepress/dist ./web/dist/docs
+COPY --from=canvas-builder /build/canvas/apps/web/dist ./web/dist/infinite-canvas
 RUN go build -pgo="$(go list -m -f '{{.Dir}}' github.com/MoeForge/moejs)/default.pgo" -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=$(cat VERSION)'" -o new-api
 
 FROM debian:bookworm-slim@sha256:f06537653ac770703bc45b4b113475bd402f451e85223f0f2837acbf89ab020a

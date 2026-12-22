@@ -1,0 +1,9 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.canvas
+    image: infinite-canvas-subpath:local
+    ports:
+      - "127.0.0.1:${CANVAS_PORT:-17372}:3000"
+    restart: unless-stopped

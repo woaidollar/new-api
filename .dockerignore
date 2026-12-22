@@ -15,3 +15,13 @@ docs
 docs/node_modules
 docs/.vitepress/cache
 docs/.vitepress/dist
+
+# Infinite Canvas source is built with the NewAPI image.
+!infinite-canvas/
+!infinite-canvas/**
+infinite-canvas/**/node_modules
+infinite-canvas/**/dist
+infinite-canvas/.git
+
+# Local preview link is not part of the image.
+web/public/infinite-canvas

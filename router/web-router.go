@@ -22,6 +22,8 @@ func SetWebRouter(router *gin.Engine, assets WebAssets, pluginDispatcher gin.Han
 	frontendFS := common.EmbedFolder(assets.BuildFS, "web/dist")
 	compress := gzip.Gzip(gzip.DefaultCompression)
 
+	registerInfiniteCanvas(router, assets.BuildFS)
+
 	router.NoRoute(
 		pluginDispatcher,
 		middleware.RouteTag("web"),
