@@ -6,7 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { ModelChannel } from "@infinite-canvas/shared/channels";
-import { createModelChannel, createModelGroup, normalizeChannelModels, siteApiOnly, siteApiBase, updateChannels, useConfigStore } from "@workbench/stores/use-config-store";
+import { createModelChannel, createModelGroup, normalizeChannelModels, siteApiOnly, updateChannels, useConfigStore } from "@workbench/stores/use-config-store";
 import { FadeContent, MOTION_TAB_SPRING } from "@workbench/components/ui/react-bits";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { ChannelEditorPanel } from "./channel-editor-panel";
@@ -93,10 +93,10 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                 </LayoutGroup>
             </div>
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-                {selectedChannel ? <div className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-4">
+                {selectedChannel && !siteApiOnly ? <div className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-4">
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
                         <label className="grid min-w-0 gap-1.5 text-xs font-medium">渠道名称<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.name} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, name: event.target.value })} /></label>
-                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">服务地址<Input className="settings-network-field text-sm! font-normal!" value={siteApiOnly ? siteApiBase() : selectedChannel.baseUrl} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, baseUrl: event.target.value })} placeholder="https://api.example.com" /></label>
+                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">服务地址<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.baseUrl} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, baseUrl: event.target.value })} placeholder="https://api.example.com" /></label>
                     </div>
                 </div> : null}
                 {!newChannel ? <div data-channel-navigation className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-3 lg:hidden">
