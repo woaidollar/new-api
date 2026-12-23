@@ -20,9 +20,9 @@ export function CanvasPromptLibrary({ onSelect }: { onSelect: (prompt: string) =
                     className="rounded-full bg-transparent p-0"
                     style={{ color: theme.node.text }}
                     onClick={() => setOpen(true)}
-                    aria-label="提示词库"
+                    aria-label={"提示词库"}
                 ><BookOpen className="size-3.5" /></Button>
-            </TooltipTrigger><TooltipContent>提示词库</TooltipContent></Tooltip></TooltipProvider>
+            </TooltipTrigger><TooltipContent>{"提示词库"}</TooltipContent></Tooltip></TooltipProvider>
             <PromptSelectDialog open={open} onOpenChange={setOpen} onSelect={onSelect} />
         </>
     );

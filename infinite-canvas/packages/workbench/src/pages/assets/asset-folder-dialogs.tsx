@@ -30,8 +30,8 @@ export function AssetFolderNameDialog({ open, title, initialName, onClose, onSub
         }
         onSubmit(name.trim());
     };
-    return <AssetDialog open={open} title={title} width={460} descriptionId={id} onDismiss={onClose} action={<Button type="button" onClick={submit}>确 定</Button>}>
-        <label htmlFor={`${id}-name`} className="mb-1 block text-sm">文件夹名称</label>
+    return <AssetDialog open={open} title={title} width={460} descriptionId={id} onDismiss={onClose} action={<Button type="button" onClick={submit}>{"确 定"}</Button>}>
+        <label htmlFor={`${id}-name`} className="mb-1 block text-sm">{"文件夹名称"}</label>
         <Input id={`${id}-name`} value={name} autoFocus aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
             onChange={(event) => { setName(event.target.value); if (error) setError(""); }}
             onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }} />
@@ -78,10 +78,10 @@ export function AssetFolderMoveDialog({ open, folders, target, onClose, onMove }
     };
     return <AssetDialog open={open} title={movingFolder ? "移动文件夹" : "移动到文件夹"} width={820} descriptionId={id} onDismiss={onClose}
         leadingAction={<>
-            <Button type="button" variant="outline" size="sm" disabled={!selected} onClick={enterSelected}>进入</Button>
-            <Button type="button" variant="outline" size="sm" disabled={!browsing} onClick={goUp}>上一级</Button>
+            <Button type="button" variant="outline" size="sm" disabled={!selected} onClick={enterSelected}>{"进入"}</Button>
+            <Button type="button" variant="outline" size="sm" disabled={!browsing} onClick={goUp}>{"上一级"}</Button>
         </>}
-        action={<Button type="button" disabled={!movingFolder && selected === null} onClick={() => onMove(selected)}>移 动</Button>}>
+        action={<Button type="button" disabled={!movingFolder && selected === null} onClick={() => onMove(selected)}>{"移 动"}</Button>}>
         <p id={id} className="mb-3 text-sm text-(--asset-secondary)">
             {movingFolder ? `把「${movingFolder.name}」移动到：` : target.kind === "asset" ? `把「${target.asset.title}」移动到：` : target.kind === "assets" ? `把选中的 ${target.assets.length} 个资产移动到：` : ""}
         </p>
@@ -95,14 +95,14 @@ export function AssetFolderMoveDialog({ open, folders, target, onClose, onMove }
         <div className="asset-folder-browser">
             {movingFolder && browsing === null ? <button type="button" className={`asset-folder-browser-card${selected === null ? " is-active" : ""}`} onClick={() => setSelected(null)} onDoubleClick={() => { setBrowsing(null); setSelected(null); }}>
                 <FolderInput aria-hidden className="size-6 shrink-0 text-(--asset-secondary)" />
-                <span className="w-full truncate text-xs font-medium">根目录</span>
+                <span className="w-full truncate text-xs font-medium">{"根目录"}</span>
             </button> : null}
             {visible.map((folder) => <button key={folder.id} type="button" title={folder.name} className={`asset-folder-browser-card${selected === folder.id ? " is-active" : ""}`}
                 onClick={() => setSelected(folder.id)} onDoubleClick={() => enter(folder.id)}>
                 <Folder aria-hidden className="size-6 shrink-0 text-(--asset-secondary)" />
                 <span className="w-full truncate text-xs">{folder.name}</span>
             </button>)}
-            {!visible.length && !(movingFolder && browsing === null) ? <p className="asset-folder-browser-empty">没有子文件夹，将移动到当前位置</p> : null}
+            {!visible.length && !(movingFolder && browsing === null) ? <p className="asset-folder-browser-empty">{"没有子文件夹，将移动到当前位置"}</p> : null}
         </div>
     </AssetDialog>;
 }

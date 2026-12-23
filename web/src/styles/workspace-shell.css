@@ -730,6 +730,11 @@ body {
   font-weight: 600;
 }
 
+.workspace-shell .referral-commission-table-surface [data-slot='table-head'] {
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .workspace-shell
   :is(
     .task-logs-table-surface,

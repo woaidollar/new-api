@@ -137,9 +137,9 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
     }, [node?.id, open]);
 
     return (
-        <CanvasDialog title="节点信息" hideTitle width={520} open={open && Boolean(node)} onClose={onClose}>
+        <CanvasDialog title={"节点信息"} hideTitle width={520} open={open && Boolean(node)} onClose={onClose}>
             <div className="mb-2 flex items-center justify-between gap-4 pr-12">
-                <h2 className="text-base font-semibold">节点信息</h2>
+                <h2 className="text-base font-semibold">{"节点信息"}</h2>
                 <CanvasSegments<"info" | "json"> label="信息视图" compact value={view} onChange={setView}
                     options={[{ label: "信息", value: "info" }, { label: "JSON", value: "json" }]} />
             </div>

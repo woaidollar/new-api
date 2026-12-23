@@ -6,6 +6,7 @@ export type ThemeName = "light" | "dark";
 
 type ThemeStore = {
     baseTheme: ThemeName;
+    hostTheme: ThemeName | null;
     theme: ThemeName;
     appearance: PluginAppearance | null;
     selection: string | null;
@@ -16,6 +17,7 @@ export const useThemeStore = create<ThemeStore>()(
     persist(
         (set) => ({
             baseTheme: "dark",
+            hostTheme: null,
             theme: "dark",
             appearance: null,
             selection: null,

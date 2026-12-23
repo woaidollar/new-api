@@ -1,4 +1,4 @@
-import { BookOpen, FolderPlus, LoaderCircle, Plus, Send, SlidersHorizontal, Square, X } from "lucide-react";
+import { BookOpen, FolderPlus, LoaderCircle, Plus, Send, Settings, SlidersHorizontal, Square, X } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { ClickSpark, MOTION_TAB_SPRING } from "@workbench/components/ui/react-bits";
@@ -51,7 +51,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const disabled = !prompt || running;
     const summary = type === "agent" ? "" : type === "image"
-        ? `${imageSizeLabel(config.size).replace(/^(\d+)k/i, "$1K")} · ${Math.max(1, Math.min(10, Number(config.count) || 1))} 张`
+        ? `${imageSizeLabel(config.size).replace(/^(\d+)k/i, "$1K")} · ${`${Math.max(1, Math.min(10, Number(config.count) || 1))} 张`}`
         : type === "video"
             ? `${videoResolutionLabel(config.vquality)} · ${videoSizeLabel(config.videoSize)} · ${videoSecondsLabel(config.videoSeconds)}`
             : `${audioVoiceLabel(config.audioVoice)} · ${audioFormatLabel(config.audioFormat)} · ${audioSpeedLabel(config.audioSpeed)}`;
@@ -73,7 +73,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                         onClick={() => fileInput.current?.click()}
                     >
                         <Plus className="size-5" />
-                        <span className="sr-only">添加参考图</span>
+                        <span className="sr-only">{"添加参考图"}</span>
                     </button>
                     <TooltipProvider delayDuration={120}>
                         {references.map((item, index) => (
@@ -87,7 +87,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                                         </button>
                                         <button type="button" className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-foreground opacity-0 shadow-sm transition group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onRemoveReference(item.id)}>
                                             <X className="size-3" />
-                                            <span className="sr-only">移除参考图</span>
+                                            <span className="sr-only">{"移除参考图"}</span>
                                         </button>
                                     </div>
                                 </TooltipTrigger>
@@ -96,7 +96,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                                         {item.storageKey
                                             ? <ImageThumbnail storageKey={item.storageKey} alt={item.name} className="size-32" />
                                             : item.url || item.dataUrl ? <img src={item.url || item.dataUrl} alt={item.name} className="size-32 object-cover" /> : null}
-                                        <div className="max-w-32 truncate border-t px-2 py-1 text-[11px]">图片{index + 1} · {item.name}</div>
+                                        <div className="max-w-32 truncate border-t px-2 py-1 text-[11px]">{"图片"}{index + 1} · {item.name}</div>
                                     </div>
                                 </TooltipContent>
                             </Tooltip>
@@ -112,11 +112,11 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                 />
                 <div className="mt-1.5 flex items-center gap-1.5 sm:flex-wrap sm:gap-2">
                     <Select value={type} onValueChange={(value) => onTypeChange(value as CreateMode)}>
-                        <SelectTrigger size="sm" aria-label="创作类型" className="shrink-0 rounded-lg sm:hidden"><SelectValue /></SelectTrigger>
+                        <SelectTrigger size="sm" aria-label={"创作类型"} className="shrink-0 rounded-lg sm:hidden"><SelectValue /></SelectTrigger>
                         <SelectContent>{createTypes.map(([value, , short]) => <SelectItem key={value} value={value}>{short}</SelectItem>)}</SelectContent>
                     </Select>
                     <LayoutGroup id={`create-type-${typeIndicatorId}`}>
-                        <div className="relative hidden shrink-0 sm:flex items-center rounded-[10px] border bg-muted/60 p-0.5" role="tablist" aria-label="创作类型" onMouseLeave={() => setHoveredType(null)}>
+                        <div className="relative hidden shrink-0 sm:flex items-center rounded-[10px] border bg-muted/60 p-0.5" role="tablist" aria-label={"创作类型"} onMouseLeave={() => setHoveredType(null)}>
                             {createTypes.map(([value, label]) => {
                                 const active = type === value;
                                 return (
@@ -162,7 +162,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                     />
                     {type === "agent" ? <CreateAgentSettings /> : <Popover>
                         <PopoverTrigger asChild>
-                            <Button type="button" variant="outline" aria-label="生成参数" className="h-8 shrink-0 rounded-lg px-2.5 font-normal sm:px-3">
+                            <Button type="button" variant="outline" aria-label={"生成参数"} className="h-8 shrink-0 rounded-lg px-2.5 font-normal sm:px-3">
                                 <SlidersHorizontal data-icon="inline-start" />
                                 <span className="hidden truncate sm:inline">{summary}</span>
                             </Button>
@@ -177,8 +177,9 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                         </PopoverContent>
                     </Popover>}
                     <TooltipProvider>
-                        <ComposerTool label="提示词库" icon={<BookOpen className="size-4" />} onClick={onOpenPrompts} />
-                        <ComposerTool label="我的资产" icon={<FolderPlus className="size-4" />} onClick={onOpenAssets} />
+                        <ComposerTool label={"提示词库"} icon={<BookOpen className="size-4" />} onClick={onOpenPrompts} />
+                        <ComposerTool label={"我的资产"} icon={<FolderPlus className="size-4" />} onClick={onOpenAssets} />
+                        <ComposerTool label={"设置"} icon={<Settings className="size-4" />} onClick={() => openConfigDialog(false)} />
                     </TooltipProvider>
                     <ClickSpark className="ml-auto shrink-0">
                         <Button type="button" size="icon" className="shrink-0 rounded-full" disabled={running ? !onStop : disabled} aria-busy={running} onClick={running && onStop ? onStop : onGenerate}>

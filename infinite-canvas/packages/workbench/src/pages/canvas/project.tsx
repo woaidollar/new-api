@@ -120,8 +120,8 @@ export default function CanvasPage() {
         <main className="flex h-full flex-col items-center justify-center gap-4 bg-background text-foreground">
             <p role="status">{deletionStatus === "pending" ? "正在删除画布…" : "画布尚未删除完成，请重试。"}</p>
             <div className="flex gap-2">
-                {deletionStatus === "error" && <Button variant="outline" size="sm" className="text-destructive" onClick={() => void deleteProjects([projectId])}>重试删除</Button>}
-                <Button variant="outline" size="sm" onClick={() => navigate("/canvas")}>返回画布列表</Button>
+                {deletionStatus === "error" && <Button variant="outline" size="sm" className="text-destructive" onClick={() => void deleteProjects([projectId])}>{"重试删除"}</Button>}
+                <Button variant="outline" size="sm" onClick={() => navigate("/canvas")}>{"返回画布列表"}</Button>
             </div>
         </main>
     );
@@ -1227,7 +1227,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
                     ) : null}
                 </InfiniteCanvas>
 
-                {referencePickerNodeId ? <button type="button" className="absolute left-1/2 top-4 z-[90] -translate-x-1/2 rounded-full border px-4 py-2 text-sm font-medium shadow-lg backdrop-blur" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }} onClick={exitNodeReferenceSelection}>从画布选择参考 · ESC 返回输入框</button> : null}
+                {referencePickerNodeId ? <button type="button" className="absolute left-1/2 top-4 z-[90] -translate-x-1/2 rounded-full border px-4 py-2 text-sm font-medium shadow-lg backdrop-blur" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }} onClick={exitNodeReferenceSelection}>{"从画布选择参考 · ESC 返回输入框"}</button> : null}
 
                 <CanvasHoverPreview node={hoverNodeId ? nodeById.get(hoverNodeId) ?? null : null} size={size} />
 
@@ -1264,30 +1264,30 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
 
                 {imageEditors}
 
-                <CanvasDialog title="图片详情" open={Boolean(imagePreview)} onClose={() => imagePreview?.close()}>
+                <CanvasDialog title={"图片详情"} open={Boolean(imagePreview)} onClose={() => imagePreview?.close()}>
                     <div className="flex max-h-[80vh] items-center justify-center">
-                        {imagePreview?.url ? <img src={imagePreview.url} alt={imagePreview.title} className="max-h-[80vh] max-w-full object-contain" /> : imagePreview && <span className="p-6">正在读取图片…</span>}
+                        {imagePreview?.url ? <img src={imagePreview.url} alt={imagePreview.title} className="max-h-[80vh] max-w-full object-contain" /> : imagePreview && <span className="p-6">{"正在读取图片…"}</span>}
                     </div>
                 </CanvasDialog>
 
-                {stopConfirmation && <CanvasDialog key={stopConfirmation.id} title="停止生成？" description="当前生成请求会被中断，已经生成完成的内容会保留。" open onClose={stopConfirmation.cancel}>
+                {stopConfirmation && <CanvasDialog key={stopConfirmation.id} title={"停止生成？"} description="当前生成请求会被中断，已经生成完成的内容会保留。" open onClose={stopConfirmation.cancel}>
                     <footer className="mt-3 flex justify-end gap-2">
-                        <Button type="button" variant="outline" size="sm" data-cancel disabled={stopConfirmation.pending} onClick={stopConfirmation.cancel}>继续生成</Button>
+                        <Button type="button" variant="outline" size="sm" data-cancel disabled={stopConfirmation.pending} onClick={stopConfirmation.cancel}>{"继续生成"}</Button>
                         <Button type="button" variant="destructive" size="sm" aria-busy={stopConfirmation.pending} disabled={stopConfirmation.pending} onClick={() => void stopConfirmation.accept()}>
-                            {stopConfirmation.pending && <LoaderCircle className="size-4 animate-spin" />}停止
+                            {stopConfirmation.pending && <LoaderCircle className="size-4 animate-spin" />}{"停止"}
                         </Button>
                     </footer>
                 </CanvasDialog>}
 
-                <CanvasDialog title="清空画布？" description="这会删除当前画布上的所有节点和连线。" open={Boolean(clearConfirmation)} onClose={() => clearConfirmation?.close()}>
+                <CanvasDialog title={"清空画布？"} description={"这会删除当前画布上的所有节点和连线。"} open={Boolean(clearConfirmation)} onClose={() => clearConfirmation?.close()}>
                     <footer className="mt-3 flex justify-end gap-2">
-                        <Dialog.Close asChild><Button type="button" variant="outline" size="sm" data-cancel>取消</Button></Dialog.Close>
+                        <Dialog.Close asChild><Button type="button" variant="outline" size="sm" data-cancel>{"取消"}</Button></Dialog.Close>
                         <Button type="button" variant="destructive" size="sm" disabled={clearConfirmation?.pending} aria-busy={clearConfirmation?.pending} onClick={() => {
                             if (!clearConfirmation) return;
                             void clearConfirmation.confirm().catch(error => {
                                 if (!clearConfirmation.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
                             });
-                        }}>{clearConfirmation?.pending && <LoaderCircle className="size-4 animate-spin" />}清空</Button>
+                        }}>{clearConfirmation?.pending && <LoaderCircle className="size-4 animate-spin" />}{"清空"}</Button>
                     </footer>
                 </CanvasDialog>
 

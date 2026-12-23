@@ -27,7 +27,7 @@ export function registerBuiltinCanvasLeadingActions() {
                 const canvasScope = target.canvasScope!;
                 return [
                     { id: "builtin:side-panel", type: "content", title: "画布面板", content: <CanvasSidePanelAction ctx={ctx} canvasScope={canvasScope} /> },
-                    { id: "builtin:project-menu", type: "content", title: "画布菜单", content: <CanvasProjectMenu ctx={ctx} canvasScope={canvasScope} /> },
+                    { id: "builtin:project-menu", type: "content", title: "画布菜单", hidden: useThemeStore.getState().hostTheme !== null, content: <CanvasProjectMenu ctx={ctx} canvasScope={canvasScope} /> },
                     { id: "builtin:project-title", type: "content", title: "画布名称与保存状态", content: <CanvasProjectTitle ctx={ctx} canvasScope={canvasScope} /> },
                     ...items,
                 ];
@@ -68,11 +68,11 @@ function CanvasProjectMenu({ ctx, canvasScope }: CanvasActionProps) {
         open={menuOpen}
         onOpenChange={(open) => { if (!open || !ctx.signal.aborted && !canvasScope.signal.aborted) setMenuOpen(open); }}>
         <PopoverTrigger asChild>
-            <button type="button" className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label="打开画布菜单">
+            <button type="button" className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={"打开画布菜单"}>
                 <Menu className="size-4" />
             </button>
         </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={4} aria-label="画布菜单" data-canvas-shortcuts-ignore className="z-[1000] w-auto max-w-[calc(100vw_-_16px)] rounded-xl border p-1.5 shadow-lg" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
+        <PopoverContent align="start" sideOffset={4} aria-label={"画布菜单"} data-canvas-shortcuts-ignore className="z-[1000] w-auto max-w-[calc(100vw_-_16px)] rounded-xl border p-1.5 shadow-lg" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
             <CanvasMenuContent target={{ location: "canvas.projectMenu" }} items={[]} onClose={() => setMenuOpen(false)} />
         </PopoverContent>
     </Popover>;
@@ -135,7 +135,7 @@ function CanvasProjectTitle({ ctx, canvasScope }: CanvasActionProps) {
                 setDraft(project.title);
                 setEditing(true);
             }}
-            title="双击修改画布名称"
+            title={"双击修改画布名称"}
         >
             {project.title || "未命名画布"}
         </button>}

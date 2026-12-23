@@ -39,7 +39,7 @@ export function CanvasPromptsTab({ ctx, view }: ComponentProps<PluginCanvasSideT
         catch (error) { if (!ctx.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
     };
     return <div className="flex h-full flex-col">
-        <div className="px-3 pb-2.5 pt-1"><SidePanelSearch placeholder="搜索提示词" value={keyword} onChange={setKeyword} /></div>
+        <div className="px-3 pb-2.5 pt-1"><SidePanelSearch placeholder={"搜索提示词"} value={keyword} onChange={setKeyword} /></div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3"><div className="space-y-1">
             {enabledSources.length ? enabledSources.map((source) => <PromptSourceGroup key={source.id} sourceId={source.id} sourceName={source.name} keyword={keyword} open={!!expanded[source.id]} onToggle={() => setExpanded((previous) => ({ ...previous, [source.id]: !previous[source.id] }))} onInsert={insertPrompt} onView={(item) => { if (!ctx.signal.aborted) setDetail(item); }} />) : <ListEmpty text="暂无提示词" className="pt-12" />}
         </div></div>
@@ -68,7 +68,7 @@ function PromptSourceGroup({ sourceId, sourceName, keyword, open, onToggle, onIn
                 transition={{ duration: 0.2, ease: MOTION_EASE }}
                 className="overflow-hidden px-1 pb-2 pt-1"
             >
-                {query.isLoading ? <div role="status" aria-label="正在加载提示词" className="space-y-2 py-1">
+                {query.isLoading ? <div role="status" aria-label={"正在加载提示词"} className="space-y-2 py-1">
                     {Array.from({ length: 4 }, (_, index) => <div key={index} className="flex items-center gap-2.5 px-2 py-1">
                         <Skeleton className="size-10 shrink-0 rounded-md" />
                         <div className="min-w-0 flex-1 space-y-1.5">
@@ -76,7 +76,7 @@ function PromptSourceGroup({ sourceId, sourceName, keyword, open, onToggle, onIn
                             <Skeleton className="h-3 w-1/2 rounded" />
                         </div>
                     </div>)}
-                </div> : query.isError ? <button type="button" onClick={() => void query.refetch()} className="block w-full py-4 text-center text-xs text-red-500 opacity-80 transition hover:opacity-100">加载失败，点击重试</button> : filtered.length ? <div className="space-y-1.5">
+                </div> : query.isError ? <button type="button" onClick={() => void query.refetch()} className="block w-full py-4 text-center text-xs text-red-500 opacity-80 transition hover:opacity-100">{"加载失败，点击重试"}</button> : filtered.length ? <div className="space-y-1.5">
                     {filtered.map((item) => <PromptRow key={item.id} item={item} onInsert={() => void onInsert(item)} onView={() => onView(item)} />)}
                 </div> : <div className="py-4 text-center text-xs opacity-40">{keyword ? "无匹配提示词" : "该来源暂无提示词"}</div>}
             </motion.div> : null}
@@ -90,8 +90,8 @@ function PromptRow({ item, onInsert, onView }: { item: Prompt; onInsert: () => v
         {item.coverUrl ? <img src={item.coverUrl} alt="" className="size-10 shrink-0 rounded-md object-cover" loading="lazy" /> : <span className="grid size-10 shrink-0 place-items-center rounded-md" style={{ background: theme.node.panel }}><FileText className="size-4 opacity-50" /></span>}
         <button type="button" onClick={onView} className="min-w-0 flex-1 text-left"><div className="truncate text-sm font-medium leading-snug">{item.title}</div><div className="mt-0.5 truncate text-xs leading-snug opacity-50">{item.prompt}</div></button>
         <div className="flex shrink-0 flex-col items-center gap-0.5">
-            <button type="button" onClick={onView} className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label="查看详情" title="查看详情"><Eye className="size-3.5" /></button>
-            <button type="button" onClick={onInsert} className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" style={{ color: theme.toolbar.activeText }} aria-label="插入画布" title="插入画布"><Plus className="size-3.5" /></button>
+            <button type="button" onClick={onView} className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label={"查看详情"} title={"查看详情"}><Eye className="size-3.5" /></button>
+            <button type="button" onClick={onInsert} className="grid size-6 place-items-center rounded-md opacity-60 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" style={{ color: theme.toolbar.activeText }} aria-label={"插入画布"} title={"插入画布"}><Plus className="size-3.5" /></button>
         </div>
     </div>;
 }

@@ -1,3 +1,4 @@
+import { publicAssetUrl } from "@workbench/lib/public-asset";
 import type { ChannelModel } from "@infinite-canvas/shared/channels";
 import { modelCapabilityLabels } from "@workbench/constant/labels";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -122,15 +123,15 @@ export function ModelCallSelectModal({ model, trigger, onSelect, onClose }: { mo
                             event.preventDefault();
                             if (dismissed.current && trigger.isConnected && (document.activeElement === document.body || event.currentTarget instanceof HTMLElement && event.currentTarget.contains(document.activeElement))) trigger.focus({ preventScroll: true });
                         }}>
-                        <Dialog.Close aria-label="关闭" className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+                        <Dialog.Close aria-label={"关闭"} className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
                         <header className="mb-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 pr-8">
                             <div className="flex min-w-48 flex-1 items-center gap-3">
-                                <Dialog.Title className="shrink-0 text-base leading-6 font-semibold">选择调用方式</Dialog.Title>
+                                <Dialog.Title className="shrink-0 text-base leading-6 font-semibold">{"选择调用方式"}</Dialog.Title>
                                 <span className="min-w-0 truncate text-xs text-(--channel-secondary)" title={model.name}>{model.name}</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-1 font-normal">
                                 {removedBuiltinIds.length > 0 && <DropdownMenu.Root>
-                                    <DropdownMenu.Trigger asChild><Button type="button" size="xs" variant="ghost"><RotateCcw aria-hidden className="size-4" />恢复已隐藏的内置脚本</Button></DropdownMenu.Trigger>
+                                    <DropdownMenu.Trigger asChild><Button type="button" size="xs" variant="ghost"><RotateCcw aria-hidden className="size-4" />{"恢复已隐藏的内置脚本"}</Button></DropdownMenu.Trigger>
                                     <DropdownMenu.Portal container={panel}>
                                         <DropdownMenu.Content align="start" sideOffset={4} className="workbench-dialog z-[1101] max-h-(--radix-dropdown-menu-content-available-height) max-w-[calc(100vw_-_16px)] origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto rounded-lg bg-(--workbench-elevated-panel) p-1 shadow-lg duration-150 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95" onEscapeKeyDown={(event) => event.stopPropagation()}>
                                             {builtinCallScripts.filter((item) => removedBuiltinIds.includes(item.id)).map((item) => <DropdownMenu.Item key={item.id} className="cursor-pointer rounded px-3 py-1.5 text-sm text-(--workbench-elevated-text) outline-none data-highlighted:bg-(--call-option-hover)" onSelect={() => void changeVisibility(item.id, true)}>{item.name}</DropdownMenu.Item>)}
@@ -138,22 +139,22 @@ export function ModelCallSelectModal({ model, trigger, onSelect, onClose }: { mo
                                     </DropdownMenu.Portal>
                                 </DropdownMenu.Root>}
                                 <ChannelRemoveConfirmation question="只导入来源可信的脚本包" description="调用方式会在本机运行，可以读取所选渠道的密钥并访问网络。请确认脚本来自你信任的作者。" fallbackFocus={searchRef} onConfirm={() => uploadRef.current?.click()}>
-                                    <Button type="button" size="xs" variant="ghost" disabled={transferring}><Upload aria-hidden className="size-4" />导入脚本包</Button>
+                                    <Button type="button" size="xs" variant="ghost" disabled={transferring}><Upload aria-hidden className="size-4" />{"导入脚本包"}</Button>
                                 </ChannelRemoveConfirmation>
-                                <Button type="button" size="xs" variant="ghost" disabled={transferring || !options.length} onClick={() => void exportScripts(options)}><Download aria-hidden className="size-4" />导出全部</Button>
+                                <Button type="button" size="xs" variant="ghost" disabled={transferring || !options.length} onClick={() => void exportScripts(options)}><Download aria-hidden className="size-4" />{"导出全部"}</Button>
                             </div>
                         </header>
                         <div className="flex max-h-[65vh] flex-col gap-3">
                             <div className="flex shrink-0 flex-wrap items-center gap-3">
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="shrink-0 text-xs text-(--channel-secondary)">模型类型</span>
+                                    <span className="shrink-0 text-xs text-(--channel-secondary)">{"模型类型"}</span>
                                     <ChannelSegments label="模型类型" options={modelCapabilities} labels={modelCapabilityLabels} value={capability} onChange={setCapability} />
                                 </div>
                                 <ChannelSegments label="调用方式分类" options={["all", "builtin", "plugin", "custom"] as const} labels={{ all: "全部", builtin: "内置", plugin: "插件", custom: "自定义" }} value={category} onChange={setCategory} />
                                 <div className="settings-network-field flex min-w-40 flex-1 items-center gap-1">
                                     <Search aria-hidden className="size-3.5 shrink-0 text-(--channel-secondary)" />
-                                    <Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder="搜索调用方式或说明" aria-label="搜索调用方式或说明" />
-                                    <button type="button" aria-label="清空搜索" className={search ? undefined : "invisible"} onClick={() => { setSearch(""); searchRef.current?.focus(); }}><CircleX aria-hidden className="size-3" /></button>
+                                    <Input ref={searchRef} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={"搜索调用方式或说明"} aria-label={"搜索调用方式或说明"} />
+                                    <button type="button" aria-label={"清空搜索"} className={search ? undefined : "invisible"} onClick={() => { setSearch(""); searchRef.current?.focus(); }}><CircleX aria-hidden className="size-3" /></button>
                                 </div>
                             </div>
                             <input ref={uploadRef} type="file" accept=".zip,application/zip" className="hidden" onChange={(event) => {
@@ -171,7 +172,7 @@ export function ModelCallSelectModal({ model, trigger, onSelect, onClose }: { mo
                                         return <article key={option.id} data-active={active} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-(--channel-line) transition-colors duration-150 hover:bg-(--call-option-hover) data-[active=true]:bg-(--call-option-hover) motion-reduce:transition-none">
                                             <button type="button" aria-label={`使用${option.name}`} aria-pressed={active} disabled={!option.source} className="flex min-h-36 min-w-0 flex-1 cursor-pointer flex-col gap-3 rounded-t-xl p-4 text-left outline-(--channel-secondary) focus-visible:outline-1 focus-visible:outline-offset-[-2px] disabled:cursor-not-allowed disabled:opacity-50" onClick={() => { onSelect({ ...model, capability: option.capability, scriptId: option.id }); dismiss(); }}>
                                                 <span className="flex w-full items-start gap-3">
-                                                    {option.logo ? <img src={option.logo} alt="" className={`mt-0.5 size-6 shrink-0 object-contain ${option.invertInDark ? "dark:invert" : ""}`} /> : <CodeXml aria-hidden="true" className="mt-0.5 size-6 shrink-0" />}
+                                                    {option.logo ? <img src={publicAssetUrl(option.logo)} alt="" className={`mt-0.5 size-6 shrink-0 object-contain ${option.invertInDark ? "dark:invert" : ""}`} /> : <CodeXml aria-hidden="true" className="mt-0.5 size-6 shrink-0" />}
                                                     <span className="min-w-0 flex-1">
                                                         <span className="block text-[13px] font-semibold leading-5 [overflow-wrap:anywhere]">{option.name}</span>
                                                         <span className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px] leading-4 text-(--channel-secondary)">
@@ -182,15 +183,15 @@ export function ModelCallSelectModal({ model, trigger, onSelect, onClose }: { mo
                                                 <span className="max-w-full text-xs leading-5 whitespace-pre-line text-(--channel-secondary) [overflow-wrap:anywhere]">{option.description}</span>
                                             </button>
                                             <div className="mx-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-(--channel-line) py-2">
-                                                <span className="flex shrink-0 items-center gap-1 text-[11px] text-(--channel-secondary)">{active && <><Check aria-hidden="true" className="size-3.5" />当前使用</>}</span>
+                                                <span className="flex shrink-0 items-center gap-1 text-[11px] text-(--channel-secondary)">{active && <><Check aria-hidden="true" className="size-3.5" />{"当前使用"}</>}</span>
                                                 <div className="-mr-1 ml-auto flex items-center gap-0.5">
                                                     <Button type="button" size="xs" variant="ghost" onClick={(event) => {
                                                         editorTrigger.current = event.currentTarget;
                                                         setEditing(readonly ? { ...option, id: nanoid(), name: `${option.name}（自定义）` } : option);
                                                     }}><Pencil aria-hidden className="size-3.5" />{readonly ? "另存修改" : "编辑"}</Button>
-                                                    <Button type="button" size="xs" variant="ghost" className="w-6 px-0!" title="导出脚本" aria-label={`导出${option.name}`} disabled={transferring} onClick={() => void exportScripts([option])}><Download aria-hidden className="size-3.5" /></Button>
+                                                    <Button type="button" size="xs" variant="ghost" className="w-6 px-0!" title={"导出脚本"} aria-label={`导出${option.name}`} disabled={transferring} onClick={() => void exportScripts([option])}><Download aria-hidden className="size-3.5" /></Button>
                                                     {source !== "plugin" && <ChannelRemoveConfirmation question={`删除「${option.name}」？`} description={inUse ? "有模型正在使用此脚本。删除后需要重新选择调用方式才能继续生成。" : undefined} fallbackFocus={searchRef} onConfirm={() => changeVisibility(option.id, false)}>
-                                                        <Button type="button" size="xs" variant="ghost" className="w-6 px-0!" title="删除" aria-label="删除"><Trash2 aria-hidden className="size-3.5" /></Button>
+                                                        <Button type="button" size="xs" variant="ghost" className="w-6 px-0!" title={"删除"} aria-label={"删除"}><Trash2 aria-hidden className="size-3.5" /></Button>
                                                     </ChannelRemoveConfirmation>}
                                                 </div>
                                             </div>
@@ -201,12 +202,12 @@ export function ModelCallSelectModal({ model, trigger, onSelect, onClose }: { mo
                                         setEditing({ id: nanoid(), name: "", description: "", capability, source: createCallScriptSource(capability) });
                                     }}>
                                         <Plus className="size-4" aria-hidden="true" />
-                                        <span>新增脚本</span>
+                                        <span>{"新增脚本"}</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
-                        <footer className="mt-3 flex justify-end"><Dialog.Close asChild><Button type="button" variant="outline" aria-label="取消">取 消</Button></Dialog.Close></footer>
+                        <footer className="mt-3 flex justify-end"><Dialog.Close asChild><Button type="button" variant="outline" aria-label={"取消"}>{"取 消"}</Button></Dialog.Close></footer>
                         {editing && panel && <ModelScriptEditor value={editing} modelName={model.name} container={panel} onSave={(script) => {
                             setEditing(null);
                             setCategory(builtinCallScripts.some((item) => item.id === script.id) ? "builtin" : "custom");

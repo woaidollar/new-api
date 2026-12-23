@@ -1,6 +1,8 @@
 package operation_setting
 
 import (
+	"math"
+	"strconv"
 	"strings"
 
 	"github.com/Calcium-Ion/go-epay/epay"
@@ -9,8 +11,9 @@ import (
 )
 
 type PaymentSetting struct {
-	AmountOptions  []int           `json:"amount_options"`
-	AmountDiscount map[int]float64 `json:"amount_discount"` // 充值金额对应的折扣，例如 100 元 0.9 表示 100 元充值享受 9 折优惠
+	ReferralRechargePercent float64         `json:"referral_recharge_percent"`
+	AmountOptions           []int           `json:"amount_options"`
+	AmountDiscount          map[int]float64 `json:"amount_discount"` // 充值金额对应的折扣，例如 100 元 0.9 表示 100 元充值享受 9 折优惠
 
 	ComplianceConfirmed    bool   `json:"compliance_confirmed"`
 	ComplianceTermsVersion string `json:"compliance_terms_version"`
@@ -91,6 +94,16 @@ func ValidateEpaySignOption(key, value string) error {
 		if _, err := epay.ParseRSAPublicKey(publicKey); err != nil {
 			return common.NewMessage("The Epay platform public key is missing or invalid")
 		}
+	}
+	return nil
+}
+
+const ReferralRechargePercentOption = "payment_setting.referral_recharge_percent"
+
+func ValidateReferralRechargePercent(value string) error {
+	percent, err := strconv.ParseFloat(value, 64)
+	if err != nil || math.IsNaN(percent) || math.IsInf(percent, 0) || percent < 0 || percent > 100 {
+		return common.NewMessage("Referral recharge percentage must be between 0 and 100")
 	}
 	return nil
 }

@@ -87,7 +87,9 @@ func WeChatAuth(c *gin.Context) {
 			user.Role = common.RoleCommonUser
 			user.Status = common.UserStatusEnabled
 
-			if err := user.Insert(0); err != nil {
+			inviterID, _ := model.GetUserIdByAffCode(strings.TrimSpace(c.Query("aff")))
+			user.InviterId = inviterID
+			if err := user.Insert(inviterID); err != nil {
 				common.ApiError(c, err)
 				return
 			}

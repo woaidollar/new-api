@@ -313,6 +313,7 @@ export type BillingSettings = {
   MinTopUp: number
   CustomCallbackAddress: string
   PayMethods: string
+  'payment_setting.referral_recharge_percent': number
   'payment_setting.amount_options': string
   'payment_setting.amount_discount': string
   'payment_setting.epay_sign_type': string

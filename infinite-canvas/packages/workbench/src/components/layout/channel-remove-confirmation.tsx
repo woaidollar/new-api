@@ -25,7 +25,7 @@ export function ChannelRemoveConfirmation({ question, description, action = "确
                 <div className="flex items-start gap-2"><CircleAlert aria-hidden className="mt-1 size-3.5 shrink-0 fill-[light-dark(#faad14,#d89614)] text-(--workbench-elevated-panel)" /><span className="min-w-0 break-words">{question}</span></div>
                 {description && <p id={descriptionId} className="mt-1 ml-[22px]">{description}</p>}
                 <div className="mt-2 flex justify-end gap-2">
-                    <Popover.Close asChild><Button type="button" variant="outline" size="xs" aria-label="取消">取 消</Button></Popover.Close>
+                    <Popover.Close asChild><Button type="button" variant="outline" size="xs" aria-label={"取消"}>{"取 消"}</Button></Popover.Close>
                     <Button type="button" variant={action === "移除" ? "destructive" : "default"} size="xs" aria-label={action} disabled={pending} onClick={async (event) => {
                         const button = event.currentTarget;
                         const saved = onConfirm();

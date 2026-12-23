@@ -28,6 +28,8 @@ var accessTokenExemptRoutes = []string{
 	"GET /api/setup",
 	"POST /api/setup",
 	"GET /api/status",
+	"GET /api/official-status",
+	"GET /api/arena-ranking",
 	"GET /api/uptime/status",
 	"GET /api/notice",
 	"GET /api/user-agreement",

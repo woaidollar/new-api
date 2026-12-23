@@ -27,7 +27,7 @@ export function ImagePreviewGroup({ items, current, open, onChange, onOpenChange
     return <Image.PreviewGroup items={items} icons={icons} classNames={{ popup: { root: "workbench-image-preview" } }}
         preview={{ current, open, onChange, onOpenChange, alt: image?.alt,
             ...(image && image.src === undefined && {
-                imageRender: () => <span role="status" className="text-sm text-(--preview-ink)">正在读取图片…</span>,
+                imageRender: () => <span role="status" className="text-sm text-(--preview-ink)">{"正在读取图片…"}</span>,
                 actionsRender: () => null,
             }),
         }} />;

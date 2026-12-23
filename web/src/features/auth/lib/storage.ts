@@ -26,6 +26,7 @@ For commercial licensing, please contact support@quantumnous.com
 
 const STORAGE_KEYS = {
   AFFILIATE: 'aff',
+  INVITATION_LINK: 'invitation-link-code',
   STATUS: 'status',
 } as const
 
@@ -38,6 +39,8 @@ const STORAGE_KEYS = {
  */
 export function getAffiliateCode(): string {
   if (typeof window === 'undefined') return ''
+  const linkCode = getInvitationLinkCode()
+  if (linkCode) return linkCode
   try {
     return window.localStorage.getItem(STORAGE_KEYS.AFFILIATE) ?? ''
   } catch (error) {
@@ -57,5 +60,40 @@ export function saveAffiliateCode(code: string): void {
   } catch (error) {
     // eslint-disable-next-line no-console
     console.error('Failed to save affiliate code:', error)
+  }
+}
+
+// Keep link attribution separate from manually entered codes for this tab.
+export function getInvitationLinkCode(): string {
+  if (typeof window === 'undefined') return ''
+  const fromUrl = new URLSearchParams(window.location.search).get('aff')?.trim()
+  if (fromUrl) return fromUrl
+  try {
+    return window.sessionStorage.getItem(STORAGE_KEYS.INVITATION_LINK) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export function saveInvitationLinkCode(code: string): void {
+  if (typeof window === 'undefined' || !code) return
+  saveAffiliateCode(code)
+  try {
+    window.sessionStorage.setItem(STORAGE_KEYS.INVITATION_LINK, code)
+  } catch {
+    // The URL still supplies the code on the current page.
+  }
+}
+
+export function clearInvitationLinkCode(): void {
+  if (typeof window === 'undefined') return
+  try {
+    const code = window.sessionStorage.getItem(STORAGE_KEYS.INVITATION_LINK)
+    window.sessionStorage.removeItem(STORAGE_KEYS.INVITATION_LINK)
+    if (code && window.localStorage.getItem(STORAGE_KEYS.AFFILIATE) === code) {
+      window.localStorage.removeItem(STORAGE_KEYS.AFFILIATE)
+    }
+  } catch {
+    // Storage may be unavailable.
   }
 }

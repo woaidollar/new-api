@@ -51,15 +51,15 @@ export function AgentChatSettings() {
     return (
         <Popover key={panelOpen ? config.textModel : null}>
             <PopoverTrigger asChild>
-                <Button type="button" variant="ghost" size="icon-sm" className="agent-panel-action" aria-label="助手模型设置" title="上下文与思考强度" disabled={!target?.model}><Settings2 className="size-4" /></Button>
+                <Button type="button" variant="ghost" size="icon-sm" className="agent-panel-action" aria-label={"助手模型设置"} title={"上下文与思考强度"} disabled={!target?.model}><Settings2 className="size-4" /></Button>
             </PopoverTrigger>
             {panelOpen && target?.model && <PopoverContent side="top" align="start" sideOffset={4} onOpenAutoFocus={(event) => {
                 if (!document.activeElement?.matches(":focus-visible")) event.preventDefault();
-            }} onEscapeKeyDown={finishNumberEdit} onPointerDownOutside={finishNumberEdit} aria-label="助手模型设置" data-canvas-shortcuts-ignore
+            }} onEscapeKeyDown={finishNumberEdit} onPointerDownOutside={finishNumberEdit} aria-label={"助手模型设置"} data-canvas-shortcuts-ignore
                 className="agent-settings-card generation-workspace-controls workbench-dialog space-y-3" style={{ color: theme.node.text }}>
                 <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                        <label htmlFor="agent-context-window" className="text-sm">上下文上限</label>
+                        <label htmlFor="agent-context-window" className="text-sm">{"上下文上限"}</label>
                         <div className="flex gap-1">
                             <Button type="button" variant="ghost" size="xs" disabled={busy} onClick={() => update({ contextWindow: 200000 })}>200k</Button>
                             <Button type="button" variant="ghost" size="xs" disabled={busy} onClick={() => update({ contextWindow: 1000000 })}>1m</Button>
@@ -68,7 +68,7 @@ export function AgentChatSettings() {
                     <ContextWindowInput value={settings?.contextWindow} disabled={busy} onChange={(contextWindow) => update({ contextWindow })} />
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                    <label htmlFor="agent-reasoning-effort" className="text-sm">思考强度</label>
+                    <label htmlFor="agent-reasoning-effort" className="text-sm">{"思考强度"}</label>
                     <Select disabled={busy} value={settings?.reasoningEffort ?? config.reasoningEffort} onValueChange={(value) => update({ reasoningEffort: value as ReasoningEffort })}>
                         <SelectTrigger id="agent-reasoning-effort" className="agent-settings-field w-32"><SelectValue /></SelectTrigger>
                         <SelectContent position="popper" align="start" data-canvas-shortcuts-ignore className="agent-settings-options workbench-dialog">
@@ -78,11 +78,11 @@ export function AgentChatSettings() {
                 </div>
                 <div className="flex items-center justify-between gap-3">
                     <label className="flex items-center gap-2 text-sm">
-                        自动压缩
-                        <Switch size="sm" aria-label="自动压缩" checked={Boolean(settings?.contextWindow) && settings?.autoCompact !== false} disabled={busy || !settings?.contextWindow} onCheckedChange={(autoCompact) => update({ autoCompact })} />
+                        {"自动压缩"}
+                        <Switch size="sm" aria-label={"自动压缩"} checked={Boolean(settings?.contextWindow) && settings?.autoCompact !== false} disabled={busy || !settings?.contextWindow} onCheckedChange={(autoCompact) => update({ autoCompact })} />
                     </label>
                     <PopoverPrimitive.Close asChild>
-                        <Button type="button" variant="ghost" size="xs" disabled={busy || !canCompact} onClick={() => void sendAgentMessage(projectId, "", { compact: true })}>立即压缩</Button>
+                        <Button type="button" variant="ghost" size="xs" disabled={busy || !canCompact} onClick={() => void sendAgentMessage(projectId, "", { compact: true })}>{"立即压缩"}</Button>
                     </PopoverPrimitive.Close>
                 </div>
             </PopoverContent>}
@@ -100,7 +100,7 @@ function ContextWindowInput({ value, disabled, onChange }: { value?: number; dis
         setDraft(null);
     };
     return <div className="agent-settings-field flex items-center gap-1">
-        <Input id="agent-context-window" type="number" min={1} step={1} value={draft ?? value ?? ""} placeholder="未设置" disabled={disabled}
+        <Input id="agent-context-window" type="number" min={1} step={1} value={draft ?? value ?? ""} placeholder={"未设置"} disabled={disabled}
             onChange={(event) => {
                 const input = event.currentTarget;
                 setDraft(input.value);

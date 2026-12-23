@@ -8,7 +8,7 @@ export function AgentPanelTabs<T extends string>({ value, items, theme, right, o
     return (
         <div className="border-b px-2" style={{ borderColor: theme.node.stroke }}>
             <div className="flex h-12 items-center gap-1">
-                <nav className="flex min-w-0 flex-1 items-center justify-center gap-3 text-sm" role="tablist" aria-label="Agent 内容">
+                <nav className="flex min-w-0 flex-1 items-center justify-center gap-3 text-sm" role="tablist" aria-label={"Agent 内容"}>
                     {items.map((item) => {
                         const active = value === item.value;
                         return (

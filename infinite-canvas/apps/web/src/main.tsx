@@ -1,4 +1,7 @@
+import { connectHostTheme } from "./host-theme";
 import { startBrowser } from "@infinite-canvas/workbench/startup/browser";
+
+connectHostTheme();
 
 void startBrowser().then(() => import("./bootstrap")).catch((error) => {
     console.error("[web] startup failed", error);

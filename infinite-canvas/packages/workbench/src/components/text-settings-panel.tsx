@@ -18,10 +18,10 @@ type TextSettingsPanelProps = {
 export function TextSettingsPanel({ config, onConfigChange, theme, className = "space-y-4" }: TextSettingsPanelProps) {
     return (
         <FadeContent y={4} duration={0.18} className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-            <div className="text-lg font-semibold">文本设置</div>
+            <div className="text-lg font-semibold">{"文本设置"}</div>
             <div className="space-y-2.5">
                 <div className="text-sm font-medium" style={{ color: theme.node.muted }}>
-                    推理强度
+                    {"推理强度"}
                 </div>
                 <OptionHighlightGroup className="grid grid-cols-5 gap-1">
                     {reasoningEffortOptions.map((value) => (

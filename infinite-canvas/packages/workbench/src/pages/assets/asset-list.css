@@ -86,3 +86,16 @@
 .asset-context-menu button:hover, .asset-context-menu button:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
 .asset-context-menu .asset-context-menu-danger { color: light-dark(#d4380d, #ff7875); }
 .asset-context-menu-separator { height: 1px; margin: 4px 0; background: var(--asset-border); }
+html[data-newapi-asset-embedded],
+html[data-newapi-asset-embedded] body,
+html[data-newapi-asset-embedded] #root,
+html[data-newapi-asset-embedded] .asset-page,
+html[data-newapi-asset-embedded] .asset-page-content {
+    background: transparent;
+}
+
+html[data-newapi-asset-embedded] .asset-toolbar-title { display: none; }
+html[data-newapi-asset-embedded] .asset-toolbar {
+    border-bottom: 0;
+    padding-bottom: 0;
+}

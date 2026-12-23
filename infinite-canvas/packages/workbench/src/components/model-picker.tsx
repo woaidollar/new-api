@@ -152,13 +152,13 @@ export function ModelPicker({ id, config, value, onChange, capability, className
                                 choose(visibleOptions[activeIndex]);
                             }
                         }}
-                        aria-label="搜索模型或渠道"
-                        placeholder="搜索模型或渠道"
+                        aria-label={"搜索模型或渠道"}
+                        placeholder={"搜索模型或渠道"}
                         className="h-8 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent"
                     />
                 </div>
                 <div className="relative">
-                    <div ref={list} role="listbox" aria-label="模型列表" onScroll={syncScrollGradients} className="thin-scrollbar max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_3rem))] overflow-y-auto overscroll-contain p-1">
+                    <div ref={list} role="listbox" aria-label={"模型列表"} onScroll={syncScrollGradients} className="thin-scrollbar max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_3rem))] overflow-y-auto overscroll-contain p-1">
                         {visibleOptions.map((model, index) => {
                             const highlighted = index === activeIndex;
                             const isSelected = model === current;

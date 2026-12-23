@@ -64,3 +64,27 @@
 :root[data-workbench-palette] .prompt-search:is(:hover, :focus-within) { border-color: var(--border); }
 .prompt-search input { height: 24px; padding: 0; border: 0; border-radius: 0; background: transparent; font-size: 16px; line-height: 24px; box-shadow: none; }
 .prompt-search input::placeholder { color: light-dark(rgb(0 0 0 / 25%), rgb(255 255 255 / 25%)); }
+
+.prompt-filters .prompt-search {
+    border-color: var(--input);
+    background: transparent;
+    color: var(--foreground);
+}
+.dark .prompt-filters .prompt-search { background: color-mix(in srgb, var(--input) 30%, transparent); }
+.prompt-filters .prompt-search input {
+    color: var(--foreground);
+    font-size: 14px;
+    line-height: 20px;
+}
+.prompt-filters .prompt-search input::placeholder { color: var(--muted-foreground); }
+.prompt-filters .prompt-search > svg { color: var(--muted-foreground); }
+.dark .prompt-filters .prompt-search:hover { background: color-mix(in srgb, var(--input) 50%, transparent); }
+.prompt-assets-button {
+    background: var(--newapi-primary, #1677ff);
+    color: var(--newapi-primary-foreground, #fff);
+    box-shadow: none;
+}
+
+.prompt-assets-button:enabled:hover {
+    background: color-mix(in oklab, var(--newapi-primary, #1677ff) 88%, black);
+}

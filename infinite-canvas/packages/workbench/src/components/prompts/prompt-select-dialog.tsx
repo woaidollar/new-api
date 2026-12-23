@@ -55,17 +55,17 @@ export function PromptSelectDialog({ open, onOpenChange, onSelect }: { open: boo
                             trigger.current.focus({ preventScroll: true });
                         }
                     }}>
-                    <Dialog.Close aria-label="关闭" className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
+                    <Dialog.Close aria-label={"关闭"} className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
                         <X aria-hidden className="size-5" />
                     </Dialog.Close>
-                    <Dialog.Title className="mb-2 text-base font-semibold leading-6">提示词库</Dialog.Title>
+                    <Dialog.Title className="mb-2 text-base font-semibold leading-6">{"提示词库"}</Dialog.Title>
                     <div className="grid h-[62dvh] min-h-0 gap-5 sm:grid-cols-[200px_minmax(0,1fr)]" onWheelCapture={(event) => event.stopPropagation()}>
                         <aside ref={filterPane} onScroll={(event) => { scroll.current.filters = event.currentTarget.scrollTop; }} className="thin-scrollbar min-h-0 overflow-y-auto border-r border-stone-200 pr-4 dark:border-stone-800">
                             <PromptFilters className="space-y-5" categories={promptCategories} tags={promptTags} selectedCategory={selectedCategory} selectedTags={selectedTags}
                                 onCategoryChange={setSelectedCategory} onTagsChange={setSelectedTags} />
                         </aside>
                         <section className="flex min-h-0 min-w-0 flex-col">
-                            <PromptSearch value={keyword} onChange={setKeyword} placeholder="按标题查询" />
+                            <PromptSearch value={keyword} onChange={setKeyword} placeholder={"按标题查询"} />
                             <div ref={resultPane} className="thin-scrollbar mt-4 min-h-0 flex-1 overflow-y-auto pr-2" onScroll={handleListScroll}>
                                 {query.isLoading && <PromptLoading className="h-40" />}
                                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">

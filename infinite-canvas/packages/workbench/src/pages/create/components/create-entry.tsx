@@ -52,7 +52,7 @@ export function CreateEntry({ log, actions, hidePrompt = false }: { log: CreateL
                 <div className="flex min-w-0 items-center gap-x-2 overflow-hidden whitespace-nowrap text-[11px] text-muted-foreground">
                     {entrySummary(log).map((value) => <span key={value} className="truncate">{value}</span>)}
                 </div>
-                <Button variant="ghost" size="xs" className="shrink-0" onClick={() => actions.onReuse(log)}><RotateCcw data-icon="inline-start" />复用提示词</Button>
+                <Button variant="ghost" size="xs" className="shrink-0" onClick={() => actions.onReuse(log)}><RotateCcw data-icon="inline-start" />{"复用提示词"}</Button>
             </div>
             <CreateEntryResults log={log} actions={actions} />
         </article>
@@ -84,7 +84,7 @@ function ImageResults({ log, actions }: { log: ImageLog; actions: CreateEntryAct
                     })}
                 </div>
             </div>
-            {log.slots.some((slot) => slot.error) || log.status === "failed" || log.status === "interrupted" ? <div className="mt-2"><Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>重新生成</Button></div> : null}
+            {log.slots.some((slot) => slot.error) || log.status === "failed" || log.status === "interrupted" ? <div className="mt-2"><Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>{"重新生成"}</Button></div> : null}
         </>
     );
 }
@@ -101,15 +101,15 @@ function ImageResult({ log, image, index, actions }: { log: ImageLog; image: Sto
                 {image.width && image.height ? `${image.width} × ${image.height}` : "— × —"} · {formatBytes(image.bytes)} · {formatDuration(image.durationMs)}
             </p>
             <div className="flex gap-1">
-                <ResultButton label="加入资产" busy={saving} icon={<FolderPlus className="size-3.5" />} onClick={async () => {
+                <ResultButton label={"加入资产"} busy={saving} icon={<FolderPlus className="size-3.5" />} onClick={async () => {
                     setSaving(true);
                     try { await actions.onSaveImage(log, image); } finally { setSaving(false); }
                 }} />
-                <ResultButton label="加入参考" busy={referencing} icon={<ImagePlus className="size-3.5" />} onClick={async () => {
+                <ResultButton label={"加入参考"} busy={referencing} icon={<ImagePlus className="size-3.5" />} onClick={async () => {
                     setReferencing(true);
                     try { await actions.onAddReference(image); } finally { setReferencing(false); }
                 }} />
-                <ResultButton label="下载" icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadImage(image)} />
+                <ResultButton label={"下载"} icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadImage(image)} />
             </div>
         </div>
     );
@@ -117,14 +117,14 @@ function ImageResult({ log, image, index, actions }: { log: ImageLog; image: Sto
 
 function VideoResults({ log, actions }: { log: VideoLog; actions: CreateEntryActions }) {
     if (log.video) return <VideoResult log={log} video={log.video} actions={actions} />;
-    if (hasUnverifiedVideoTask(log)) return <div className="max-w-[480px] rounded-xl border p-4 text-sm text-muted-foreground">无法核实这项视频任务的原连接。请到提交时的渠道查看任务结果。</div>;
+    if (hasUnverifiedVideoTask(log)) return <div className="max-w-[480px] rounded-xl border p-4 text-sm text-muted-foreground">{"无法核实这项视频任务的原连接。请到提交时的渠道查看任务结果。"}</div>;
     if (log.status === "pending" && !log.error) return <div className="max-w-[480px]"><PendingResult kind="video" /></div>;
-    if (log.status === "pending") return <div className="max-w-[480px]"><div className="grid aspect-video place-items-center rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{log.error || "等待查询结果"}<Button className="mt-3" variant="outline" size="xs" onClick={() => actions.onWaitVideo(log)}>查询原任务</Button></div></div>;
+    if (log.status === "pending") return <div className="max-w-[480px]"><div className="grid aspect-video place-items-center rounded-xl border border-dashed p-5 text-center text-sm text-muted-foreground">{log.error || "等待查询结果"}<Button className="mt-3" variant="outline" size="xs" onClick={() => actions.onWaitVideo(log)}>{"查询原任务"}</Button></div></div>;
     return (
         <div className="max-w-[480px]">
             <ResultMessage tone="error" text={log.status === "interrupted" ? "页面已重新打开，无法确认这次生成的结果。" : log.error || "生成失败"} />
             <div className="mt-2 flex gap-1">
-                <Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>重新生成</Button>
+                <Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>{"重新生成"}</Button>
             </div>
         </div>
     );
@@ -138,11 +138,11 @@ function VideoResult({ log, video, actions }: { log: VideoLog; video: StoredOutp
             <div className="flex flex-wrap items-center justify-between gap-2 border-t px-3 py-2.5">
                 <p className="min-w-0 truncate text-[11px] tabular-nums text-muted-foreground">{`${video.width} × ${video.height} · ${formatBytes(video.bytes)} · ${formatDuration(video.durationMs)}`}</p>
                 <div className="flex shrink-0 gap-1">
-                    <ResultButton label="加入资产" busy={saving} icon={<FolderPlus className="size-3.5" />} onClick={async () => {
+                    <ResultButton label={"加入资产"} busy={saving} icon={<FolderPlus className="size-3.5" />} onClick={async () => {
                         setSaving(true);
                         try { await actions.onSaveVideo(log, video); } finally { setSaving(false); }
                     }} />
-                    <ResultButton label="下载" icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadVideo(video)} />
+                    <ResultButton label={"下载"} icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadVideo(video)} />
                 </div>
             </div>
         </div>
@@ -156,7 +156,7 @@ function AudioResults({ log, actions }: { log: AudioLog; actions: CreateEntryAct
         <div className="max-w-[480px]">
             <ResultMessage tone="error" text={log.status === "interrupted" ? "页面已重新打开，这次音频结果无法确认。" : log.error || "生成失败"} />
             <div className="mt-2 flex gap-1">
-                <Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>重新生成</Button>
+                <Button variant="ghost" size="xs" onClick={() => actions.onRegenerate(log)}>{"重新生成"}</Button>
             </div>
         </div>
     );
@@ -171,7 +171,7 @@ function AudioResult({ log, audio, actions }: { log: AudioLog; audio: StoredOutp
             <div className="flex flex-wrap items-center justify-between gap-2 border-t px-3 py-2.5">
                 <p className="min-w-0 truncate text-[11px] tabular-nums text-muted-foreground">{`${formatBytes(audio.bytes)} · ${audioFormatLabel(log.config.audioFormat)} · ${audioVoiceLabel(log.config.audioVoice)}`}</p>
                 <div className="flex shrink-0 gap-1">
-                    <ResultButton label="下载" icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadAudio(audio)} />
+                    <ResultButton label={"下载"} icon={<Download className="size-3.5" />} onClick={() => void actions.onDownloadAudio(audio)} />
                 </div>
             </div>
         </div>
@@ -185,7 +185,7 @@ function ResultButton({ label, icon, busy, onClick }: { label: string; icon: Rea
 function PendingResult({ kind }: { kind: "image" | "video" | "audio" }) {
     return (
         <div className={cn("grid place-items-center rounded-xl border border-dashed bg-muted/50 text-sm text-muted-foreground", kind === "image" ? "aspect-square" : kind === "video" ? "aspect-video" : "h-24")}>
-            <Shimmer className="text-sm">正在生成…</Shimmer>
+            <Shimmer className="text-sm">{"正在生成…"}</Shimmer>
         </div>
     );
 }

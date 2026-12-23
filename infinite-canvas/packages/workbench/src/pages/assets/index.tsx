@@ -363,31 +363,31 @@ export default function AssetsPage() {
     };
 
     return (
-        <div className="flex h-full flex-col overflow-hidden bg-background text-stone-900 dark:text-stone-100">
-            <main className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] px-6 py-6 [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.14)_1px,transparent_1px)]"
+        <div className="asset-page flex h-full flex-col overflow-hidden bg-background text-stone-900 dark:text-stone-100">
+            <main className="asset-page-content min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] px-6 py-6 [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.14)_1px,transparent_1px)]"
                 onContextMenu={(event) => {
                     if (event.target instanceof Element && event.target.closest("header, [data-asset-card], [data-folder-card]")) return;
                     openContextMenu(event, { kind: "blank" });
                 }}>
                 <div className="mx-auto w-full max-w-[1600px]">
                     <header className="asset-toolbar">
-                        <h1 className="asset-toolbar-title">我的资产</h1>
+                        <h1 className="asset-toolbar-title">{"我的资产"}</h1>
 
                         <label className="asset-toolbar-search">
                             <Search aria-hidden className="size-4 shrink-0 text-(--asset-secondary)" />
-                            <Input value={keyword} placeholder="搜索资产名" aria-label="搜索资产名" onChange={(event) => { setKeyword(event.target.value); setVisibleCount(assetPageSize); }} />
-                            {keyword && <button type="button" aria-label="清空搜索" className="asset-clear" onClick={() => { setKeyword(""); setVisibleCount(assetPageSize); }}><X aria-hidden className="size-3.5" /></button>}
+                            <Input value={keyword} placeholder={"搜索资产名"} aria-label={"搜索资产名"} onChange={(event) => { setKeyword(event.target.value); setVisibleCount(assetPageSize); }} />
+                            {keyword && <button type="button" aria-label={"清空搜索"} className="asset-clear" onClick={() => { setKeyword(""); setVisibleCount(assetPageSize); }}><X aria-hidden className="size-3.5" /></button>}
                         </label>
 
                         <Select value={kindFilter} onValueChange={(value) => { setKindFilter(value as AssetKind | "all" | "folder"); setVisibleCount(assetPageSize); }}>
-                            <SelectTrigger className="asset-toolbar-select" aria-label="资产类型"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="asset-toolbar-select" aria-label={"资产类型"}><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 {(["all", "folder", "text", "image", "video", "audio"] as const).map((option) => <SelectItem key={option} value={option}>{kindFilterLabels[option]}</SelectItem>)}
                             </SelectContent>
                         </Select>
 
                         <Select value={sort} onValueChange={(value) => { setSort(value as AssetSort); setVisibleCount(assetPageSize); }}>
-                            <SelectTrigger className="asset-toolbar-select" aria-label="排序方式"><SelectValue /></SelectTrigger>
+                            <SelectTrigger className="asset-toolbar-select" aria-label={"排序方式"}><SelectValue /></SelectTrigger>
                             <SelectContent>
                                 {(Object.keys(sortLabels) as AssetSort[]).map((option) => <SelectItem key={option} value={option}>{sortLabels[option]}</SelectItem>)}
                             </SelectContent>
@@ -395,19 +395,19 @@ export default function AssetsPage() {
 
                         <div className="asset-toolbar-actions">
                             <AssetButton type="button" variant="outline" className="asset-toolbar-button" aria-pressed={selecting} onClick={() => selecting ? stopSelecting() : setSelecting(true)}>
-                                <ListChecks aria-hidden className="size-4" />批量选择
+                                <ListChecks aria-hidden className="size-4" />{"批量选择"}
                             </AssetButton>
                             <AssetButton type="button" variant="outline" className="asset-toolbar-button" onClick={() => setFolderDialog({ mode: "create", parentId: currentFolder === allAssetsFolderId ? null : currentFolder })}>
-                                <FolderPlus aria-hidden className="size-4" />新建文件夹
+                                <FolderPlus aria-hidden className="size-4" />{"新建文件夹"}
                             </AssetButton>
                             <AssetButton type="button" className="asset-toolbar-button asset-toolbar-primary" aria-busy={uploading} disabled={uploading} onClick={() => uploadInputRef.current?.click()}>
-                                {uploading ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />}导入资产
+                                {uploading ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Upload aria-hidden className="size-4" />}{"导入资产"}
                             </AssetButton>
                         </div>
                     </header>
 
                     {breadcrumb.length ? <div className="asset-breadcrumb-bar">
-                        <button type="button" className="asset-breadcrumb" onClick={() => selectFolder(allAssetsFolderId)}>我的资产</button>
+                        <button type="button" className="asset-breadcrumb" onClick={() => selectFolder(allAssetsFolderId)}>{"我的资产"}</button>
                         {breadcrumb.map((folder) => <span key={folder.id} className="flex min-w-0 items-center gap-1.5">
                             <span aria-hidden className="text-(--asset-secondary)">/</span>
                             <button type="button" aria-current={folder.id === currentFolder ? "page" : undefined} className="asset-breadcrumb max-w-[220px] truncate" onClick={() => selectFolder(folder.id)}>{folder.name}</button>
@@ -417,12 +417,12 @@ export default function AssetsPage() {
                     <AnimatePresence initial={false}>
                         {selecting ? <motion.div initial={{ opacity: 0, height: 0, y: -4 }} animate={{ opacity: 1, height: "auto", y: 0 }} exit={{ opacity: 0, height: 0, y: -4 }} transition={{ duration: 0.18, ease: MOTION_EASE }} className="overflow-hidden">
                             <div className="asset-batch-bar">
-                                <span className="text-sm">已选 {selected.size} 项</span>
-                                <AssetButton type="button" variant="outline" size="sm" disabled={!selected.size} onClick={() => setMoving({ kind: "assets", assets: selectedAssets })}><MoveRight className="size-3.5" />移动到…</AssetButton>
-                                <AssetButton type="button" variant="outline" size="sm" className="asset-delete" disabled={!selected.size} onClick={() => setBatchDeletion(true)}><Trash2 className="size-3.5" />删除</AssetButton>
+                                <span className="text-sm">{"已选"} {selected.size} {"项"}</span>
+                                <AssetButton type="button" variant="outline" size="sm" disabled={!selected.size} onClick={() => setMoving({ kind: "assets", assets: selectedAssets })}><MoveRight className="size-3.5" />{"移动到…"}</AssetButton>
+                                <AssetButton type="button" variant="outline" size="sm" className="asset-delete" disabled={!selected.size} onClick={() => setBatchDeletion(true)}><Trash2 className="size-3.5" />{"删除"}</AssetButton>
                                 <AssetButton type="button" variant="outline" size="sm" disabled={!filteredAssets.length} onClick={toggleSelectAll}>{allFilteredSelected ? "取消全选" : "全选"}</AssetButton>
-                                <AssetButton type="button" variant="outline" size="sm" disabled={!selected.size} onClick={() => void exportSelectedAssets()}><Download className="size-3.5" />导出资产</AssetButton>
-                                <button type="button" className="asset-breadcrumb ml-auto" onClick={stopSelecting}>取消</button>
+                                <AssetButton type="button" variant="outline" size="sm" disabled={!selected.size} onClick={() => void exportSelectedAssets()}><Download className="size-3.5" />{"导出资产"}</AssetButton>
+                                <button type="button" className="asset-breadcrumb ml-auto" onClick={stopSelecting}>{"取消"}</button>
                             </div>
                         </motion.div> : null}
                     </AnimatePresence>
@@ -447,7 +447,7 @@ export default function AssetsPage() {
                         {!visibleFolders.length && !visibleAssets.length && <ListEmpty className="py-24" text={keyword.trim() ? "没有找到资产" : kindFilter === "folder" ? "没有找到文件夹" : currentFolder === allAssetsFolderId ? "还没有资产，上传文件或新建文件夹开始整理" : "这个文件夹还没有资产"} />}
 
                         {(visibleFolders.length || filteredAssets.length) ? <p className="text-center text-[13px] text-stone-500 dark:text-stone-400">
-                            {hasMoreAssets ? `共 ${filteredAssets.length + visibleFolders.length} 项` : `已显示全部 ${filteredAssets.length + visibleFolders.length} 项`}
+                            {hasMoreAssets ? "共 {{count}} 项" : "已显示全部 {{count}} 项".replace("{{count}}", String(filteredAssets.length + visibleFolders.length))}
                         </p> : null}
 
                         {hasMoreAssets ? <div ref={loadMoreRef} aria-hidden className="h-8" /> : null}
@@ -467,24 +467,24 @@ export default function AssetsPage() {
 
             <AssetFolderMoveDialog open={Boolean(moving)} folders={folders} target={moving} onClose={() => setMoving(null)} onMove={moveInto} />
 
-            <AssetDialog title="删除文件夹" open={Boolean(deletingFolder)} width={520} descriptionId={`${deleteDescription}-folder`}
+            <AssetDialog title={"删除文件夹"} open={Boolean(deletingFolder)} width={520} descriptionId={`${deleteDescription}-folder`}
                 onDismiss={() => setDeletingFolder(null)}
-                action={<AssetButton type="button" variant="destructive" aria-label="删除文件夹" onClick={deleteFolder}>删 除</AssetButton>}>
+                action={<AssetButton type="button" variant="destructive" aria-label={"删除文件夹"} onClick={deleteFolder}>{"删 除"}</AssetButton>}>
                 <p id={`${deleteDescription}-folder`}>{deletingFolder && `确定删除「${deletingFolder.name}」吗？文件夹里还有文件或子文件夹时不能删除。`}</p>
             </AssetDialog>
 
             <input ref={uploadInputRef} type="file" accept="image/*,video/*,audio/*,application/zip,.zip" multiple className="hidden" onChange={(event) => void uploadAssets(event.target.files)} />
 
-            <AssetDialog title="删除资产" open={Boolean(deletion)} width={520} descriptionId={deleteDescription}
+            <AssetDialog title={"删除资产"} open={Boolean(deletion)} width={520} descriptionId={deleteDescription}
                 onDismiss={() => { if (!savingDeletion) setDeletion(null); }}
-                action={<AssetButton type="button" variant="destructive" aria-label="删除" aria-busy={savingDeletion} onClick={() => void confirmDelete()}>{savingDeletion && <LoaderCircle aria-hidden className="size-4 animate-spin" />}删 除</AssetButton>}>
+                action={<AssetButton type="button" variant="destructive" aria-label={"删除"} aria-busy={savingDeletion} onClick={() => void confirmDelete()}>{savingDeletion && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"删 除"}</AssetButton>}>
                 <p id={deleteDescription}>{deletion && `确定删除「${deletion.asset.title}」吗？删除后会从我的资产中移除。`}</p>
             </AssetDialog>
 
-            <AssetDialog title="删除选中资产" open={batchDeletion} width={520} descriptionId={`${deleteDescription}-batch`}
+            <AssetDialog title={"删除选中资产"} open={batchDeletion} width={520} descriptionId={`${deleteDescription}-batch`}
                 onDismiss={() => { if (!savingDeletion) setBatchDeletion(false); }}
-                action={<AssetButton type="button" variant="destructive" aria-label="删除选中资产" aria-busy={savingDeletion} onClick={() => void confirmBatchDelete()}>{savingDeletion && <LoaderCircle aria-hidden className="size-4 animate-spin" />}删 除</AssetButton>}>
-                <p id={`${deleteDescription}-batch`}>确定删除选中的 {selectedAssets.length} 个资产吗？删除后会从我的资产中移除。</p>
+                action={<AssetButton type="button" variant="destructive" aria-label={"删除选中资产"} aria-busy={savingDeletion} onClick={() => void confirmBatchDelete()}>{savingDeletion && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"删 除"}</AssetButton>}>
+                <p id={`${deleteDescription}-batch`}>{"确定删除选中的"} {selectedAssets.length} {"个资产吗？删除后会从我的资产中移除。"}</p>
             </AssetDialog>
         </div>
     );
@@ -501,8 +501,8 @@ function FolderCard({ folder, count, age, onOpen, onContextMenu }: {
         <button type="button" className="asset-folder-title truncate" onClick={onOpen}>{folder.name}</button>
         <button type="button" className="asset-folder-card-icon" aria-label={`打开 ${folder.name}`} onClick={onOpen}><Folder aria-hidden strokeWidth={1.2} /></button>
         <div className="flex flex-wrap gap-2">
-            <span className="asset-tag">文件夹</span>
-            <span className="asset-tag">{count} 项{count && age ? ` · ${age}` : ""}</span>
+            <span className="asset-tag">{"文件夹"}</span>
+            <span className="asset-tag">{count} {"项"}{count && age ? ` · ${age}` : ""}</span>
         </div>
     </article>;
 }
@@ -599,14 +599,14 @@ function AssetDetailDialog({ asset, onClose, onCopy, onDownload }: { asset: Asse
             <Dialog.Overlay className="fixed inset-0 z-[1000] bg-black/45 duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0" />
             <Dialog.Content aria-describedby={undefined}
                 className="asset-detail workbench-dialog fixed top-1/2 left-1/2 z-[1000] w-[calc(100%-24px)] max-w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-(--workbench-elevated-panel) p-5 text-(--workbench-elevated-text) outline-none duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95">
-                <Dialog.Close aria-label="关闭" className="absolute right-3 top-3 grid size-8 place-items-center rounded text-current/50 hover:bg-muted hover:text-current"><X aria-hidden className="size-5" /></Dialog.Close>
+                <Dialog.Close aria-label={"关闭"} className="absolute right-3 top-3 grid size-8 place-items-center rounded text-current/50 hover:bg-muted hover:text-current"><X aria-hidden className="size-5" /></Dialog.Close>
                 {asset ? <div className="flex h-[min(520px,68vh)] flex-col gap-3">
                     <Dialog.Title className="shrink-0 pr-8 text-base font-semibold">{asset.title}</Dialog.Title>
                     <div className={`flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg border border-stone-200 dark:border-stone-800 ${asset.kind === "text" ? "bg-background" : "bg-stone-950"}`}>
                         {asset.kind === "image" ? (
                             originalUrl ? <img src={originalUrl} alt={asset.title} className="mx-auto block max-h-full max-w-full object-contain" />
-                                : originalError ? <div className="grid min-h-48 place-items-center text-sm text-stone-400">暂时无法读取原图</div>
-                                    : <Skeleton role="status" aria-label="正在读取原图" className="size-full rounded-none bg-white/10" />
+                                : originalError ? <div className="grid min-h-48 place-items-center text-sm text-stone-400">{"暂时无法读取原图"}</div>
+                                    : <Skeleton role="status" aria-label={"正在读取原图"} className="size-full rounded-none bg-white/10" />
                         ) : asset.kind === "video" ? (
                             <MediaPlayer key={asset.id} source={{ kind: "video", storageKey: asset.data.storageKey, url: asset.data.url }} className="max-h-full w-full" />
                         ) : asset.kind === "audio" ? (
@@ -618,8 +618,8 @@ function AssetDetailDialog({ asset, onClose, onCopy, onDownload }: { asset: Asse
                     <div className="flex shrink-0 flex-wrap items-center gap-2">
                         <span className="asset-tag">{assetKindLabels[asset.kind]}</span>
                         <span className="text-xs text-(--asset-secondary)">{meta}</span>
-                        {asset.kind === "text" ? <AssetButton type="button" size="sm" variant="outline" onClick={() => onCopy(asset)}><Copy className="size-4" />复制文本</AssetButton> : null}
-                        {asset.kind !== "text" ? <AssetButton type="button" size="sm" variant="outline" onClick={() => onDownload(asset)}><Download className="size-4" />下载</AssetButton> : null}
+                        {asset.kind === "text" ? <AssetButton type="button" size="sm" variant="outline" onClick={() => onCopy(asset)}><Copy className="size-4" />{"复制文本"}</AssetButton> : null}
+                        {asset.kind !== "text" ? <AssetButton type="button" size="sm" variant="outline" onClick={() => onDownload(asset)}><Download className="size-4" />{"下载"}</AssetButton> : null}
                     </div>
                 </div> : null}
             </Dialog.Content>

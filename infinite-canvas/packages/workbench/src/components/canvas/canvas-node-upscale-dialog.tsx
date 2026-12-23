@@ -53,24 +53,24 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
     };
 
     return (
-        <CanvasDialog title="图片放大" hideTitle open={open} onClose={onClose} width={820}>
+        <CanvasDialog title={"图片放大"} hideTitle open={open} onClose={onClose} width={820}>
             <div className="generation-workspace-controls space-y-5">
                 <div>
-                    <h2 className="text-xl font-semibold">图片放大</h2>
+                    <h2 className="text-xl font-semibold">{"图片放大"}</h2>
                 </div>
                 <div className="grid gap-6 md:grid-cols-[minmax(260px,1fr)_360px]">
                     <div className="rounded-xl border p-4">
                         <div className="grid min-h-[280px] place-items-center rounded-lg bg-black/5">
-                            {hasPreview ? <img src={dataUrl} alt="" className="max-h-[320px] max-w-full rounded-lg object-contain shadow-xl" draggable={false} onError={() => setFailedPreview(dataUrl)} /> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}加载图片预览</Button>}
+                            {hasPreview ? <img src={dataUrl} alt="" className="max-h-[320px] max-w-full rounded-lg object-contain shadow-xl" draggable={false} onError={() => setFailedPreview(dataUrl)} /> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"加载图片预览"}</Button>}
                         </div>
                         <div className="mt-3 flex items-center justify-between text-sm">
-                            <span className="opacity-60">源图</span>
+                            <span className="opacity-60">{"源图"}</span>
                             <span className="font-semibold">{image ? `${image.width} x ${image.height} px` : "读取中"}</span>
                         </div>
                     </div>
                     <div className="space-y-6 py-2">
                         <div className="space-y-2">
-                            <div className="font-medium opacity-75">目标像素</div>
+                            <div className="font-medium opacity-75">{"目标像素"}</div>
                             <CanvasSegments label="目标像素"
                                 block
                                 value={params.targetLongEdge}
@@ -80,7 +80,7 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
                             {image && !canUpscale ? <div className="text-xs font-medium text-[#ef4444]">{reachedMax ? "图片已达到 4K，无需放大" : "图片已达到当前目标像素，无需放大"}</div> : null}
                         </div>
                         <div className="space-y-2">
-                            <div className="font-medium opacity-75">放大算法</div>
+                            <div className="font-medium opacity-75">{"放大算法"}</div>
                             <CanvasSegments label="放大算法"
                                 block
                                 value={params.algorithm}
@@ -98,7 +98,7 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
                         </div>
                         <div className="rounded-xl border px-4 py-3 text-sm">
                             <div className="flex items-center justify-between">
-                                <span className="opacity-60">输出尺寸</span>
+                                <span className="opacity-60">{"输出尺寸"}</span>
                                 <span className="font-semibold">{outputSize ? `${outputSize.width} x ${outputSize.height} px` : "未知"}</span>
                             </div>
                         </div>
@@ -106,7 +106,7 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
                 </div>
                 <div className="flex justify-end">
                     <Button size="lg" aria-busy={submitting} disabled={submitting || !hasPreview || !canUpscale} onClick={() => { void confirm(); }}>
-                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}生成放大图
+                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{"生成放大图"}
                     </Button>
                 </div>
             </div>

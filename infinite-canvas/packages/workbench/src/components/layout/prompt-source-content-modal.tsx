@@ -97,14 +97,14 @@ export function PromptSourceContentModal({ source, open, signal, trigger, onClos
                                 event.preventDefault();
                                 if (!signal.aborted && trigger.isConnected && (document.activeElement === document.body || event.currentTarget instanceof HTMLElement && event.currentTarget.contains(document.activeElement))) trigger.focus({ preventScroll: true });
                             }}>
-                            <Dialog.Close aria-label="关闭" className="absolute top-3 right-3 grid size-8 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+                            <Dialog.Close aria-label={"关闭"} className="absolute top-3 right-3 grid size-8 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
                             <header className="mb-2 flex flex-wrap items-center justify-between gap-2 pr-6">
                                 <div className="min-w-0">
-                                    <Dialog.Title className="break-words text-base font-semibold">{source.name} · 提示词内容</Dialog.Title>
-                                    <Dialog.Description className="mt-0.5 text-xs text-muted-foreground">共 {items.length} 条</Dialog.Description>
+                                    <Dialog.Title className="break-words text-base font-semibold">{source.name} · {"提示词内容"}</Dialog.Title>
+                                    <Dialog.Description className="mt-0.5 text-xs text-muted-foreground">{"共 {{count}} 条".replace("{{count}}", String(items.length))}</Dialog.Description>
                                 </div>
                                 <Button type="button" size="xs" variant="outline" aria-disabled={loading} aria-busy={loading} onClick={() => void load(true)}>
-                                    {loading ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <RefreshCw aria-hidden className="size-3.5" />}立即更新
+                                    {loading ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <RefreshCw aria-hidden className="size-3.5" />}{"立即更新"}
                                 </Button>
                             </header>
                             <div className="relative" aria-busy={loading}>
@@ -122,27 +122,27 @@ export function PromptSourceContentModal({ source, open, signal, trigger, onClos
                                             </TableCell>
                                             <TableCell><div className="flex flex-wrap gap-1">{item.tags.slice(0, 4).map((tag) => <span key={tag} className="generation-wait-tag">{tag}</span>)}</div></TableCell>
                                             <TableCell><div className="flex flex-wrap gap-1">
-                                                <Button type="button" size="xs" variant="ghost" aria-label="复制" onClick={() => copyPrompt(item.prompt)}><Copy aria-hidden className="size-3.5" />复制</Button>
-                                                <Button type="button" size="xs" variant="ghost" aria-label="详情" onClick={(event) => setDetail({ prompt: item, container: event.currentTarget.closest<HTMLElement>('[role="dialog"]') })}>详情</Button>
+                                                <Button type="button" size="xs" variant="ghost" aria-label={"复制"} onClick={() => copyPrompt(item.prompt)}><Copy aria-hidden className="size-3.5" />{"复制"}</Button>
+                                                <Button type="button" size="xs" variant="ghost" aria-label={"详情"} onClick={(event) => setDetail({ prompt: item, container: event.currentTarget.closest<HTMLElement>('[role="dialog"]') })}>{"详情"}</Button>
                                                 <Button type="button" size="xs" variant="ghost" aria-disabled={saving.includes(item.id)} aria-busy={saving.includes(item.id)} onClick={() => void saveAsset(item)}>
-                                                    {saving.includes(item.id) ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <FolderPlus aria-hidden className="size-3.5" />}加入我的资产
+                                                    {saving.includes(item.id) ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <FolderPlus aria-hidden className="size-3.5" />}{"加入我的资产"}
                                                 </Button>
                                             </div></TableCell>
                                         </TableRow>)}
                                         {!items.length && <TableRow><TableCell colSpan={4}>
                                             <div className="grid min-h-24 place-content-center justify-items-center gap-2 text-muted-foreground">
-                                                <Inbox aria-hidden className="size-9 opacity-60" />暂无提示词
+                                                <Inbox aria-hidden className="size-9 opacity-60" />{"暂无提示词"}
                                             </div>
                                         </TableCell></TableRow>}
                                     </TableBody>
                                 </Table>
-                                {loading && <div className="absolute inset-0 grid place-items-center bg-background/60" role="status" aria-label="正在拉取提示词"><LoaderCircle aria-hidden className="size-5 animate-spin" /></div>}
+                                {loading && <div className="absolute inset-0 grid place-items-center bg-background/60" role="status" aria-label={"正在拉取提示词"}><LoaderCircle aria-hidden className="size-5 animate-spin" /></div>}
                             </div>
-                            {items.length > 0 && <nav aria-label="提示词内容分页" className="my-4">
+                            {items.length > 0 && <nav aria-label={"提示词内容分页"} className="my-4">
                                 <Pagination prefixCls="prompt-content-pages" current={page} pageSize={pageSize} total={items.length} showSizeChanger={false}
                                     onChange={(next) => { setPage(next); table.current?.parentElement?.scrollTo({ top: 0 }); }}
-                                    prevIcon={<button type="button" tabIndex={-1} aria-label="上一页"><ChevronLeft /></button>}
-                                    nextIcon={<button type="button" tabIndex={-1} aria-label="下一页"><ChevronRight /></button>}
+                                    prevIcon={<button type="button" tabIndex={-1} aria-label={"上一页"}><ChevronLeft /></button>}
+                                    nextIcon={<button type="button" tabIndex={-1} aria-label={"下一页"}><ChevronRight /></button>}
                                     jumpPrevIcon={<Ellipsis />} jumpNextIcon={<Ellipsis />} />
                             </nav>}
                         </Dialog.Content>

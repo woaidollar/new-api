@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -71,6 +72,26 @@ export default defineConfig(({ envMode }) => {
       host: '0.0.0.0',
       strictPort: false,
       proxy: devProxy,
+      setup({ server }) {
+        server.middlewares.use((req, res, next) => {
+          const pathname = (req.url ?? '').split('?')[0]
+          if (
+            !['GET', 'HEAD'].includes(req.method ?? '') ||
+            !/^\/infinite-canvas(?:\/|$)/.test(pathname) ||
+            path.posix.extname(pathname)
+          ) {
+            next()
+            return
+          }
+          void readFile(path.resolve(__dirname, 'public/infinite-canvas/index.html'))
+            .then((html) => {
+              res.setHeader('Content-Type', 'text/html; charset=utf-8')
+              res.setHeader('Cache-Control', 'no-cache')
+              res.end(req.method === 'HEAD' ? undefined : html)
+            })
+            .catch(next)
+        })
+      },
     },
     output: {
       // Production optimizations

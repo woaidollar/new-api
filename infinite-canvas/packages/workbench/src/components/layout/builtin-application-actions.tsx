@@ -1,5 +1,7 @@
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
-import { BookOpen, Bot, Keyboard, Settings2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BookOpen, Bot, Keyboard, Maximize, Minimize, Settings2 } from "lucide-react";
+import { toast } from "sonner";
 import { applicationActions } from "@infinite-canvas/plugin-sdk/builtin";
 import { AnimatedThemeToggler } from "@workbench/components/ui/animated-theme-toggler";
 import { DOCS_URL } from "@workbench/constant/env";
@@ -23,22 +25,23 @@ export function registerBuiltinApplicationActions() {
         value: {
             transform: ({ ctx, target, items }) => {
                 if (target.region !== "status") return [...items];
-                const theme = useThemeStore.getState().theme;
+                const { theme, hostTheme } = useThemeStore.getState();
                 const style = target.variant === "canvas" ? { color: canvasThemes[theme].node.text } : undefined;
                 const themeTitle = theme === "dark" ? "切换到浅色主题" : "切换到深色主题";
                 const canvasScope = target.canvasScope;
                 return [
+                    ...(canvasScope ? [{ id: "builtin:fullscreen", type: "content" as const, title: "全屏", content: <CanvasFullscreenAction style={style} /> }] : []),
                     { id: "builtin:docs", type: "external", title: "文档", icon: <BookOpen className="size-4" />, href: DOCS_URL },
                     { id: "builtin:config", type: "action", title: "配置", icon: <Settings2 className="size-4" />, hidden: !target.showConfig, run: () => {
                         ctx.scope.signal.throwIfAborted();
                         useConfigStore.getState().openConfigDialog(false);
                     } },
-                    { id: "builtin:theme", type: "content", title: themeTitle, content: <AnimatedThemeToggler theme={theme} signal={ctx.scope.signal} onThemeChange={(next) => {
+                    { id: "builtin:theme", type: "content", title: themeTitle, hidden: Boolean(useThemeStore.getState().hostTheme), content: <AnimatedThemeToggler theme={theme} signal={ctx.scope.signal} onThemeChange={(next) => {
                         ctx.scope.signal.throwIfAborted();
                         useThemeStore.getState().setTheme(next);
                     }} className={applicationActionClassName} style={style} aria-label={themeTitle} title={themeTitle} /> },
-                    { id: "builtin:version", type: "content", title: "查看版本更新", content: <VersionReleaseModal style={style} /> },
-                    { id: "builtin:github", type: "content", title: "GitHub", content: <GitHubLink className="size-7 bg-transparent text-base hover:bg-transparent dark:hover:bg-transparent" style={style} /> },
+                    { id: "builtin:version", type: "content", title: "查看版本更新", hidden: hostTheme !== null, content: <VersionReleaseModal style={style} /> },
+                    { id: "builtin:github", type: "content", title: "GitHub", hidden: hostTheme !== null, content: <GitHubLink className="size-7 bg-transparent text-base hover:bg-transparent dark:hover:bg-transparent" style={style} /> },
                     ...items,
                     ...(canvasScope ? [
                         { id: "builtin:shortcuts", type: "action" as const, title: "快捷键", icon: <Keyboard className="size-4" />, run: () => hostActions.canvasOpenShortcuts(undefined, ctx.signal) },
@@ -68,4 +71,25 @@ function CanvasAgentAction() {
             <Bot className="size-4" />Agent
         </Button>
     </div>;
+}
+
+function CanvasFullscreenAction({ style }: { style?: { color: string } }) {
+    const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+    useEffect(() => {
+        const update = () => setFullscreen(Boolean(document.fullscreenElement));
+        document.addEventListener("fullscreenchange", update);
+        return () => document.removeEventListener("fullscreenchange", update);
+    }, []);
+    const toggle = async () => {
+        try {
+            if (document.fullscreenElement) await document.exitFullscreen();
+            else await document.documentElement.requestFullscreen();
+        } catch {
+            toast.error("无法进入全屏模式");
+        }
+    };
+    const title = fullscreen ? "退出全屏" : "进入全屏";
+    return <button type="button" className={applicationActionClassName} style={style} aria-label={title} title={title} aria-pressed={fullscreen} onClick={() => { void toggle(); }}>
+        {fullscreen ? <Minimize /> : <Maximize />}
+    </button>;
 }

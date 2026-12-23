@@ -26,8 +26,10 @@ import { Route as errors403RouteImport } from './routes/(errors)/403'
 import { Route as errors404RouteImport } from './routes/(errors)/404'
 import { Route as errors500RouteImport } from './routes/(errors)/500'
 import { Route as errors503RouteImport } from './routes/(errors)/503'
+import { Route as AuthenticatedAssetCenterRouteImport } from './routes/_authenticated/asset-center'
 import { Route as AuthenticatedCanvasRouteImport } from './routes/_authenticated/canvas'
 import { Route as AuthenticatedChat2linkRouteImport } from './routes/_authenticated/chat2link'
+import { Route as AuthenticatedInspirationRouteImport } from './routes/_authenticated/inspiration'
 import { Route as AuthenticatedSystemSettingsRouteRouteImport } from './routes/_authenticated/system-settings/route'
 import { Route as AboutIndexRouteImport } from './routes/about/index'
 import { Route as OauthProviderRouteImport } from './routes/oauth/$provider'
@@ -161,6 +163,12 @@ const errors503Route = errors503RouteImport.update({
   path: '/503',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAssetCenterRoute =
+  AuthenticatedAssetCenterRouteImport.update({
+    id: '/asset-center',
+    path: '/asset-center',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedCanvasRoute = AuthenticatedCanvasRouteImport.update({
   id: '/canvas',
   path: '/canvas',
@@ -171,6 +179,12 @@ const AuthenticatedChat2linkRoute = AuthenticatedChat2linkRouteImport.update({
   path: '/chat2link',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInspirationRoute =
+  AuthenticatedInspirationRouteImport.update({
+    id: '/inspiration',
+    path: '/inspiration',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSystemSettingsRouteRoute =
   AuthenticatedSystemSettingsRouteRouteImport.update({
     id: '/system-settings',
@@ -472,8 +486,10 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
+  '/asset-center': typeof AuthenticatedAssetCenterRoute
   '/canvas': typeof AuthenticatedCanvasRoute
   '/chat2link': typeof AuthenticatedChat2linkRoute
+  '/inspiration': typeof AuthenticatedInspirationRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about/': typeof AboutIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -539,8 +555,10 @@ export interface FileRoutesByTo {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
+  '/asset-center': typeof AuthenticatedAssetCenterRoute
   '/canvas': typeof AuthenticatedCanvasRoute
   '/chat2link': typeof AuthenticatedChat2linkRoute
+  '/inspiration': typeof AuthenticatedInspirationRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about': typeof AboutIndexRoute
   '/pricing': typeof PricingIndexRoute
@@ -610,8 +628,10 @@ export interface FileRoutesById {
   '/(errors)/404': typeof errors404Route
   '/(errors)/500': typeof errors500Route
   '/(errors)/503': typeof errors503Route
+  '/_authenticated/asset-center': typeof AuthenticatedAssetCenterRoute
   '/_authenticated/canvas': typeof AuthenticatedCanvasRoute
   '/_authenticated/chat2link': typeof AuthenticatedChat2linkRoute
+  '/_authenticated/inspiration': typeof AuthenticatedInspirationRoute
   '/oauth/$provider': typeof OauthProviderRoute
   '/about/': typeof AboutIndexRoute
   '/pricing/': typeof PricingIndexRoute
@@ -680,8 +700,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
+    | '/asset-center'
     | '/canvas'
     | '/chat2link'
+    | '/inspiration'
     | '/oauth/$provider'
     | '/about/'
     | '/pricing/'
@@ -747,8 +769,10 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
+    | '/asset-center'
     | '/canvas'
     | '/chat2link'
+    | '/inspiration'
     | '/oauth/$provider'
     | '/about'
     | '/pricing'
@@ -817,8 +841,10 @@ export interface FileRouteTypes {
     | '/(errors)/404'
     | '/(errors)/500'
     | '/(errors)/503'
+    | '/_authenticated/asset-center'
     | '/_authenticated/canvas'
     | '/_authenticated/chat2link'
+    | '/_authenticated/inspiration'
     | '/oauth/$provider'
     | '/about/'
     | '/pricing/'
@@ -1010,6 +1036,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof errors503RouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/asset-center': {
+      id: '/_authenticated/asset-center'
+      path: '/asset-center'
+      fullPath: '/asset-center'
+      preLoaderRoute: typeof AuthenticatedAssetCenterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/canvas': {
       id: '/_authenticated/canvas'
       path: '/canvas'
@@ -1022,6 +1055,13 @@ declare module '@tanstack/react-router' {
       path: '/chat2link'
       fullPath: '/chat2link'
       preLoaderRoute: typeof AuthenticatedChat2linkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inspiration': {
+      id: '/_authenticated/inspiration'
+      path: '/inspiration'
+      fullPath: '/inspiration'
+      preLoaderRoute: typeof AuthenticatedInspirationRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/system-settings': {
@@ -1461,8 +1501,10 @@ const AuthenticatedSystemSettingsRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedSystemSettingsRouteRoute: typeof AuthenticatedSystemSettingsRouteRouteWithChildren
+  AuthenticatedAssetCenterRoute: typeof AuthenticatedAssetCenterRoute
   AuthenticatedCanvasRoute: typeof AuthenticatedCanvasRoute
   AuthenticatedChat2linkRoute: typeof AuthenticatedChat2linkRoute
+  AuthenticatedInspirationRoute: typeof AuthenticatedInspirationRoute
   AuthenticatedChatChatIdRoute: typeof AuthenticatedChatChatIdRoute
   AuthenticatedDashboardSectionRoute: typeof AuthenticatedDashboardSectionRoute
   AuthenticatedErrorsErrorRoute: typeof AuthenticatedErrorsErrorRoute
@@ -1491,8 +1533,10 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSystemSettingsRouteRoute:
     AuthenticatedSystemSettingsRouteRouteWithChildren,
+  AuthenticatedAssetCenterRoute: AuthenticatedAssetCenterRoute,
   AuthenticatedCanvasRoute: AuthenticatedCanvasRoute,
   AuthenticatedChat2linkRoute: AuthenticatedChat2linkRoute,
+  AuthenticatedInspirationRoute: AuthenticatedInspirationRoute,
   AuthenticatedChatChatIdRoute: AuthenticatedChatChatIdRoute,
   AuthenticatedDashboardSectionRoute: AuthenticatedDashboardSectionRoute,
   AuthenticatedErrorsErrorRoute: AuthenticatedErrorsErrorRoute,

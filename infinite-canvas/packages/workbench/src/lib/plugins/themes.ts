@@ -6,13 +6,13 @@ import { applicationBinding, pluginRegistry } from "./registry";
 export function initializeThemes() {
     const sync = () => {
         const state = useThemeStore.getState();
-        const appearance = readonlySnapshot(pluginRegistry.query(themes, applicationBinding).find((entry) => entry.id === state.selection)?.value ?? null);
-        const theme = appearance?.mode ?? state.baseTheme;
+        const appearance = state.hostTheme ? null : readonlySnapshot(pluginRegistry.query(themes, applicationBinding).find((entry) => entry.id === state.selection)?.value ?? null);
+        const theme = state.hostTheme ?? appearance?.mode ?? state.baseTheme;
         if (state.appearance !== appearance || state.theme !== theme) useThemeStore.setState({ appearance, theme });
     };
     pluginRegistry.subscribe(themes, applicationBinding, sync);
     useThemeStore.subscribe((state, previous) => {
-        if (state.selection !== previous.selection || state.baseTheme !== previous.baseTheme) sync();
+        if (state.selection !== previous.selection || state.baseTheme !== previous.baseTheme || state.hostTheme !== previous.hostTheme) sync();
     });
     sync();
 }

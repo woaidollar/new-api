@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import { publicAssetUrl } from "@workbench/lib/public-asset";
 
 const agents = ["claude-color", "codex-color", "cursor", "gemini-color", "cline", "opencode"];
 const BEAM = 60;
@@ -33,7 +34,7 @@ export function AgentBeam() {
         observer.observe(box.current!);
         return () => observer.disconnect();
     }, []);
-    const icon = (name: string, index: number) => <Node key={name} ref={(element) => { nodes.current[index] = element; }}><img src={`/agents/${name}.svg`} alt="" className="size-6" draggable={false} /></Node>;
+    const icon = (name: string, index: number) => <Node key={name} ref={(element) => { nodes.current[index] = element; }}><img src={publicAssetUrl(`/agents/${name}.svg`)} alt="" className="size-6" draggable={false} /></Node>;
     return (
         <div ref={box} className="relative mx-auto flex w-full max-w-sm items-center justify-between px-1 py-2" aria-hidden="true">
             <svg className="pointer-events-none absolute inset-0 size-full">

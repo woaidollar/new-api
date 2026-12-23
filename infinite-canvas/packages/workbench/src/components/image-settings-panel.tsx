@@ -72,9 +72,9 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                 if (document.activeElement instanceof HTMLInputElement && event.currentTarget.contains(document.activeElement)) document.activeElement.blur();
             }}
         >
-            {showTitle ? <div className="text-lg font-semibold">图像设置</div> : null}
+            {showTitle ? <div className="text-lg font-semibold">{"图像设置"}</div> : null}
             <div className="space-y-2.5">
-                <SettingTitle color={theme.node.muted}>质量</SettingTitle>
+                <SettingTitle color={theme.node.muted}>{"质量"}</SettingTitle>
                 <OptionHighlightGroup className="grid grid-cols-3 gap-1 @min-[22rem]:grid-cols-6">
                     {qualityList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={quality === item.value} onClick={() => onConfigChange("quality", item.value)}>
@@ -85,12 +85,12 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
-                        <SettingTitle color={theme.node.muted}>尺寸</SettingTitle>
+                        <SettingTitle color={theme.node.muted}>{"尺寸"}</SettingTitle>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-medium" style={{ color: theme.node.muted }}>
-                                16 倍数对齐
+                                {"16 倍数对齐"}
                             </span>
-                            <span title="输入完成后自动向上补成 16 的倍数" onMouseDown={(event) => event.stopPropagation()}>
+                            <span title={"输入完成后自动向上补成 16 的倍数"} onMouseDown={(event) => event.stopPropagation()}>
                                 <ParameterSwitch label="16 倍数对齐" checked={snapDimensionToStep} onChange={setSnapDimensionToStep} />
                             </span>
                         </div>
@@ -102,7 +102,7 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                     </div>
                 </div>}
             <div className="space-y-2.5">
-                <SettingTitle color={theme.node.muted}>分辨率</SettingTitle>
+                <SettingTitle color={theme.node.muted}>{"分辨率"}</SettingTitle>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {scaleList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={selectedScale === item.value} onClick={() => selectScale(item.value)}>
@@ -112,7 +112,7 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                 </OptionHighlightGroup>
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
-                    <SettingTitle color={theme.node.muted}>宽高比</SettingTitle>
+                    <SettingTitle color={theme.node.muted}>{"宽高比"}</SettingTitle>
                     <OptionHighlightGroup className="grid grid-cols-4 gap-1 @min-[22rem]:grid-cols-5">
                         {ratioList.map((item) => (
                             <OptionHighlightItem
@@ -131,16 +131,16 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                     </OptionHighlightGroup>
                 </div>}
             <div className="flex items-center gap-3">
-                <div className="shrink-0"><SettingTitle color={theme.node.muted}>透明背景</SettingTitle></div>
+                <div className="shrink-0"><SettingTitle color={theme.node.muted}>{"透明背景"}</SettingTitle></div>
                 <span className="min-w-0 flex-1 text-xs @min-[22rem]:truncate" style={{ color: theme.node.muted, opacity: 0.75 }}>
-                    开启后生成无背景的透明图像（仅部分模型可用）
+                    {"开启后生成无背景的透明图像（仅部分模型可用）"}
                 </span>
                 <span className="shrink-0" onMouseDown={(event) => event.stopPropagation()}>
                     <ParameterSwitch label="透明背景" checked={transparentBackground} onChange={(checked) => onConfigChange("background", checked ? "transparent" : "")} />
                 </span>
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
-                    <SettingTitle color={theme.node.muted}>生成张数</SettingTitle>
+                    <SettingTitle color={theme.node.muted}>{"生成张数"}</SettingTitle>
                     <OptionHighlightGroup className="grid grid-cols-4 gap-1 @min-[22rem]:grid-cols-6">
                         {countList.map((item) => (
                             <OptionPill key={item.value} value={item.value} selected={count === Number(item.value)} onClick={() => onConfigChange("count", item.value)}>

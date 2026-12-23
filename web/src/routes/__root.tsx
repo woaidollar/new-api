@@ -33,7 +33,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
 import { AuthDialog } from '@/features/auth/components/auth-dialog'
 import { openAuthDialog } from '@/features/auth/lib/auth-prompt'
-import { saveAffiliateCode } from '@/features/auth/lib/storage'
+import { saveInvitationLinkCode } from '@/features/auth/lib/storage'
 import { GeneralError } from '@/features/errors/general-error'
 import { NotFoundError } from '@/features/errors/not-found-error'
 import { getSetupStatus } from '@/features/setup/api'
@@ -62,6 +62,9 @@ function RootComponent() {
   const isHome = useRouterState({
     select: (state) => state.location.pathname === '/',
   })
+  const locationHref = useRouterState({
+    select: (state) => state.location.href,
+  })
   const navigate = useNavigate()
   const queryClient = useQueryClient()
 
@@ -81,11 +84,13 @@ function RootComponent() {
   }, [isHome, navigate])
 
   useEffect(() => {
-    const aff = new URLSearchParams(window.location.search).get('aff')?.trim()
+    const aff = new URL(locationHref, window.location.origin).searchParams
+      .get('aff')
+      ?.trim()
     if (aff) {
-      saveAffiliateCode(aff)
+      saveInvitationLinkCode(aff)
     }
-  }, [])
+  }, [locationHref])
 
   useEffect(
     () =>
@@ -123,11 +128,23 @@ function RootComponent() {
 
   useEffect(() => {
     const intercept = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return
+      }
       const anchor = (event.target as Element | null)?.closest('a')
       if (!anchor || anchor.target === '_blank') return
       const url = new URL(anchor.href, window.location.href)
-      if (url.origin === window.location.origin && url.pathname === '/sign-in') {
+      if (
+        url.origin === window.location.origin &&
+        url.pathname === '/sign-in'
+      ) {
         event.preventDefault()
         event.stopPropagation()
         openAuthDialog(url.searchParams.get('redirect') || undefined)

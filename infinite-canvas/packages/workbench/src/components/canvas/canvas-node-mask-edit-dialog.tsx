@@ -221,7 +221,7 @@ export function CanvasNodeMaskEditDialog({ nodeId, scope, dataUrl, loadingPrevie
     };
 
     return (
-        <CanvasDialog title="局部遮罩编辑" hideTitle open={open} onClose={onClose} width={980}>
+        <CanvasDialog title={"局部遮罩编辑"} hideTitle open={open} onClose={onClose} width={980}>
             <div className="grid gap-5 lg:grid-cols-[minmax(360px,1fr)_320px]" data-canvas-no-zoom>
                 <div
                     ref={viewport.viewportRef}
@@ -254,7 +254,7 @@ export function CanvasNodeMaskEditDialog({ nodeId, scope, dataUrl, loadingPrevie
                                 /> : null}
                             </div>
                         </div>
-                    </div> : <div className="grid h-full min-h-[360px] place-items-center"><Button type="button" variant="outline" size="sm" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}加载图片预览</Button></div>}
+                    </div> : <div className="grid h-full min-h-[360px] place-items-center"><Button type="button" variant="outline" size="sm" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}{"加载图片预览"}</Button></div>}
                 </div>
                 {brushPreview
                     ? createPortal(
@@ -270,17 +270,17 @@ export function CanvasNodeMaskEditDialog({ nodeId, scope, dataUrl, loadingPrevie
 
                 <div className="flex min-h-[360px] flex-col gap-5">
                     <div>
-                        <h2 className="text-xl font-semibold">局部遮罩编辑</h2>
+                        <h2 className="text-xl font-semibold">{"局部遮罩编辑"}</h2>
                         <div className="mt-2 text-sm opacity-60">{image ? `${image.width} x ${image.height}px` : loadingPreview || hasPreview ? "读取中" : "未加载预览"}</div>
-                        <div className="mt-2 text-xs leading-5 opacity-55">滚轮缩放 · 中键或空格+左键拖动画面 · Alt+左/右键横拖调笔刷 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做</div>
+                        <div className="mt-2 text-xs leading-5 opacity-55">{"滚轮缩放 · 中键或空格+左键拖动画面 · Alt+左/右键横拖调笔刷 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做"}</div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                         <Button type="button" size="sm" variant={mode === "paint" ? "default" : "outline"} aria-pressed={mode === "paint"} onClick={() => setMode("paint")}>
-                            <Brush className="size-4" />画笔
+                            <Brush className="size-4" />{"画笔"}
                         </Button>
                         <Button type="button" size="sm" variant={mode === "erase" ? "default" : "outline"} aria-pressed={mode === "erase"} onClick={() => setMode("erase")}>
-                            <Eraser className="size-4" />擦除
+                            <Eraser className="size-4" />{"擦除"}
                         </Button>
                     </div>
 
@@ -298,24 +298,24 @@ export function CanvasNodeMaskEditDialog({ nodeId, scope, dataUrl, loadingPrevie
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between text-sm">
-                            <span className="font-medium opacity-75">笔刷大小</span>
+                            <span className="font-medium opacity-75">{"笔刷大小"}</span>
                             <span className="font-semibold">{brushSize}px</span>
                         </div>
                         <Slider.Root className="relative flex h-4 touch-none select-none items-center" min={8} max={160} step={2} value={[brushSize]} onValueChange={([size]) => setBrushSize(size)}>
                             <Slider.Track className="relative h-1 w-full rounded-full bg-muted"><Slider.Range className="absolute h-full rounded-full bg-primary" /></Slider.Track>
-                            <Slider.Thumb aria-label="笔刷大小" aria-valuetext={`${brushSize}px`} className="block size-3 rounded-full border-2 border-primary bg-background focus-visible:outline-2 focus-visible:outline-(--workbench-button-focus)" />
+                            <Slider.Thumb aria-label={"笔刷大小"} aria-valuetext={`${brushSize}px`} className="block size-3 rounded-full border-2 border-primary bg-background focus-visible:outline-2 focus-visible:outline-(--workbench-button-focus)" />
                         </Slider.Root>
                     </div>
 
                     <div className="space-y-2">
-                        <div className="text-sm font-medium opacity-75">修改要求</div>
+                        <div className="text-sm font-medium opacity-75">{"修改要求"}</div>
                         <Textarea
-                            aria-label="修改要求"
+                            aria-label={"修改要求"}
                             className="min-h-0 [field-sizing:fixed]"
                             rows={6}
                             value={prompt}
                             aria-invalid={Boolean(error && !prompt)}
-                            placeholder="例如：把选中区域改成金属材质，保持原图光影"
+                            placeholder={"例如：把选中区域改成金属材质，保持原图光影"}
                             onChange={(event) => {
                                 setPrompt(event.target.value);
                                 setError("");
@@ -326,14 +326,14 @@ export function CanvasNodeMaskEditDialog({ nodeId, scope, dataUrl, loadingPrevie
 
                     <div className="mt-auto flex items-center justify-between gap-2">
                         <Button type="button" size="sm" variant="outline" onClick={resetMask}>
-                            <RotateCcw className="size-4" />重置
+                            <RotateCcw className="size-4" />{"重置"}
                         </Button>
                         <div className="flex items-center gap-2">
                             <Button type="button" size="sm" variant="outline" aria-busy={submitting === false} disabled={!image || submitting !== null} onClick={() => { void submit(false); }}>
-                                {submitting === false ? <LoaderCircle className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}导出到画布
+                                {submitting === false ? <LoaderCircle className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{"导出到画布"}
                             </Button>
                             <Button type="button" size="sm" aria-busy={submitting === true} disabled={!image || submitting !== null} onClick={() => { void submit(true); }}>
-                                {submitting === true ? <LoaderCircle className="size-4 animate-spin" /> : <WandSparkles className="size-4" />}立刻生成
+                                {submitting === true ? <LoaderCircle className="size-4 animate-spin" /> : <WandSparkles className="size-4" />}{"立刻生成"}
                             </Button>
                         </div>
                     </div>

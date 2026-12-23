@@ -14,7 +14,7 @@ export function SettingsPasswordInput({ id, label, value, ...props }: Omit<Compo
     return (
         <div className="settings-network-field flex items-center gap-1">
             <Input {...props} ref={input} id={id} type={visible ? "text" : "password"} />
-            <button type="button" aria-controls={id} aria-pressed={visible} aria-label={`${visible ? "隐藏" : "显示"}${label}`} onMouseDown={(event) => event.preventDefault()} onClick={() => setVisible(!visible)}>
+            <button type="button" aria-controls={id} aria-pressed={visible} aria-label={`${visible ? "隐藏" : "显示"} ${label}`} onMouseDown={(event) => event.preventDefault()} onClick={() => setVisible(!visible)}>
                 {visible ? <Eye aria-hidden className="size-3.5" /> : <EyeOff aria-hidden className="size-3.5" />}
             </button>
         </div>

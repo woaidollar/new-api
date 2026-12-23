@@ -8,13 +8,14 @@ import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import { MOTION_TAB_SPRING } from "@workbench/components/ui/react-bits";
 import type { CreateSession } from "@workbench/services/create/logs";
 
-export function CreateHistory({ sessions, activeId, onSelect, onCreate, onDelete, className }: {
+export function CreateHistory({ sessions, activeId, onSelect, onCreate, onDelete, className, hideHeader }: {
     sessions: CreateSession[];
     activeId: string;
     onSelect: (id: string) => void;
     onCreate: () => void;
     onDelete: (id: string) => void;
     className?: string;
+    hideHeader?: boolean;
 }) {
     const [deleteId, setDeleteId] = useState<string | null>(null);
     const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -24,15 +25,15 @@ export function CreateHistory({ sessions, activeId, onSelect, onCreate, onDelete
     return (
         <TooltipProvider>
             <aside className={cn("flex h-full min-h-0 flex-col bg-foreground/[0.025] px-3 py-4", className)}>
-                <div className="flex h-10 items-center justify-between px-2">
-                    <h1 className="text-[15px] font-semibold tracking-tight">创作记录</h1>
+                {!hideHeader && <div className="flex h-10 items-center justify-between px-2">
+                    <h1 className="text-[15px] font-semibold tracking-tight">{"创作记录"}</h1>
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label="新建对话" onClick={onCreate}><Plus /></Button>
+                            <Button variant="ghost" size="icon-sm" aria-label={"新建对话"} onClick={onCreate}><Plus /></Button>
                         </TooltipTrigger>
-                        <TooltipContent>新建对话</TooltipContent>
+                        <TooltipContent>{"新建对话"}</TooltipContent>
                     </Tooltip>
-                </div>
+                </div>}
                 <LayoutGroup id="create-history-list">
                     <div className="thin-scrollbar flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pt-3" onMouseLeave={() => setHoveredId(null)}>
                         {sessions.map((session) => {
@@ -84,15 +85,15 @@ export function CreateHistory({ sessions, activeId, onSelect, onCreate, onDelete
                             if (trigger.current?.isConnected) trigger.current.focus({ preventScroll: true });
                         }}
                     >
-                        <Dialog.Close aria-label="关闭" className="absolute right-3 top-3 grid size-8 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-accent-foreground"><X className="size-4" /></Dialog.Close>
-                        <Dialog.Title className="text-base font-semibold">删除创作记录？</Dialog.Title>
+                        <Dialog.Close aria-label={"关闭"} className="absolute right-3 top-3 grid size-8 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-accent-foreground"><X className="size-4" /></Dialog.Close>
+                        <Dialog.Title className="text-base font-semibold">{"删除创作记录？"}</Dialog.Title>
                         <Dialog.Description className="mt-2 text-sm text-muted-foreground">{`“${target?.title || "新对话"}”及其中的全部生成记录将被永久删除，此操作无法撤销。`}</Dialog.Description>
                         <footer className="mt-5 flex justify-end gap-2">
-                            <Dialog.Close asChild><Button type="button" variant="outline">取消</Button></Dialog.Close>
+                            <Dialog.Close asChild><Button type="button" variant="outline">{"取消"}</Button></Dialog.Close>
                             <Button type="button" variant="destructive" onClick={() => {
                                 if (deleteId) onDelete(deleteId);
                                 setDeleteId(null);
-                            }}>确认删除</Button>
+                            }}>{"确认删除"}</Button>
                         </footer>
                     </Dialog.Content>
                 </Dialog.Portal>

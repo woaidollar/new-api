@@ -101,7 +101,7 @@ export function MediaPlayer({ source, read, canvas, className }: { source: Sourc
         }}>
             {remotePoster ? <video src={remotePoster} muted playsInline preload="metadata" onLoadedMetadata={(event) => { event.currentTarget.currentTime = Math.min(0.1, event.currentTarget.duration / 2); }} onError={(event) => console.error("[media] poster", event.currentTarget.error)} className="pointer-events-none absolute inset-0 size-full object-contain" /> : null}
             <span className={cn("relative flex items-center gap-2", (poster || remotePoster) && "rounded-full bg-black/55 px-3 py-1.5 text-white")}>
-                {phase === "loading" ? <><X className="size-4" />取消加载</> : <><Play className="size-4" />{kind === "video" ? "播放视频" : "播放音频"}</>}
+                {phase === "loading" ? <><X className="size-4" />{"取消加载"}</> : <><Play className="size-4" />{kind === "video" ? "播放视频" : "播放音频"}</>}
             </span>
         </button> : null}
     </>;

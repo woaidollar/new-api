@@ -65,8 +65,8 @@ export function CanvasChrome({ session, view }: { session: CanvasSession; view: 
                     }}
                     className="workbench-dialog fixed left-1/2 top-1/2 z-[1000] flex max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_24px)] max-w-[780px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-(--workbench-elevated-panel) text-(--workbench-elevated-text) outline-none duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95">
                     <header className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
-                        <Dialog.Title className="text-base font-semibold">快捷键</Dialog.Title>
-                        <Dialog.Close aria-label="关闭" className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        <Dialog.Title className="text-base font-semibold">{"快捷键"}</Dialog.Title>
+                        <Dialog.Close aria-label={"关闭"} className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <X aria-hidden className="size-4" />
                         </Dialog.Close>
                     </header>

@@ -100,7 +100,7 @@ export function AgentChatImages({ images, activePreview, onRemove, removeDisable
                     }}><X className="size-3.5" /></button> : null}
                 </div>;
             })}
-            {failed ? <p role="status" className="w-full text-xs opacity-60">图片暂时无法读取，请重新添加。</p> : null}
+            {failed ? <p role="status" className="w-full text-xs opacity-60">{"图片暂时无法读取，请重新添加。"}</p> : null}
             {preview && index >= 0 && <ImagePreviewGroup current={index} open
                 items={images.map((image) => ({ alt: image.name, src: image.storageKey === preview.storageKey ? displayedUrl : undefined }))}
                 onChange={(next) => { if (current.current) void open(images[next].storageKey, current.current.trigger); }}

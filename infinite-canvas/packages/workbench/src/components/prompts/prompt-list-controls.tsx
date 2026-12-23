@@ -55,7 +55,7 @@ export function PromptSearch({ value, onChange, placeholder }: { value: string; 
 }
 
 export function PromptLoading({ className, small = false }: { className: string; small?: boolean }) {
-    return <div role="status" aria-label="加载中" className={cn("flex items-center justify-center", className)}>
+    return <div role="status" aria-label={"加载中"} className={cn("flex items-center justify-center", className)}>
         <svg aria-hidden viewBox="0 0 20 20" className={cn("fill-current text-primary", small ? "size-3.5" : "size-5")}>
             <g className="origin-center animate-spin [animation-duration:1.2s] motion-reduce:animate-none">
                 <circle cx="5" cy="5" r="4" opacity=".3" /><circle cx="15" cy="5" r="4" opacity=".5" />

@@ -10,7 +10,7 @@ export function AppTopNav({ items, brand, actions }: Pick<PluginLayoutProps, "it
         <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-5 sm:px-6">
             {brand}
             {items.length > 0 && <MobileNavDrawer items={items} />}
-            <nav aria-label="主导航" className="hide-scrollbar hidden h-full min-w-0 flex-1 items-stretch gap-6 overflow-x-auto md:flex">
+            <nav aria-label={"主导航"} className="hide-scrollbar hidden h-full min-w-0 flex-1 items-stretch gap-6 overflow-x-auto md:flex">
                 {items.map((item) => <Link key={item.id} to={item.to} aria-current={item.active ? "page" : undefined}
                     className={cn("relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-sm transition-colors duration-200 [&_svg]:size-4", item.active ? "font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
                     {item.label}

@@ -43,23 +43,23 @@ export function SessionCard({ session, selected, onToggle, onRename, onDelete }:
                 aria-label={`选择${session.title || "新对话"}`}
             />
             <div className="min-w-0 flex-1">
-                {editing ? <Input aria-label="对话名称" value={title} autoFocus onClick={(event) => event.stopPropagation()} onChange={(event) => setTitle(event.target.value)}
+                {editing ? <Input aria-label={"对话名称"} value={title} autoFocus onClick={(event) => event.stopPropagation()} onChange={(event) => setTitle(event.target.value)}
                     onKeyDown={(event) => {
                         if (event.key === "Enter" && !event.nativeEvent.isComposing) void save();
                         if (event.key === "Escape") cancel();
                     }} /> : <h2 className="truncate text-xl font-semibold">{session.title || "新对话"}</h2>}
-                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-400">{session.count} 条记录</p>
+                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-400">{session.count} {"条记录"}</p>
             </div>
         </div>
         <div className="mt-8 flex items-end justify-between gap-3">
             <p className="text-xs text-stone-500">{`更新于 ${formatTime(session.updatedAt)}`}</p>
             <div className="flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
                 {editing ? <>
-                    <Button variant="ghost" size="icon-xs" disabled={saving || !title.trim()} onClick={() => void save()} aria-label="保存名称"><Check className="size-4" /></Button>
-                    <Button variant="ghost" size="icon-xs" disabled={saving} onClick={cancel} aria-label="取消重命名"><X className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" disabled={saving || !title.trim()} onClick={() => void save()} aria-label={"保存名称"}><Check className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" disabled={saving} onClick={cancel} aria-label={"取消重命名"}><X className="size-4" /></Button>
                 </> : <>
-                    <Button variant="ghost" size="icon-xs" onClick={startEditing} aria-label="重命名"><Pencil className="size-4" /></Button>
-                    <Button variant="ghost" size="icon-xs" onClick={() => onDelete(session)} aria-label="删除"><Trash2 className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" onClick={startEditing} aria-label={"重命名"}><Pencil className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" onClick={() => onDelete(session)} aria-label={"删除"}><Trash2 className="size-4" /></Button>
                 </>}
             </div>
         </div>

@@ -37,11 +37,11 @@ export function CanvasNodeAngleDialog({ nodeId, scope, dataUrl, loadingPreview, 
     };
 
     return (
-        <CanvasDialog title="AI 多角度" hideTitle open={open} onClose={onClose} width={860}>
+        <CanvasDialog title={"AI 多角度"} hideTitle open={open} onClose={onClose} width={860}>
             <div className="generation-workspace-controls space-y-5">
                 <div>
-                    <h2 className="text-xl font-semibold">AI 多角度</h2>
-                    <p className="mt-1 text-sm opacity-60">左侧只预览方向，结果会基于原图重新生成</p>
+                    <h2 className="text-xl font-semibold">{"AI 多角度"}</h2>
+                    <p className="mt-1 text-sm opacity-60">{"左侧只预览方向，结果会基于原图重新生成"}</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-[minmax(260px,1fr)_360px]">
                     <div className="flex min-h-[300px] flex-col justify-between rounded-xl border p-4">
@@ -49,10 +49,10 @@ export function CanvasNodeAngleDialog({ nodeId, scope, dataUrl, loadingPreview, 
                             {hasPreview ? <div className="relative">
                                 <img src={dataUrl} alt="" className="size-48 rounded-2xl object-cover shadow-2xl" draggable={false} style={{ transform: previewTransform(params) }} onError={() => setFailedPreview(dataUrl)} />
                                 <div className="absolute -bottom-6 left-1/2 h-10 w-24 -translate-x-1/2 rounded-full border bg-black/20 backdrop-blur" />
-                            </div> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}加载图片预览</Button>}
+                            </div> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"加载图片预览"}</Button>}
                         </div>
                         <Button variant="outline" className="w-fit" onClick={() => setParams(defaultParams)}>
-                            <RotateCcw className="size-4" />重置
+                            <RotateCcw className="size-4" />{"重置"}
                         </Button>
                     </div>
                     <div className="space-y-6 py-2">
@@ -60,7 +60,7 @@ export function CanvasNodeAngleDialog({ nodeId, scope, dataUrl, loadingPreview, 
                         <AngleSlider label="俯仰角度" value={params.pitchAngle} min={-45} max={45} step={1} suffix="deg" onChange={(value) => update("pitchAngle", value)} />
                         <AngleSlider label="镜头距离" value={params.cameraDistance} min={1} max={10} step={0.1} onChange={(value) => update("cameraDistance", value)} />
                         <div className="grid grid-cols-[88px_1fr_72px] items-center gap-4">
-                            <span className="font-medium opacity-75">广角镜头</span>
+                            <span className="font-medium opacity-75">{"广角镜头"}</span>
                             <CanvasSegments label="广角镜头"
                                 value={params.wideAngle ? "wide" : "standard"}
                                 options={[
@@ -74,7 +74,7 @@ export function CanvasNodeAngleDialog({ nodeId, scope, dataUrl, loadingPreview, 
                 </div>
                 <div className="flex justify-end">
                     <Button size="lg" aria-busy={submitting} disabled={submitting} onClick={() => { void confirm(); }}>
-                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <WandSparkles className="size-4" />}AI 生成
+                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <WandSparkles className="size-4" />}{"AI 生成"}
                     </Button>
                 </div>
             </div>

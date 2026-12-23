@@ -52,7 +52,7 @@ export function CanvasTextSettingsPopover({ config, onConfigChange, count, onCou
             <span ref={buttonRef} className="inline-flex min-w-0">
                 <Button type="button" variant="ghost" size="sm" aria-expanded={open} className={buttonClassName || "h-8 max-w-[170px] justify-start rounded-full px-2.5"} style={{ background: theme.node.fill, color: theme.node.text }} onClick={() => setOpen((current) => !current)}>
                     <Settings2 className="size-3.5" />
-                    <span className="truncate">推理 · {reasoningEffortLabel(config.reasoningEffort)}{onCountChange ? ` · ${`${count} 次`}` : ""}</span>
+                    <span className="truncate">{"推理 ·"} {reasoningEffortLabel(config.reasoningEffort)}{onCountChange ? ` · ${`${count} 次`}` : ""}</span>
                 </Button>
             </span>
             {panel}
@@ -97,8 +97,8 @@ function TextSettingsPortal({ buttonRect, panelRef, placement, theme, config, co
             <TextSettingsPanel config={config} onConfigChange={onConfigChange} theme={theme} />
             {onCountChange ? (
                 <div className="mt-4 space-y-2.5">
-                    <div className="text-sm font-medium" style={{ color: theme.node.muted }}>生成次数</div>
-                    <Input aria-label="生成次数" type="number" className="w-full" min={1} max={15} step={1} value={draftCount ?? count ?? ""}
+                    <div className="text-sm font-medium" style={{ color: theme.node.muted }}>{"生成次数"}</div>
+                    <Input aria-label={"生成次数"} type="number" className="w-full" min={1} max={15} step={1} value={draftCount ?? count ?? ""}
                         onChange={event => {
                             const input = event.currentTarget;
                             setDraftCount(input.value);

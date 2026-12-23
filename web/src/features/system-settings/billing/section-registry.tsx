@@ -134,6 +134,7 @@ const BILLING_SECTIONS = [
     titleKey: 'Payment Gateway',
     build: (settings: BillingSettings) => (
       <PaymentSettingsSection
+        referralPercent={settings['payment_setting.referral_recharge_percent']}
         defaultValues={{
           PayAddress: settings.PayAddress,
           EpayId: settings.EpayId,

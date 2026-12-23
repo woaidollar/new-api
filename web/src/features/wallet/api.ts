@@ -246,3 +246,24 @@ export async function completeOrder(
   const res = await api.post('/api/user/topup/complete', request)
   return res.data
 }
+
+export type ReferralCommission = {
+  id: number
+  topup_id: number
+  invitee_id: number
+  base_quota: number
+  percent: number
+  reward_quota: number
+  create_time: number
+}
+
+export async function getReferralCommissions(page: number) {
+  const res = await api.get('/api/user/aff_commissions', {
+    params: { p: page, page_size: 20 },
+  })
+  return res.data as {
+    success: boolean
+    message: string
+    data: { items: ReferralCommission[]; total: number }
+  }
+}

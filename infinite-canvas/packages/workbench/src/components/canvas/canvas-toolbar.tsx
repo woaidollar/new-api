@@ -80,7 +80,7 @@ export function CanvasToolbar({ session, view }: { session: CanvasSession; view:
                         style={{ left: panelX || "50%", background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.item }}
                     >
                         <CanvasMenuContent
-                            title="扩展节点与工具"
+                            title={"扩展节点与工具"}
                             target={{ location: "canvas.extensions" }}
                             items={[]}
                             onClose={() => setToolbarPanel(null)}
@@ -98,21 +98,21 @@ export function CanvasToolbar({ session, view }: { session: CanvasSession; view:
                         className="pointer-events-auto absolute bottom-[72px] z-30 w-[248px] -translate-x-1/2 origin-bottom rounded-xl border p-2.5 shadow-xl backdrop-blur"
                         style={{ left: panelX || "50%", background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.item }}
                     >
-                        <div className="px-1 pb-2 text-sm font-medium opacity-65">画布外观</div>
-                        <div className="px-1 pb-1.5 text-[11px] font-medium opacity-50">主题模式</div>
+                        <div className="px-1 pb-2 text-sm font-medium opacity-65">{"画布外观"}</div>
+                        <div className="px-1 pb-1.5 text-[11px] font-medium opacity-50">{"主题模式"}</div>
                         <div className="grid grid-cols-2 gap-1 rounded-lg p-1" style={{ background: theme.toolbar.itemHover }}>
                             <CanvasThemeButton targetTheme="light" signal={view.scope.signal}>
                                 <Sun className="size-4" />
-                                浅色
+                                {"浅色"}
                             </CanvasThemeButton>
                             <CanvasThemeButton targetTheme="dark" signal={view.scope.signal}>
                                 <Moon className="size-4" />
-                                深色
+                                {"深色"}
                             </CanvasThemeButton>
                         </div>
-                        <div className="mt-3 px-1 pb-1.5 text-[11px] font-medium opacity-50">网格样式</div>
+                        <div className="mt-3 px-1 pb-1.5 text-[11px] font-medium opacity-50">{"网格样式"}</div>
                         <LayoutGroup id="canvas-grid-mode">
-                            <RadioGroup.Root aria-label="网格样式" orientation="horizontal" value={project.backgroundMode} className="grid grid-cols-3 rounded-lg p-1" style={{ background: theme.toolbar.itemHover }}
+                            <RadioGroup.Root aria-label={"网格样式"} orientation="horizontal" value={project.backgroundMode} className="grid grid-cols-3 rounded-lg p-1" style={{ background: theme.toolbar.itemHover }}
                                 onMouseLeave={() => setHoveredGridMode(null)}
                                 onValueChange={(value) => { void setCanvasPreferences(session, { backgroundMode: value as CanvasBackgroundMode }).catch(failed); }}>
                                 {backgroundOptions.map(({ value, label, Icon }) => {
@@ -135,9 +135,9 @@ export function CanvasToolbar({ session, view }: { session: CanvasSession; view:
                         <div className="mt-3 flex items-center justify-between gap-3 rounded-lg px-1.5 py-1">
                             <span className="inline-flex min-w-0 items-center gap-1.5 text-[11px] font-medium opacity-65">
                                 <Info className="size-3.5" />
-                                图片信息
+                                {"图片信息"}
                             </span>
-                            <Switch aria-label="图片信息" size="sm" checked={project.showImageInfo} onCheckedChange={(showImageInfo) => { void setCanvasPreferences(session, { showImageInfo }).catch(failed); }} />
+                            <Switch aria-label={"图片信息"} size="sm" checked={project.showImageInfo} onCheckedChange={(showImageInfo) => { void setCanvasPreferences(session, { showImageInfo }).catch(failed); }} />
                         </div>
                     </motion.div>
                 ) : null}

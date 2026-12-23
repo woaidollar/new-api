@@ -79,7 +79,7 @@ export function ConfigPreferences() {
     };
     return <>
         <section aria-labelledby={sectionId} className="mb-4">
-            <h3 id={sectionId} className="mb-2 text-sm font-semibold">默认模型</h3>
+            <h3 id={sectionId} className="mb-2 text-sm font-semibold">{"默认模型"}</h3>
             <div className="grid gap-4 md:grid-cols-2">
                 {modelGroups.map(({ capability, modelKey, label }) => <div key={modelKey} className="mb-6 min-w-0">
                     <label htmlFor={`${sectionId}-${modelKey}`} className="mb-2 block w-fit text-sm leading-[22px]">{label}</label>
@@ -88,8 +88,8 @@ export function ConfigPreferences() {
             </div>
         </section>
         <section aria-labelledby={`${sectionId}-options`} className="mb-8">
-            <h3 id={`${sectionId}-options`} className="mb-1 text-sm font-semibold">生成参数与默认值</h3>
-            <p className="mb-4 text-sm leading-[22px] text-(--channel-tertiary)">决定创作页和画布新建节点的可选项与默认参数。点击标签添加或移除，至少保留一个；可在右侧选择默认值。</p>
+            <h3 id={`${sectionId}-options`} className="mb-1 text-sm font-semibold">{"生成参数与默认值"}</h3>
+            <p className="mb-4 text-sm leading-[22px] text-(--channel-tertiary)">{"决定创作页和画布新建节点的可选项与默认参数。点击标签添加或移除，至少保留一个；可在右侧选择默认值。"}</p>
             <div className={`${styles.channels} grid gap-x-8 gap-y-6 md:grid-cols-2`}>
                 {(Object.keys(generationOptionCatalog) as GenerationOptionCategory[]).map((category) => <OptionCategoryEditor
                     key={category}
@@ -106,28 +106,28 @@ export function ConfigPreferences() {
             </div>
         </section>
         <section aria-labelledby={`${sectionId}-generation`} className={`${styles.channels} generation-preferences settings-network generation-workspace-controls`}>
-            <h3 id={`${sectionId}-generation`} className="mb-2 text-sm font-semibold">画布与交互</h3>
+            <h3 id={`${sectionId}-generation`} className="mb-2 text-sm font-semibold">{"画布与交互"}</h3>
             <div className="mb-6 min-w-0 max-w-[420px]">
-                <label htmlFor={`${sectionId}-count`} className="mb-2 block w-fit text-sm leading-[22px]">画布默认生图张数</label>
+                <label htmlFor={`${sectionId}-count`} className="mb-2 block w-fit text-sm leading-[22px]">{"画布默认生图张数"}</label>
                 <Input id={`${sectionId}-count`} className="settings-network-field" type="number" min={1} max={15} aria-describedby={`${sectionId}-count-help`} value={config.canvasImageCount}
                     onChange={(event) => updateConfig("canvasImageCount", event.target.value)} onBlur={(event) => updateConfig("canvasImageCount", normalizeImageCount(event.target.value))} />
-                <p id={`${sectionId}-count-help`} className="min-h-6 text-sm leading-[22px] text-(--channel-tertiary)">新建画布图片节点时使用；创作页张数可在输入框的参数弹窗里选择。</p>
+                <p id={`${sectionId}-count-help`} className="min-h-6 text-sm leading-[22px] text-(--channel-tertiary)">{"新建画布图片节点时使用；创作页张数可在输入框的参数弹窗里选择。"}</p>
             </div>
         </section>
         <div className="settings-network generation-workspace-controls mb-6 flex min-h-8 items-center justify-between gap-3">
-            <label htmlFor={`${sectionId}-focus`} className="text-sm">选中自动居中</label>
+            <label htmlFor={`${sectionId}-focus`} className="text-sm">{"选中自动居中"}</label>
             <SettingsNetworkSwitch id={`${sectionId}-focus`} checked={config.autoFocusOnSelect} onCheckedChange={(checked) => updateConfig("autoFocusOnSelect", checked)} />
         </div>
         <div className="settings-network generation-workspace-controls mb-6">
             <div className="flex min-h-8 items-center justify-between gap-3">
-                <label htmlFor={`${sectionId}-thumbnails`} className="text-sm">生成图片缩略图</label>
+                <label htmlFor={`${sectionId}-thumbnails`} className="text-sm">{"生成图片缩略图"}</label>
                 <SettingsNetworkSwitch id={`${sectionId}-thumbnails`} checked={config.generateImageThumbnails} onCheckedChange={(checked) => updateConfig("generateImageThumbnails", checked)} aria-describedby={`${sectionId}-thumbnails-help`} />
             </div>
-            <p id={`${sectionId}-thumbnails-help`} className="mt-1 text-sm leading-[22px] text-(--channel-tertiary)">开启后，新生成或导入的图片会额外生成缩略图以减轻画布渲染压力；关闭时直接渲染原图，仅影响之后新增的图片。</p>
+            <p id={`${sectionId}-thumbnails-help`} className="mt-1 text-sm leading-[22px] text-(--channel-tertiary)">{"开启后，新生成或导入的图片会额外生成缩略图以减轻画布渲染压力；关闭时直接渲染原图，仅影响之后新增的图片。"}</p>
         </div>
         <div className="generation-workspace-controls">
-            <label htmlFor={`${sectionId}-system-prompt`} className="mb-2 block w-fit text-sm leading-[22px]">系统提示词</label>
-            <Textarea id={`${sectionId}-system-prompt`} rows={4} className="min-h-0" value={config.systemPrompt} placeholder="例如：你是一位擅长电影感写实摄影的视觉导演。" onChange={(event) => updateConfig("systemPrompt", event.target.value)} />
+            <label htmlFor={`${sectionId}-system-prompt`} className="mb-2 block w-fit text-sm leading-[22px]">{"系统提示词"}</label>
+            <Textarea id={`${sectionId}-system-prompt`} rows={4} className="min-h-0" value={config.systemPrompt} placeholder={"例如：你是一位擅长电影感写实摄影的视觉导演。"} onChange={(event) => updateConfig("systemPrompt", event.target.value)} />
         </div>
     </>;
 }
@@ -171,6 +171,10 @@ function OptionCategoryEditor({ label, options, defaultValue, namePlaceholder, v
     onAdd: (value: string, label: string) => void;
     onRestore: () => void;
 }) {
+    const optionLabel = (label: string) => {
+        const count = /^(\d+) 张$/.exec(label);
+        return count ? "{{count}} 张".replace("{{count}}", count[1]) : label;
+    };
     const [adding, setAdding] = useState(false);
     const [name, setName] = useState("");
     const [value, setValue] = useState("");
@@ -190,16 +194,16 @@ function OptionCategoryEditor({ label, options, defaultValue, namePlaceholder, v
             <span className="min-w-0 truncate text-sm font-medium">{label}<span className="ml-1.5 text-xs font-normal text-(--channel-tertiary)">{enabled}/{options.length}</span></span>
             <div className="flex shrink-0 items-center gap-1">
                 <Select value={defaultValue} onValueChange={onDefaultChange}>
-                    <SelectTrigger size="sm" aria-label={`${label}默认值`} className="h-7 gap-1 px-2 text-xs">
-                        <span className="text-(--channel-tertiary)">默认</span>
+                    <SelectTrigger size="sm" aria-label={`${label} ${"默认值"}`} className="h-7 gap-1 px-2 text-xs">
+                        <span className="text-(--channel-tertiary)">{"默认"}</span>
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        {selectableDefaults.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+                        {selectableDefaults.map((option) => <SelectItem key={option.value} value={option.value}>{optionLabel(option.label)}</SelectItem>)}
                     </SelectContent>
                 </Select>
                 <Button type="button" variant="ghost" size="xs" onClick={() => setAdding((current) => !current)}>{adding ? "取消" : "新增"}</Button>
-                <Button type="button" variant="ghost" size="xs" disabled={enabled === options.length} onClick={onRestore}>恢复全部</Button>
+                <Button type="button" variant="ghost" size="xs" disabled={enabled === options.length} onClick={onRestore}>{"恢复全部"}</Button>
             </div>
         </div>
         <div className="flex flex-wrap gap-1.5">
@@ -222,7 +226,7 @@ function OptionCategoryEditor({ label, options, defaultValue, namePlaceholder, v
                     onClick={() => onToggle(option.value)}
                 >
                     {isDefault ? <Star className="size-3 fill-current" aria-hidden="true" /> : option.enabled ? <Check className="size-3" aria-hidden="true" /> : null}
-                    {option.label}
+                    {optionLabel(option.label)}
                 </button>;
             })}
         </div>
@@ -235,9 +239,9 @@ function OptionCategoryEditor({ label, options, defaultValue, namePlaceholder, v
                 className="mt-2 flex flex-wrap items-center gap-1.5 overflow-hidden"
                 onSubmit={submit}
             >
-                <Input className="h-8 w-32" aria-label={`${label}选项名称`} placeholder={namePlaceholder} value={name} onChange={(event) => setName(event.target.value)} />
-                <Input className="h-8 w-32" aria-label={`${label}选项值`} placeholder={valuePlaceholder} value={value} onChange={(event) => setValue(event.target.value)} />
-                <Button type="submit" size="xs" disabled={!value.trim()}>添加</Button>
+                <Input className="h-8 w-32" aria-label={`${label} ${"选项名称"}`} placeholder={namePlaceholder} value={name} onChange={(event) => setName(event.target.value)} />
+                <Input className="h-8 w-32" aria-label={`${label} ${"选项值"}`} placeholder={valuePlaceholder} value={value} onChange={(event) => setValue(event.target.value)} />
+                <Button type="submit" size="xs" disabled={!value.trim()}>{"添加"}</Button>
             </motion.form> : null}
         </AnimatePresence>
     </div>;

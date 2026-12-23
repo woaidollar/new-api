@@ -40,10 +40,10 @@ export function PromptSourceEditorDrawer({ open, source, trigger, signal, onSave
                     if (!signal.aborted && trigger.isConnected && (document.activeElement === document.body || event.currentTarget instanceof HTMLElement && event.currentTarget.contains(document.activeElement))) trigger.focus({ preventScroll: true });
                 }}>
                 <SheetHeader className="min-h-16 shrink-0 flex-row items-center gap-2 border-b px-6 py-4">
-                    <SheetClose aria-label="关闭" className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></SheetClose>
+                    <SheetClose aria-label={"关闭"} className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></SheetClose>
                     <SheetTitle className="mr-auto min-w-0 text-base font-semibold text-inherit">{source.name ? "编辑提示词来源" : "新增提示词来源"}</SheetTitle>
-                    <SheetClose asChild><Button type="button" variant="outline" aria-label="取消">取 消</Button></SheetClose>
-                    <Button type="button" aria-label="保存" onClick={save}>保 存</Button>
+                    <SheetClose asChild><Button type="button" variant="outline" aria-label={"取消"}>{"取 消"}</Button></SheetClose>
+                    <Button type="button" aria-label={"保存"} onClick={save}>{"保 存"}</Button>
                 </SheetHeader>
                 <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 pt-4 pb-6">
                     {fields.map(([key, label, placeholder]) => <label key={key} className="block">
@@ -51,11 +51,11 @@ export function PromptSourceEditorDrawer({ open, source, trigger, signal, onSave
                         <Input className="settings-network-field" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} placeholder={placeholder} />
                     </label>)}
                     <div className="flex items-center justify-between border-y border-border py-3">
-                        <label htmlFor="prompt-editor-enabled" className="text-sm font-medium">启用来源</label>
+                        <label htmlFor="prompt-editor-enabled" className="text-sm font-medium">{"启用来源"}</label>
                         <SettingsNetworkSwitch id="prompt-editor-enabled" checked={draft.enabled} onCheckedChange={(enabled) => setDraft({ ...draft, enabled })} />
                     </div>
                     <div>
-                        <div className="mb-2 text-sm font-medium">JSON 格式</div>
+                        <div className="mb-2 text-sm font-medium">{"JSON 格式"}</div>
                         <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5 text-muted-foreground">{`[
   {
     "id": "product-photo-1",

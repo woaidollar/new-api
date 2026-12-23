@@ -1,4 +1,3 @@
-import { ArrowRightLeft } from 'lucide-react'
 /*
 Copyright (C) 2023-2026 QuantumNous
 
@@ -17,17 +16,20 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { ArrowUpRight } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { CopyButton } from '@/components/copy-button'
 import { SectionPageLayout } from '@/components/layout'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupInput } from '@/components/ui/input-group'
 import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import { TransferDialog } from '@/features/wallet/components/dialogs/transfer-dialog'
+import { ReferralCalculator } from '@/features/wallet/components/referral-calculator'
+import { ReferralCommissionTable } from '@/features/wallet/components/referral-commission-table'
 import { useAffiliate } from '@/features/wallet/hooks/use-affiliate'
 import { useTopupInfo } from '@/features/wallet/hooks/use-topup-info'
 import type { UserWalletData } from '@/features/wallet/types'
@@ -35,13 +37,11 @@ import { toIntlLocale } from '@/i18n/languages'
 import { getSelf } from '@/lib/api'
 import { formatNumber, formatQuota } from '@/lib/format'
 import { handleServerError } from '@/lib/handle-server-error'
-import { cn } from '@/lib/utils'
 
 export function AffiliatePage() {
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const [user, setUser] = useState<UserWalletData | null>(null)
-  const [userLoading, setUserLoading] = useState(true)
   const [transferDialogOpen, setTransferDialogOpen] = useState(false)
   const { topupInfo } = useTopupInfo()
   const {
@@ -60,13 +60,17 @@ export function AffiliatePage() {
       }
     } catch (error) {
       handleServerError(error)
-    } finally {
-      setUserLoading(false)
     }
   }, [])
 
   useEffect(() => {
-    void fetchUser()
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) void fetchUser()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [fetchUser])
 
   const handleTransfer = useCallback(
@@ -80,148 +84,142 @@ export function AffiliatePage() {
 
   const hasRewards = (user?.aff_quota ?? 0) > 0
   const complianceConfirmed = topupInfo?.payment_compliance_confirmed !== false
+  const rate = user?.referral_recharge_percent
   const stats = [
     {
-      label: t('Invites'),
-      value: user ? formatNumber(user.aff_count, locale) : null,
+      label: t('Invited'),
+      value: user && formatNumber(user.aff_count, locale),
     },
     {
       label: t('Available Rewards'),
-      valueClassName: 'text-blue-600 dark:text-blue-400',
-      value: user ? formatQuota(user.aff_quota) : null,
+      value: user && formatQuota(user.aff_quota),
+      action: (
+        <Button
+          size='sm'
+          variant='link'
+          className='h-auto max-w-full gap-1 p-0 font-normal whitespace-normal text-orange-700 dark:text-orange-400'
+          onClick={() => setTransferDialogOpen(true)}
+          disabled={!hasRewards || !complianceConfirmed}
+        >
+          {t('Transfer to Balance')}
+          <ArrowUpRight aria-hidden='true' />
+        </Button>
+      ),
     },
     {
       label: t('Total Earned'),
-      value: user ? formatQuota(user.aff_history_quota) : null,
+      value: user && formatQuota(user.aff_history_quota),
     },
   ]
 
   return (
     <>
-      <SectionPageLayout contentClassName='px-4 pt-6 pb-6 sm:px-6'>
+      <SectionPageLayout contentClassName='px-3 py-4 sm:px-6 sm:py-6'>
         <SectionPageLayout.Content>
-          <Card
-            data-card-hover='false'
-            className='account-settings-panel gap-0 overflow-hidden py-0 dark:bg-transparent'
-            style={{
-              fontFamily:
-                '"Public Sans Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-            }}
-          >
-            <CardHeader className='bg-card flex flex-wrap items-center justify-between gap-3 border-b p-4'>
-              <div className='min-w-0 flex-auto'>
-                <h1 className='text-foreground text-base font-semibold'>
+          <section className='bg-card text-card-foreground @container overflow-hidden rounded-xl border dark:bg-transparent'>
+            <div className='grid gap-5 border-b p-4 @lg:p-6 @4xl:grid-cols-[1.15fr_1fr] @4xl:gap-[3cqw] @6xl:p-8'>
+              <div className='flex min-w-0 flex-col justify-center'>
+                <h1 className='text-foreground/80 text-2xl font-medium tracking-tight @2xl:text-[clamp(1.75rem,3.4cqw,2.5rem)] @2xl:leading-tight'>
                   {t('Invite Rewards')}
                 </h1>
-                <p className='text-muted-foreground mt-1 text-xs'>
-                  {t(
-                    'Earn rewards when users join through your referral link. Transfer accumulated rewards to your balance anytime.'
+                <p className='text-muted-foreground mt-3 text-base leading-relaxed font-normal @2xl:text-lg'>
+                  {rate != null && rate > 0 ? (
+                    <Trans
+                      t={t}
+                      i18nKey='Earn <rate>{{percent}}%</rate> cashback when friends sign up and top up.'
+                      values={{ percent: rate }}
+                      components={{
+                        rate: (
+                          <strong className='text-[1.45em] leading-none whitespace-nowrap text-orange-600 underline decoration-orange-200 decoration-4 underline-offset-2 dark:text-orange-400 dark:decoration-orange-900' />
+                        ),
+                      }}
+                    />
+                  ) : (
+                    t('Share your link or invitation code with friends.')
                   )}
                 </p>
-              </div>
-              <Button
-                size='sm'
-                className='font-normal'
-                onClick={() => setTransferDialogOpen(true)}
-                disabled={userLoading || !hasRewards || !complianceConfirmed}
-              >
-                <ArrowRightLeft />
-                {t('Transfer to Balance')}
-              </Button>
-            </CardHeader>
-            <dl className='grid grid-cols-3 divide-x border-b py-5'>
-              {stats.map((stat) => (
-                <div key={stat.label} className='min-w-0 px-3 sm:px-6'>
-                  <dt className='text-muted-foreground text-xs'>
-                    {stat.label}
-                  </dt>
-                  <dd
-                    className={cn(
-                      'mt-1.5 text-base font-semibold break-all tabular-nums',
-                      stat.valueClassName
-                    )}
-                  >
-                    {stat.value ?? <Skeleton className='h-7 w-28 max-w-full' />}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <CardContent className='space-y-4 p-4 sm:p-6'>
-              <div>
-                <h2 className='text-foreground text-sm font-medium'>
-                  {t('Referral Program')}
-                </h2>
-                <p className='text-muted-foreground mt-1 text-xs'>
-                  {t('Share this code or link with friends to earn rewards.')}
-                </p>
-              </div>
-              <div className='grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'>
-                <div className='min-w-0 space-y-2'>
-                  <Label
-                    className='text-foreground text-sm font-medium'
-                    htmlFor='affiliate-code'
-                  >
-                    {t('Invitation code')}
-                  </Label>
+                <div className='mt-6 space-y-4'>
                   {affiliateLoading ? (
-                    <Skeleton className='h-10 w-full' />
+                    <Skeleton className='h-24 w-full' />
                   ) : (
-                    <div className='flex min-w-0 gap-2'>
-                      <Input
-                        id='affiliate-code'
-                        value={affiliateCode || '—'}
-                        readOnly
-                        className='min-w-0 text-sm font-normal'
-                      />
-                      {affiliateCode && (
-                        <CopyButton
-                          value={affiliateCode}
-                          variant='outline'
-                          tooltip={t('Copy invitation code')}
-                          aria-label={t('Copy invitation code')}
+                    <>
+                      <InputGroup className='bg-background h-11 pr-0.5 dark:bg-transparent'>
+                        <InputGroupInput
+                          aria-label={t('Invitation link')}
+                          value={affiliateLink || '—'}
+                          readOnly
+                          className='truncate px-3 text-sm'
                         />
-                      )}
-                    </div>
+                        {affiliateLink && (
+                          <CopyButton
+                            value={affiliateLink}
+                            variant='default'
+                            size='sm'
+                            className='h-10 gap-2 bg-neutral-900 px-4 text-sm text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-950 dark:hover:bg-white'
+                            tooltip={t('Copy referral link')}
+                          >
+                            {t('Copy Link')}
+                          </CopyButton>
+                        )}
+                      </InputGroup>
+                      <div className='flex items-center gap-2'>
+                        <Label
+                          htmlFor='affiliate-code'
+                          className='text-muted-foreground text-sm font-normal'
+                        >
+                          {t('Invitation code')}
+                        </Label>
+                        <Input
+                          id='affiliate-code'
+                          value={affiliateCode || '—'}
+                          readOnly
+                          size={affiliateCode.length || 1}
+                          className='w-auto max-w-32 min-w-16 border-0 bg-orange-50 px-2 text-center font-semibold text-orange-950 md:text-base dark:bg-transparent dark:text-orange-200'
+                        />
+                        {affiliateCode && (
+                          <CopyButton
+                            value={affiliateCode}
+                            variant='outline'
+                            className='text-muted-foreground size-8'
+                            tooltip={t('Copy invitation code')}
+                          />
+                        )}
+                      </div>
+                    </>
                   )}
                 </div>
-                <div className='min-w-0 space-y-2'>
-                  <Label
-                    className='text-foreground text-sm font-medium'
-                    htmlFor='affiliate-link'
-                  >
-                    {t('Invitation link')}
-                  </Label>
-                  {affiliateLoading ? (
-                    <Skeleton className='h-10 w-full' />
-                  ) : (
-                    <div className='flex min-w-0 gap-2'>
-                      <Input
-                        id='affiliate-link'
-                        value={affiliateLink || '—'}
-                        readOnly
-                        className='min-w-0 text-sm font-normal'
-                      />
-                      {affiliateLink && (
-                        <CopyButton
-                          value={affiliateLink}
-                          variant='outline'
-                          tooltip={t('Copy referral link')}
-                          aria-label={t('Copy referral link')}
-                        />
-                      )}
+                <dl className='mt-5 grid grid-cols-[1fr_1.5fr_1fr] border-t pt-5 @lg:mt-6 @lg:pt-6'>
+                  {stats.map(({ label, value, action }) => (
+                    <div
+                      key={label}
+                      className='min-w-0 px-2 not-first:border-l first:pl-0 last:pr-0 @lg:px-[1.6cqw]'
+                    >
+                      <dt className='text-muted-foreground text-xs [overflow-wrap:anywhere] @lg:text-sm'>
+                        {label}
+                      </dt>
+                      <dd className='mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold tabular-nums @lg:text-xl @6xl:text-2xl'>
+                        <span className='min-w-0 [overflow-wrap:anywhere]'>
+                          {value ?? <Skeleton className='h-7 w-12' />}
+                        </span>
+                        {action}
+                      </dd>
                     </div>
-                  )}
-                </div>
+                  ))}
+                </dl>
                 {!complianceConfirmed && (
-                  <p className='text-muted-foreground text-xs md:col-span-2'>
+                  <p className='text-muted-foreground mt-3 text-xs'>
                     {t(
                       'Referral reward transfer is disabled until the administrator confirms compliance terms.'
                     )}
                   </p>
                 )}
               </div>
-            </CardContent>
-          </Card>
+              <ReferralCalculator rate={rate} />
+            </div>
+            <div className='p-4 @lg:p-6 @6xl:px-8'>
+              <ReferralCommissionTable />
+            </div>
+          </section>
         </SectionPageLayout.Content>
       </SectionPageLayout>
 

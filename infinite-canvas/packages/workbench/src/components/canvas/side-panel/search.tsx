@@ -11,6 +11,6 @@ export function SidePanelSearch({ placeholder, value, onChange }: { placeholder:
         <Search aria-hidden className="size-3.5 shrink-0 opacity-50" />
         <Input ref={input} aria-label={placeholder} placeholder={placeholder} value={value} onChange={event => onChange(event.target.value)}
             className="h-full min-w-0 border-0 bg-transparent p-0 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent" />
-        {value && <button type="button" aria-label="清空搜索" className="grid size-4 shrink-0 place-items-center opacity-55 hover:opacity-100" onClick={() => { onChange(""); input.current?.focus(); }}><CircleX className="size-3" /></button>}
+        {value && <button type="button" aria-label={"清空搜索"} className="grid size-4 shrink-0 place-items-center opacity-55 hover:opacity-100" onClick={() => { onChange(""); input.current?.focus(); }}><CircleX className="size-3" /></button>}
     </div>;
 }

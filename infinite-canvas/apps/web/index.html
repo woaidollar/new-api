@@ -9,7 +9,13 @@
         <script>
             try {
                 var s = JSON.parse(localStorage.getItem("infinite-canvas:theme_store") || "{}");
-                var t = s.state && s.state.theme === "light" ? "light" : "dark";
+                var hostTheme = new URLSearchParams(location.search).get("hostTheme");
+                var embedded = window.parent !== window && window.parent.location.origin === location.origin
+                    && window.frameElement && window.frameElement.hasAttribute("data-newapi-canvas-frame");
+                var t = embedded
+                    ? (hostTheme === "light" || hostTheme === "dark" ? hostTheme
+                        : window.parent.document.documentElement.classList.contains("dark") ? "dark" : "light")
+                    : s.state && s.state.theme === "light" ? "light" : "dark";
                 document.documentElement.classList.toggle("dark", t === "dark");
                 document.documentElement.style.colorScheme = t;
             } catch (e) {}

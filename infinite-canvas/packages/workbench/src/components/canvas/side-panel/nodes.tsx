@@ -127,13 +127,13 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
 
     return <div className="flex h-full flex-col" onMouseLeave={() => hoverNode(null)}>
         <div className="flex items-center gap-2 px-3 pb-2.5 pt-1">
-            <span className="min-w-0 truncate text-xs font-medium opacity-60">画布元素</span>
+            <span className="min-w-0 truncate text-xs font-medium opacity-60">{"画布元素"}</span>
             {filtered.length ? <span className="shrink-0 text-xs opacity-35">{filtered.length}</span> : null}
             <button type="button" onClick={() => (selectMode ? exitSelect() : setSelectMode(true))} className="ml-auto flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10" style={selectMode ? { color: theme.toolbar.activeText, opacity: 1 } : undefined}>
                 <ListChecks className="size-3.5" />{selectMode ? "取消" : "选择"}
             </button>
             {selectMode ? null : <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger size="sm" aria-label="节点类型" className="h-6! w-20 border-0 bg-transparent px-1 shadow-none dark:bg-transparent"><SelectValue /></SelectTrigger>
+                <SelectTrigger size="sm" aria-label={"节点类型"} className="h-6! w-20 border-0 bg-transparent px-1 shadow-none dark:bg-transparent"><SelectValue /></SelectTrigger>
                 <SelectContent position="popper" className="z-[1000]" style={{ background: theme.toolbar.panel, color: theme.node.text, borderColor: theme.toolbar.border }}>
                     {nodeFilters.map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
                 </SelectContent>
@@ -142,7 +142,7 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
                 {nodeViewMode === "grid" ? <Rows3 className="size-3.5" /> : <LayoutGrid className="size-3.5" />}
             </button>
         </div>
-        <div className="px-3 pb-2.5"><SidePanelSearch placeholder="搜索节点" value={keyword} onChange={setKeyword} /></div>
+        <div className="px-3 pb-2.5"><SidePanelSearch placeholder={"搜索节点"} value={keyword} onChange={setKeyword} /></div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
             <FadeContent key={nodeViewMode} y={5} duration={0.18}>
             {nodeViewMode === "grid" ? filtered.length ? <div className="grid gap-2 px-1 [grid-template-columns:repeat(auto-fill,minmax(88px,1fr))]">
@@ -164,7 +164,7 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
                         <span className="mt-1 block truncate text-xs font-medium leading-snug">{node.title || getNodeDefinition(node.type)?.title || "未命名节点"}</span>
                     </button>;
                 })}
-            </div> : <div className="pt-16 text-center text-sm opacity-40">画布暂无节点</div> : treeRows.length ? <div className="space-y-1.5">
+            </div> : <div className="pt-16 text-center text-sm opacity-40">{"画布暂无节点"}</div> : treeRows.length ? <div className="space-y-1.5">
                 {treeRows.map(({ node, depth, hasChildren }) => {
                     const Icon = NODE_TYPE_ICON[node.type] || FileText;
                     const resource = resources.get(node.id);
@@ -186,16 +186,16 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
                             <span className="min-w-0 flex-1 space-y-0.5"><span className="block truncate text-sm font-medium leading-snug">{node.title || getNodeDefinition(node.type)?.title || "未命名节点"}</span><span className="block truncate text-xs leading-snug opacity-50">{nodePreviewText(node)}</span></span>
                             {node.metadata?.status && node.metadata.status !== "idle" ? <span className="size-1.5 shrink-0 rounded-full" style={{ background: STATUS_COLOR[node.metadata.status] || "transparent" }} /> : null}
                         </button>
-                        {selectMode || !isImage ? null : <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1.5"><button type="button" onClick={() => { void ctx.commands.execute(nodePreviewImage, { nodeId: node.id }, { scope: ctx.scope }).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }); }} className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label="放大预览" title="放大预览"><Eye className="size-3.5" /></button></div>}
+                        {selectMode || !isImage ? null : <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1.5"><button type="button" onClick={() => { void ctx.commands.execute(nodePreviewImage, { nodeId: node.id }, { scope: ctx.scope }).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }); }} className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label={"放大预览"} title={"放大预览"}><Eye className="size-3.5" /></button></div>}
                     </div>;
                 })}
-            </div> : <div className="pt-16 text-center text-sm opacity-40">画布暂无节点</div>}
+            </div> : <div className="pt-16 text-center text-sm opacity-40">{"画布暂无节点"}</div>}
             </FadeContent>
         </div>
         {selectMode ? <div className="flex items-center gap-2 border-t px-3 py-2.5" style={{ borderColor: theme.toolbar.border }}>
             <button type="button" onClick={() => setChecked(allChecked ? new Set() : new Set(filtered.map((node) => node.id)))} className="rounded-md px-2 py-1 text-xs font-medium opacity-70 transition hover:bg-black/5 hover:opacity-100 dark:hover:bg-white/10">{allChecked ? "取消全选" : "全选"}</button>
             <span className="text-xs opacity-45">{`已选 ${checked.size}`}</span>
-            <button type="button" onClick={() => void handleExport()} disabled={!checked.size || exporting} className="ml-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10" style={{ color: theme.node.text }}><Download className="size-3.5" />导出选中</button>
+            <button type="button" onClick={() => void handleExport()} disabled={!checked.size || exporting} className="ml-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition hover:bg-black/5 disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10" style={{ color: theme.node.text }}><Download className="size-3.5" />{"导出选中"}</button>
         </div> : null}
     </div>;
 }

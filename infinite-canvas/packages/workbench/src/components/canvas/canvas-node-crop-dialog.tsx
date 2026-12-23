@@ -75,7 +75,7 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
     };
 
     return (
-        <CanvasDialog title="裁剪图片" open={open} onClose={onClose} width={780}>
+        <CanvasDialog title={"裁剪图片"} open={open} onClose={onClose} width={780}>
             <div className="space-y-4">
                 <div
                     ref={viewport.viewportRef}
@@ -100,12 +100,12 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
                                         className="absolute size-3 rounded-full border border-black bg-white"
                                         style={handleStyle(handle)}
                                         onPointerDown={(event) => startDrag("resize", event, handle)}
-                                        aria-label="调整裁剪框"
+                                        aria-label={"调整裁剪框"}
                                     />
                                 ))}
                             </div>
                         </div>
-                    </div> : <div className="grid h-full min-h-[340px] place-items-center"><Button type="button" variant="outline" className="h-8" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}加载图片预览</Button></div>}
+                    </div> : <div className="grid h-full min-h-[340px] place-items-center"><Button type="button" variant="outline" className="h-8" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}{"加载图片预览"}</Button></div>}
                 </div>
 
                 <TooltipProvider delayDuration={200}><div className="flex items-center justify-center gap-1">
@@ -114,7 +114,7 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
                         {Math.round(viewport.zoom * 100)}%
                     </button>
                     <ImageEditorAction label="放大" disabled={!viewport.canZoomIn} onClick={viewport.zoomIn}><ZoomIn className="size-4" /></ImageEditorAction>
-                    <span className="ml-2 text-xs opacity-55">滚轮缩放 · 中键或空格+左键拖动画面</span>
+                    <span className="ml-2 text-xs opacity-55">{"滚轮缩放 · 中键或空格+左键拖动画面"}</span>
                 </div></TooltipProvider>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
@@ -140,12 +140,12 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
                 </div>
 
                 <div className="flex items-center justify-end gap-2">
-                    <Button type="button" variant="outline" className="h-8" onClick={() => setCrop(defaultCrop)}>重置</Button>
+                    <Button type="button" variant="outline" className="h-8" onClick={() => setCrop(defaultCrop)}>{"重置"}</Button>
                     <Button type="button" variant="outline" className="h-8" onClick={onClose}>
-                        <X className="size-4" />取消
+                        <X className="size-4" />{"取消"}
                     </Button>
                     <Button type="button" className="h-8" aria-busy={submitting} disabled={submitting || !hasPreview} onClick={() => { void confirm(); }}>
-                        {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}确认裁剪
+                        {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}{"确认裁剪"}
                     </Button>
                 </div>
             </div>

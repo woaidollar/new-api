@@ -258,7 +258,7 @@ export const MessageBranchPrevious = ({
 
   return (
     <Button
-      aria-label="上一个版本"
+      aria-label={"上一个版本"}
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon-sm"
@@ -281,7 +281,7 @@ export const MessageBranchNext = ({
 
   return (
     <Button
-      aria-label="下一个版本"
+      aria-label={"下一个版本"}
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon-sm"

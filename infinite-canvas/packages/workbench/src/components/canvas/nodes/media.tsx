@@ -13,7 +13,7 @@ export function MediaContent({ ctx }: CanvasNodeContentProps) {
     if (node.metadata?.status === "loading") return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3" style={{ color: theme.node.activeStroke }}>
             <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />
-            <span className="text-[10px] tracking-[0.2em]">生成中</span>
+            <span className="text-[10px] tracking-[0.2em]">{"生成中"}</span>
         </div>
     );
     if (node.metadata?.status === "error") return (
@@ -51,7 +51,7 @@ export function MediaContent({ ctx }: CanvasNodeContentProps) {
         <div className="flex h-full w-full flex-col justify-center gap-3 px-4" style={{ background: theme.node.fill, color: theme.node.text }}>
             <div className="flex min-w-0 items-center gap-2 text-sm opacity-70">
                 <Music2 className="size-4 shrink-0" />
-                <span className="truncate">音频</span>
+                <span className="truncate">{"音频"}</span>
             </div>
             <MediaPlayer source={source} read={ctx.media.read} canvas={canvas} className="w-full" />
         </div>

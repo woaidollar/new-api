@@ -43,7 +43,7 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
     async function cleanup() {
         try {
             const { files, bytes } = await storageInspection.cleanup();
-            toast.success(files ? `已清理 ${files} 个未使用的文件，释放 ${formatStorageBytes(bytes)}。` : "没有需要清理的文件。", workbenchMessageOptions.success);
+            toast.success(files ? "已清理 {{count}} 个未使用的文件，释放 {{bytes}}。".replace("{{count}}", String(files)).replace("{{bytes}}", formatStorageBytes(bytes)) : "没有需要清理的文件。", workbenchMessageOptions.success);
         } catch (reason) {
             console.error("清理未使用文件失败", reason);
             toast.error("清理未使用文件失败，请稍后重试。", workbenchMessageOptions.error);
@@ -74,7 +74,7 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
         <div className="storage-overview settings-network generation-workspace-controls space-y-4" aria-busy={loading}>
             {error && <div role="alert" className="storage-usage-error flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"><CircleAlert aria-hidden className="size-4 shrink-0" />{error}</div>}
             {!usage && loading ? (
-                <section role="status" aria-label="正在统计存储用量" className="rounded-xl border border-(--storage-line) p-5 sm:p-6">
+                <section role="status" aria-label={"正在统计存储用量"} className="rounded-xl border border-(--storage-line) p-5 sm:p-6">
                     <div className="flex items-center justify-between gap-4">
                         <Skeleton className="h-5 w-20 rounded" />
                         <div className="flex gap-2">
@@ -96,16 +96,16 @@ export function ConfigLocalStorage({ signal }: { signal: AbortSignal }) {
                     </div>
                 </section>
             ) : usage ? (
-                <section className="rounded-xl border border-(--storage-line) p-5 sm:p-6" aria-label="资产占用">
+                <section className="rounded-xl border border-(--storage-line) p-5 sm:p-6" aria-label={"资产占用"}>
                     <div className="flex items-center justify-between gap-4">
-                        <h3 className="m-0 text-sm font-semibold">资产占用</h3>
+                        <h3 className="m-0 text-sm font-semibold">{"资产占用"}</h3>
                         <div className="flex items-center gap-1">
-                            {storageInspection.openFolder && <Button type="button" variant="ghost" onClick={() => void storageInspection.openFolder!()}><FolderOpen aria-hidden className="size-3.5" />打开存储文件夹</Button>}
-                            <ChannelRemoveConfirmation question="清理未使用的文件？" description="将删除没有被画布、资产、生成记录、聊天和插件使用的图片与音视频。已删除内容的撤销记录可能无法再恢复其中的文件。" onConfirm={cleanup}>
-                                <Button type="button" variant="ghost" disabled={loading}><Trash2 aria-hidden className="size-3.5" />清理未使用文件</Button>
+                            {storageInspection.openFolder && <Button type="button" variant="ghost" onClick={() => void storageInspection.openFolder!()}><FolderOpen aria-hidden className="size-3.5" />{"打开存储文件夹"}</Button>}
+                            <ChannelRemoveConfirmation question={"清理未使用的文件？"} description={"将删除没有被画布、资产、生成记录、聊天和插件使用的图片与音视频。已删除内容的撤销记录可能无法再恢复其中的文件。"} onConfirm={cleanup}>
+                                <Button type="button" variant="ghost" disabled={loading}><Trash2 aria-hidden className="size-3.5" />{"清理未使用文件"}</Button>
                             </ChannelRemoveConfirmation>
                             <Button type="button" variant="ghost" aria-busy={loading} aria-disabled={loading} onClick={() => void refresh()}>
-                                {loading ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <RefreshCw aria-hidden className="size-3.5" />}刷新统计
+                                {loading ? <LoaderCircle aria-hidden className="size-3.5 animate-spin" /> : <RefreshCw aria-hidden className="size-3.5" />}{"刷新统计"}
                             </Button>
                         </div>
                     </div>

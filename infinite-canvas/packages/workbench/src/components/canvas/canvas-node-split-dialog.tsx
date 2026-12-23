@@ -159,12 +159,12 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
     };
 
     return (
-        <CanvasDialog title="切分图片" hideTitle open={open} onClose={onClose} width={780}>
+        <CanvasDialog title={"切分图片"} hideTitle open={open} onClose={onClose} width={780}>
             <div className="space-y-5" data-canvas-no-zoom>
                 <div>
-                    <h2 className="text-xl font-semibold">切分图片</h2>
+                    <h2 className="text-xl font-semibold">{"切分图片"}</h2>
                     <p className="mt-1 text-sm opacity-60">{`生成 ${total} 个图片子节点，并按原图网格排列到画布右侧`}</p>
-                    <p className="mt-2 text-xs leading-5 opacity-55">滚轮缩放 · 中键或空格+左键拖动画面 · Delete 删除选中线 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做</p>
+                    <p className="mt-2 text-xs leading-5 opacity-55">{"滚轮缩放 · 中键或空格+左键拖动画面 · Delete 删除选中线 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做"}</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-[minmax(260px,1fr)_280px]">
                     <div className="rounded-xl border p-4">
@@ -180,7 +180,7 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
                                     </div>
                                     <SplitGrid horizontalLines={horizontalLines} verticalLines={verticalLines} active={active} onPointerDown={startDrag} />
                                 </div>
-                            </div> : <div className="grid h-full min-h-[300px] place-items-center"><Button type="button" variant="outline" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}加载图片预览</Button></div>}
+                            </div> : <div className="grid h-full min-h-[300px] place-items-center"><Button type="button" variant="outline" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"加载图片预览"}</Button></div>}
                         </div>
                         <div className="mt-3 flex items-center justify-between text-sm">
                             <TooltipProvider delayDuration={200}><div className="flex items-center gap-1">
@@ -200,30 +200,30 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
                         <NumberField label="列数" value={columns} onChange={(value) => update("columns", value)} />
                         <div className="grid grid-cols-2 gap-2">
                             <Button type="button" variant="outline" onClick={() => addLine("horizontal")}>
-                                <Rows3 aria-hidden className="size-4" />横向线
+                                <Rows3 aria-hidden className="size-4" />{"横向线"}
                             </Button>
                             <Button type="button" variant="outline" onClick={() => addLine("vertical")}>
-                                <PanelTop aria-hidden className="size-4 rotate-90" />纵向线
+                                <PanelTop aria-hidden className="size-4 rotate-90" />{"纵向线"}
                             </Button>
                             <Button type="button" variant="outline" disabled={!active} onClick={deleteLine}>
-                                <Trash2 aria-hidden className="size-4" />删除线
+                                <Trash2 aria-hidden className="size-4" />{"删除线"}
                             </Button>
                             <Button type="button" variant="outline" onClick={resetLines}>
-                                <ListRestart aria-hidden className="size-4" />重置线
+                                <ListRestart aria-hidden className="size-4" />{"重置线"}
                             </Button>
                         </div>
                         <div className="rounded-xl border px-4 py-3 text-sm">
                             <div className="flex items-center justify-between">
-                                <span className="opacity-60">切片数量</span>
+                                <span className="opacity-60">{"切片数量"}</span>
                                 <span className="font-semibold">{`${total} 个`}</span>
                             </div>
                             <div className="mt-2 flex items-center justify-between">
-                                <span className="opacity-60">平均约</span>
+                                <span className="opacity-60">{"平均约"}</span>
                                 <span className="font-semibold">{pieceSize ? `${pieceSize.width} x ${pieceSize.height}` : "未知"}</span>
                             </div>
                         </div>
                         <Button type="button" size="lg" className="w-full" aria-busy={submitting} disabled={!hasPreview || submitting} onClick={() => { void confirm(); }}>
-                            {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Grid2x2 aria-hidden className="size-4" />}生成子节点
+                            {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Grid2x2 aria-hidden className="size-4" />}{"生成子节点"}
                         </Button>
                     </div>
                 </div>

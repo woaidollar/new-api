@@ -99,7 +99,7 @@ export function CanvasSidePanel({ view }: { view: CanvasViewController }) {
                     <PluginBoundary pluginId={current.ctx.id} contributionId={`${current.entry.point}/${current.entry.id}`} callbackName="Content" resetKey={current.ctx}><Content ctx={current.ctx} view={contentView} /></PluginBoundary>
                 </FadeContent> : null}
             </div>
-            <button type="button" className="absolute inset-y-0 right-0 z-40 w-4 translate-x-1/2 cursor-col-resize" onPointerDown={startResize} aria-label="调整左侧面板宽度" />
+            <button type="button" className="absolute inset-y-0 right-0 z-40 w-4 translate-x-1/2 cursor-col-resize" onPointerDown={startResize} aria-label={"调整左侧面板宽度"} />
         </motion.aside>
     </motion.div>;
 }

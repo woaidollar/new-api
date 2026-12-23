@@ -18,17 +18,17 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { useTranslation } from 'react-i18next'
 import {
+  PiNotePencilLight as PromptIcon,
   PiFrameCornersLight as Frame,
   PiCubeLight as Box,
   PiClipboardTextLight as ClipboardList,
   PiCreditCardLight as CreditCard,
   PiFileTextLight as FileText,
-  PiFlaskLight as FlaskConical,
   PiGiftLight as Gift,
   PiKeyLight as Key,
   PiSquaresFourLight as LayoutDashboard,
+  PiLightbulbLight as Lightbulb,
   PiListChecksLight as ListTodo,
-  PiChatCircleTextLight as MessageSquare,
   PiPlugsLight as PlugZap,
   PiBroadcastLight as Radio,
   PiHardDrivesLight as ServerCog,
@@ -76,19 +76,19 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
         title: t('Online Workspace'),
         items: [
           {
-            title: t('Playground'),
-            url: '/playground',
-            icon: FlaskConical,
-          },
-          {
-            title: t('Chat'),
-            icon: MessageSquare,
-            type: 'chat-presets',
+            title: t('Inspiration Studio'),
+            url: '/inspiration',
+            icon: Lightbulb,
           },
           {
             title: t('Infinite Canvas'),
             url: '/canvas',
             icon: Frame,
+          },
+          {
+            title: t('Prompt Center'),
+            url: '/asset-center',
+            icon: PromptIcon,
           },
         ],
       },

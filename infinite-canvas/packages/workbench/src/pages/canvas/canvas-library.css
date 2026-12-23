@@ -17,3 +17,41 @@
 }
 .canvas-library [data-slot="input"]:hover { border-color: var(--generation-input-hover); }
 .canvas-library [data-slot="input"]:focus { border-color: var(--generation-input-focus); outline: 2px solid var(--workbench-button-focus); }
+
+.canvas-library header button[data-variant] {
+    height: 36px;
+}
+
+.canvas-library[data-embedded="true"] [data-variant="default"] {
+    background: var(--newapi-primary, var(--generation-primary));
+    color: var(--newapi-primary-foreground, var(--generation-primary-text));
+}
+.canvas-library[data-embedded="true"] [data-variant="default"]:enabled:hover {
+    background: color-mix(in oklab, var(--newapi-primary, var(--generation-primary)) 88%, black);
+}
+
+.canvas-library button[data-variant],
+.canvas-library button[data-variant]:hover,
+.canvas-library button[data-variant]:active {
+    box-shadow: none;
+}
+
+html.dark[data-newapi-embedded] .canvas-library header button[data-variant="outline"] {
+    background: transparent;
+}
+html.dark[data-newapi-embedded] .canvas-library header button[data-variant="outline"]:enabled:hover {
+    background: rgb(255 255 255 / 6%);
+}
+
+.canvas-library-frame {
+    position: relative;
+}
+.canvas-library-frame::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    border: 1px solid var(--border);
+    border-radius: inherit;
+    pointer-events: none;
+}

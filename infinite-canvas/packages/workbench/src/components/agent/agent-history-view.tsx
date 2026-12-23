@@ -55,7 +55,7 @@ export function AgentHistoryView() {
                                 <PopoverTrigger asChild>
                                     <Button type="button" size="icon-sm" variant="ghost" className="agent-panel-action" disabled={disabled || deletion === "pending"} aria-label={`${deletion === "error" ? "重试删除对话" : "删除对话"}：${thread.title}`}><Trash2 className="size-3.5" /></Button>
                                 </PopoverTrigger>
-                                <PopoverContent side="top" sideOffset={5} role="alertdialog" aria-label="删除这段对话？" aria-describedby={`history-confirm-${thread.id}`} data-canvas-shortcuts-ignore className="agent-history-confirm generation-workspace-controls workbench-dialog" onCloseAutoFocus={(event) => {
+                                <PopoverContent side="top" sideOffset={5} role="alertdialog" aria-label={"删除这段对话？"} aria-describedby={`history-confirm-${thread.id}`} data-canvas-shortcuts-ignore className="agent-history-confirm generation-workspace-controls workbench-dialog" onCloseAutoFocus={(event) => {
                                     const ui = useAgentStore.getState();
                                     if (!list.current || !ui.panelOpen || ui.canvasContext?.snapshot.projectId !== projectId) { event.preventDefault(); return; }
                                     if (!useAgentChatStore.getState().threads.some((item) => item.id === thread.id) && document.activeElement === document.body) {
@@ -66,25 +66,25 @@ export function AgentHistoryView() {
                                 }}>
                                     <div className="grid grid-cols-[14px_1fr] gap-x-2 gap-y-1">
                                         <CircleAlert aria-hidden className="agent-history-warning mt-1 size-3.5" />
-                                        <strong className="font-semibold">删除这段对话？</strong>
-                                        <p id={`history-confirm-${thread.id}`} className="col-start-2">画布上的内容会保留。</p>
+                                        <strong className="font-semibold">{"删除这段对话？"}</strong>
+                                        <p id={`history-confirm-${thread.id}`} className="col-start-2">{"画布上的内容会保留。"}</p>
                                     </div>
                                     <div className="mt-2 flex justify-end gap-2">
-                                        <Button type="button" variant="outline" size="xs" aria-label="取消" onClick={close}>取 消</Button>
-                                        <Button type="button" size="xs" aria-label="删除" disabled={disabled || deletion === "pending"} onClick={async () => {
+                                        <Button type="button" variant="outline" size="xs" aria-label={"取消"} onClick={close}>{"取 消"}</Button>
+                                        <Button type="button" size="xs" aria-label={"删除"} disabled={disabled || deletion === "pending"} onClick={async () => {
                                             if (useAgentStore.getState().canvasContext?.snapshot.projectId !== projectId) return;
                                             setNotice(null);
                                             try { await useAgentChatStore.getState().deleteThread(thread.id); }
                                             catch { setNotice({ id: thread.id, text: "请确认当前对话后重新删除。" }); }
                                             close();
-                                        }}>删 除</Button>
+                                        }}>{"删 除"}</Button>
                                     </div>
                                     <PopoverPrimitive.Arrow width={14} height={7} className="fill-[var(--workbench-elevated-panel)]" />
                                 </PopoverContent>
                             </Popover>
                         </span>
                     </div>;
-                }) : <div className="py-10 text-center text-sm" style={{ color: theme.node.muted }}>还没有聊天记录</div>}
+                }) : <div className="py-10 text-center text-sm" style={{ color: theme.node.muted }}>{"还没有聊天记录"}</div>}
             </div>
         </LayoutGroup>
     );

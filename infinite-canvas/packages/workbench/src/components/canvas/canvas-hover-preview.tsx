@@ -41,7 +41,7 @@ export function CanvasHoverPreview({ node, size }: { node: ReadonlyCanvasNode | 
                             ) : (
                                 <div className="flex size-full flex-col items-center justify-center gap-2 opacity-50" style={{ color: theme.node.text }}>
                                     <Placeholder className="size-8" />
-                                    <span className="text-sm">暂无预览</span>
+                                    <span className="text-sm">{"暂无预览"}</span>
                                 </div>
                             )}
                         </div>

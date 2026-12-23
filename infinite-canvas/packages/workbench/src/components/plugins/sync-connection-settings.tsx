@@ -59,16 +59,16 @@ export function SyncConnectionSettings({ entry, scope }: { entry: RegisteredCont
     }
     return <section className="space-y-3" aria-label={entry.value.title}>
         {config && <>
-            <label className="block">服务地址<Input disabled={busy} value={config.url} onChange={(event) => setConfig({ ...config, url: event.target.value })} /></label>
-            <label className="block">远程目录<Input disabled={busy} value={config.directory} onChange={(event) => setConfig({ ...config, directory: event.target.value })} /></label>
+            <label className="block">{"服务地址"}<Input disabled={busy} value={config.url} onChange={(event) => setConfig({ ...config, url: event.target.value })} /></label>
+            <label className="block">{"远程目录"}<Input disabled={busy} value={config.directory} onChange={(event) => setConfig({ ...config, directory: event.target.value })} /></label>
             {entry.value.fields.map(({ key, title, secret }) =>
                 <label key={key} className="block">{title}<Input type={secret ? "password" : "text"} disabled={busy} value={config.values[key]} onChange={(event) => setConfig({ ...config, values: { ...config.values, [key]: event.target.value } })} /></label>)}
             <div className="flex flex-wrap gap-2">
-                <Button disabled={busy} variant="outline" onClick={() => void run("save")}>保存设置</Button>
-                <Button disabled={busy || !config.url} variant="outline" onClick={() => void run("test")}>测试连接</Button>
-                <Button disabled={busy || !config.url} onClick={() => void run("sync")}>立即同步</Button>
+                <Button disabled={busy} variant="outline" onClick={() => void run("save")}>{"保存设置"}</Button>
+                <Button disabled={busy || !config.url} variant="outline" onClick={() => void run("test")}>{"测试连接"}</Button>
+                <Button disabled={busy || !config.url} onClick={() => void run("sync")}>{"立即同步"}</Button>
             </div>
-            {config.lastSyncedAt && <p>上次同步 {new Date(config.lastSyncedAt).toLocaleString("zh-CN")}</p>}
+            {config.lastSyncedAt && <p>{"上次同步"} {new Date(config.lastSyncedAt).toLocaleString("zh-CN")}</p>}
         </>}
         {Object.values(progress).map((item) => <p key={item.domain}>{item.label} · {item.stage} {item.total ? `${item.current}/${item.total}` : ""}</p>)}
         <p role="status">{status || (!config ? "正在读取同步设置…" : "")}</p>

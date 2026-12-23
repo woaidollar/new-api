@@ -53,8 +53,8 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
 
     return (
         <FadeContent y={4} duration={0.18} className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-            {showTitle ? <div className="text-lg font-semibold">视频设置</div> : null}
-            <SettingGroup title="清晰度" color={theme.node.muted}>
+            {showTitle ? <div className="text-lg font-semibold">{"视频设置"}</div> : null}
+            <SettingGroup title={"清晰度"} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {resolutionList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={resolution === item.value} onClick={() => selectResolution(item.value)}>
@@ -64,14 +64,14 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
                     <ResolutionInput value={resolution} theme={theme} onChange={selectResolution} />
                 </OptionHighlightGroup>
             </SettingGroup>
-            <SettingGroup title="尺寸" color={theme.node.muted}>
+            <SettingGroup title={"尺寸"} color={theme.node.muted}>
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
                     <DimensionInput prefix="W" value={dimensions.width} disabled={selectedRatio === "auto"} theme={theme} onChange={(value) => updateDimension("width", value, dimensions, onConfigChange)} />
                     <ArrowLeftRight className="size-4 opacity-45" aria-hidden="true" />
                     <DimensionInput prefix="H" value={dimensions.height} disabled={selectedRatio === "auto"} theme={theme} onChange={(value) => updateDimension("height", value, dimensions, onConfigChange)} />
                 </div>
             </SettingGroup>
-            <SettingGroup title="比例" color={theme.node.muted}>
+            <SettingGroup title={"比例"} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {ratioList.map((item) => (
                         <OptionHighlightItem
@@ -89,14 +89,14 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
                     ))}
                 </OptionHighlightGroup>
             </SettingGroup>
-            <SettingGroup title="秒数" color={theme.node.muted}>
+            <SettingGroup title={"秒数"} color={theme.node.muted}>
                 <div className="flex items-center gap-3" onMouseDown={(event) => event.stopPropagation()}>
                     <DurationSlider seconds={seconds} theme={theme} onChange={(value) => onConfigChange("videoSeconds", String(value))} />
                     <SecondsInput value={seconds} theme={theme} onCommit={(value) => onConfigChange("videoSeconds", String(value))} />
                     <span className="shrink-0 text-sm" style={{ color: theme.node.muted }}>s</span>
                 </div>
             </SettingGroup>
-            <SettingGroup title="模式" color={theme.node.muted}>
+            <SettingGroup title={"模式"} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-2 gap-1">
                     {videoModeOptions.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={videoMode === item.value} onClick={() => onConfigChange("videoMode", item.value)}>
@@ -227,7 +227,7 @@ function DurationSlider({ seconds, theme, onChange }: { seconds: number; theme: 
             </Slider.Track>
             <Tooltip open={tipOpen || tipInteraction !== null} onOpenChange={setTipOpen}>
                 <TooltipTrigger asChild>
-                    <Slider.Thumb aria-label="视频秒数" aria-valuetext={`${seconds} 秒`}
+                    <Slider.Thumb aria-label={"视频秒数"} aria-valuetext={`${seconds} 秒`}
                         style={{ translate: `${(seconds - VIDEO_SECONDS_MIN) / span * 100 - 50}%` }}
                         onPointerDown={(event) => { if (event.button === 0) drag.current = { pointerId: event.pointerId, seconds, x: pointerX(event) }; }}
                         onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setTipInteraction("keyboard"); }} onBlur={() => setTipInteraction(null)}

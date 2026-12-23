@@ -73,28 +73,28 @@ export function StorageNotice({ children }: { children: (open: boolean) => React
                         }
                         setOwnsFocus(false);
                     }}>
-                    <Dialog.Close aria-label="关闭" className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
+                    <Dialog.Close aria-label={"关闭"} className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
                         <X aria-hidden className="size-5" />
                     </Dialog.Close>
                     <Dialog.Title className="mb-2 text-base font-semibold leading-6">{title}</Dialog.Title>
                     <Dialog.Description asChild>
                         <div>
                             <p className="m-0 py-2 leading-7">{message}</p>
-                            {!deletionIssue && <p className="storage-notice-detail m-0 leading-7">重新加载会放弃{projectId && projectIssue ? "这份画布当前" : "尚"}未保存的修改。</p>}
+                            {!deletionIssue && <p className="storage-notice-detail m-0 leading-7">{"重新加载会放弃"}{projectId && projectIssue ? "这份画布当前" : "尚"}{"未保存的修改。"}</p>}
                         </div>
                     </Dialog.Description>
                     <footer className="mt-3 flex flex-wrap justify-end gap-2">
-                        <Dialog.Close asChild><Button type="button" size="sm" variant="outline">稍后处理</Button></Dialog.Close>
-                        {projectId && deletionIssue && <Button type="button" size="sm" variant="destructive" onClick={() => void deleteProjects([projectId])}>重试删除</Button>}
+                        <Dialog.Close asChild><Button type="button" size="sm" variant="outline">{"稍后处理"}</Button></Dialog.Close>
+                        {projectId && deletionIssue && <Button type="button" size="sm" variant="destructive" onClick={() => void deleteProjects([projectId])}>{"重试删除"}</Button>}
                         {projectId && projectIssue ? <>
-                            <Button type="button" size="sm" variant="outline" onClick={() => void useCanvasStore.getState().flush(projectId).catch(() => undefined)}>重试保存</Button>
+                            <Button type="button" size="sm" variant="outline" onClick={() => void useCanvasStore.getState().flush(projectId).catch(() => undefined)}>{"重试保存"}</Button>
                             <Button type="button" size="sm" variant="outline" disabled={creating} onClick={async () => {
                                 if (!scope || scope.signal.aborted) return;
                                 const id = await copyProject(projectId);
                                 if (id && !scope.signal.aborted) navigate(`/canvas/${id}`);
                             }}>
                                 {creating && <LoaderCircle aria-hidden className="size-3.5 animate-spin" />}
-                                另存为新画布
+                                {"另存为新画布"}
                             </Button>
                         </> : null}
                         {!deletionIssue && <Button type="button" size="sm" variant="destructive" onClick={() => {
@@ -103,7 +103,7 @@ export function StorageNotice({ children }: { children: (open: boolean) => React
                                 return;
                             }
                             location.reload();
-                        }}>放弃修改并重新加载</Button>}
+                        }}>{"放弃修改并重新加载"}</Button>}
                     </footer>
                 </Dialog.Content>
             </Dialog.Portal>

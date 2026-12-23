@@ -51,8 +51,11 @@ import { useAuthRedirect } from '@/features/auth/hooks/use-auth-redirect'
 import { useEmailVerification } from '@/features/auth/hooks/use-email-verification'
 import { useTurnstile } from '@/features/auth/hooks/use-turnstile'
 import {
+  clearInvitationLinkCode,
   getAffiliateCode,
+  getInvitationLinkCode,
   saveAffiliateCode,
+  saveInvitationLinkCode,
 } from '@/features/auth/lib/storage'
 import { useStatus } from '@/hooks/use-status'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -66,6 +69,7 @@ export function SignUpForm({
   ...props
 }: React.HTMLAttributes<HTMLFormElement> & { onRegistered?: () => void }) {
   const { t } = useTranslation()
+  const [invitationLinkCode] = useState(getInvitationLinkCode)
   const [isLoading, setIsLoading] = useState(false)
   const [verificationCode, setVerificationCode] = useState('')
   const [agreedToLegal, setAgreedToLegal] = useState(false)
@@ -97,6 +101,7 @@ export function SignUpForm({
       email: '',
       password: '',
       confirmPassword: '',
+      affiliateCode: invitationLinkCode || getAffiliateCode(),
     },
   })
   const passwordValue = useWatch({ control: form.control, name: 'password' })
@@ -142,11 +147,10 @@ export function SignUpForm({
   }
 
   useEffect(() => {
-    const aff = new URLSearchParams(window.location.search).get('aff')?.trim()
-    if (aff) {
-      saveAffiliateCode(aff)
+    if (invitationLinkCode) {
+      saveInvitationLinkCode(invitationLinkCode)
     }
-  }, [])
+  }, [invitationLinkCode])
 
   async function onSubmit(data: z.infer<typeof registerFormSchema>) {
     if (
@@ -184,11 +188,12 @@ export function SignUpForm({
         password: data.password,
         email: data.email || undefined,
         verification_code: verificationCode || undefined,
-        aff_code: getAffiliateCode(),
+        aff_code: invitationLinkCode || data.affiliateCode?.trim() || undefined,
         turnstile: turnstileToken,
       })
 
       if (res?.success) {
+        clearInvitationLinkCode()
         toast.success(t('Account created! Please sign in'))
         const showLogin = onRegistered ?? redirectToLogin
         showLogin()
@@ -229,7 +234,10 @@ export function SignUpForm({
 
     setIsWeChatSubmitting(true)
     try {
-      const res = await wechatLoginByCode(wechatCode)
+      const res = await wechatLoginByCode(
+        wechatCode,
+        form.getValues('affiliateCode')?.trim()
+      )
       if (res?.success) {
         handleWeChatDialogChange(false)
         if (await handleLoginResult(res.data)) {
@@ -412,6 +420,33 @@ export function SignUpForm({
         {...props}
       >
         {passwordFields}
+        {!invitationLinkCode && (
+          <FormField
+            control={form.control}
+            name='affiliateCode'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {t('Invitation code')} · {t('Optional')}
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    {...field}
+                    value={field.value ?? ''}
+                    autoComplete='off'
+                    maxLength={32}
+                    placeholder={t('Invitation code')}
+                    onChange={(event) => {
+                      field.onChange(event)
+                      saveAffiliateCode(event.target.value.trim())
+                    }}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <LegalConsent
           status={status}
           checked={agreedToLegal}

@@ -61,46 +61,46 @@ export function ModelScriptEditor({ value, modelName, container, onSave, onClose
                             event.preventDefault();
                         }
                     }} onCloseAutoFocus={(event) => event.preventDefault()}>
-                    <Dialog.Close aria-label="关闭" className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
-                    <Dialog.Title className="mb-2 shrink-0 pr-8 text-base leading-6 font-semibold">编辑调用脚本</Dialog.Title>
+                    <Dialog.Close aria-label={"关闭"} className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+                    <Dialog.Title className="mb-2 shrink-0 pr-8 text-base leading-6 font-semibold">{"编辑调用脚本"}</Dialog.Title>
                     <div className="flex min-h-0 flex-1 flex-col">
                         <div className="grid min-h-0 overflow-y-auto items-start gap-3 pb-4 sm:grid-cols-[minmax(0,1fr)_auto]">
                             <label className="grid min-w-0 gap-1 text-xs">
-                                脚本名称
+                                {"脚本名称"}
                                 <Input className="settings-network-field text-sm!" value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} />
                             </label>
                             <div className="grid justify-items-start gap-1 text-xs">
-                                <span>适用类型</span>
+                                <span>{"适用类型"}</span>
                                 <ChannelSegments label="适用类型" value={draft.capability} options={modelCapabilities} labels={modelCapabilityLabels} onChange={(capability) => {
                                     setDraft({ ...draft, capability, source: draft.source === createCallScriptSource(draft.capability) ? createCallScriptSource(capability) : draft.source });
                                 }} />
                             </div>
                             <label className="grid min-w-0 gap-1 text-xs sm:col-span-2">
-                                说明与调用路径
+                                {"说明与调用路径"}
                                 <Textarea rows={1} className="min-h-8 field-sizing-content! resize-none" value={draft.description} onChange={(event) => setDraft({ ...draft, description: event.target.value })} />
                             </label>
                         </div>
                         <div className="flex min-h-min min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-(--channel-line)">
                             <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-(--channel-line) px-3 py-2">
                                 <ChannelRemoveConfirmation question="用所选类型的初始模板替换当前源码？保存后才会生效。" onConfirm={() => setDraft({ ...draft, source: createCallScriptSource(draft.capability) })}>
-                                    <Button type="button" variant="ghost"><FileCode2 aria-hidden className="size-3.5" />重置为初始模板</Button>
+                                    <Button type="button" variant="ghost"><FileCode2 aria-hidden className="size-3.5" />{"重置为初始模板"}</Button>
                                 </ChannelRemoveConfirmation>
                                 <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:ml-auto">
-                                    <span className="text-xs leading-5 text-(--channel-secondary)">不知道怎么写？复制说明发给你的 AI，让它帮你完成脚本。</span>
+                                    <span className="text-xs leading-5 text-(--channel-secondary)">{"不知道怎么写？复制说明发给你的 AI，让它帮你完成脚本。"}</span>
                                     <div className="flex shrink-0 items-center gap-1">
                                         <ArrowRight aria-hidden className="size-4 text-(--channel-secondary)" />
-                                        <Button type="button" variant="ghost" onClick={() => void copyText(getPluginAuthoringPrompt(draft.capability, modelName, draft.source), "说明已复制，粘贴给你的 AI，并告诉它你的需求")}><Copy aria-hidden className="size-3.5" />复制说明</Button>
+                                        <Button type="button" variant="ghost" onClick={() => void copyText(getPluginAuthoringPrompt(draft.capability, modelName, draft.source), "说明已复制，粘贴给你的 AI，并告诉它你的需求")}><Copy aria-hidden className="size-3.5" />{"复制说明"}</Button>
                                     </div>
                                 </div>
                             </div>
-                            <CodeMirror ref={editor} value={draft.source} onChange={(source) => setDraft((current) => ({ ...current, source }))} height="100%" theme={editorTheme} extensions={[javascript()]} placeholder="// 在这里编写脚本，return 返回生成结果。" className="min-h-lh flex-1 overflow-hidden [contain:size] [&_.cm-editor]:h-full [&_.cm-scroller]:overflow-auto" style={{ fontSize: 13 }} />
+                            <CodeMirror ref={editor} value={draft.source} onChange={(source) => setDraft((current) => ({ ...current, source }))} height="100%" theme={editorTheme} extensions={[javascript()]} placeholder={"// 在这里编写脚本，return 返回生成结果。"} className="min-h-lh flex-1 overflow-hidden [contain:size] [&_.cm-editor]:h-full [&_.cm-scroller]:overflow-auto" style={{ fontSize: 13 }} />
                         </div>
                         <footer className="flex shrink-0 flex-wrap items-center justify-between gap-3 pt-4">
-                            <span className="text-xs text-(--channel-secondary)">保存后，所有使用此脚本的模型都会生效。</span>
+                            <span className="text-xs text-(--channel-secondary)">{"保存后，所有使用此脚本的模型都会生效。"}</span>
                             <div className="flex gap-2">
-                                <Dialog.Close asChild><Button type="button" variant="outline" aria-label="取消">取 消</Button></Dialog.Close>
-                                <Button type="button" aria-label="保存" disabled={!valid} aria-disabled={!valid || saving} aria-busy={saving} onClick={saveDraft}>
-                                    {saving && <LoaderCircle aria-hidden className="size-3.5 animate-spin" />}保 存
+                                <Dialog.Close asChild><Button type="button" variant="outline" aria-label={"取消"}>{"取 消"}</Button></Dialog.Close>
+                                <Button type="button" aria-label={"保存"} disabled={!valid} aria-disabled={!valid || saving} aria-busy={saving} onClick={saveDraft}>
+                                    {saving && <LoaderCircle aria-hidden className="size-3.5 animate-spin" />}{"保 存"}
                                 </Button>
                             </div>
                         </footer>

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
-import { Download, FileUp, LoaderCircle, Plus } from "lucide-react";
+import { Download, FileUp, LoaderCircle, Plus, Settings } from "lucide-react";
 import { toast } from "sonner";
 
 import { ArchivePublishError, importProjectArchive } from "@workbench/lib/canvas/work-archive";
 import { CanvasDeleteProjectsDialog } from "@workbench/components/canvas/canvas-delete-projects-dialog";
 import { CanvasProjectCard } from "@workbench/components/canvas/canvas-project-card";
 import { AnimatedContent, ClickSpark, FadeContent, Skeleton } from "@workbench/components/ui/react-bits";
+import { useConfigStore } from "@workbench/stores/use-config-store";
+import { useThemeStore } from "@workbench/stores/use-theme-store";
 import { useCanvasStore } from "@workbench/stores/canvas/use-canvas-store";
 import { useCanvasUiStore } from "@workbench/stores/canvas/use-canvas-ui-store";
 import { useProjectExport } from "@workbench/hooks/use-project-export";
@@ -17,7 +19,9 @@ import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import "./canvas-library.css";
 
 export default function CanvasPage() {
+    const embedded = useThemeStore((state) => state.hostTheme !== null);
     const exportProjects = useProjectExport();
+    const openConfigDialog = useConfigStore((state) => state.openConfigDialog);
 
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
@@ -65,47 +69,55 @@ export default function CanvasPage() {
         });
     }, [agentQuery, createProject, hydrated, mode, navigate, projects, scope]);
 
-    if (hydrated && (mode === "new" || mode === "recent") && (!scope || failedAutoScope !== scope)) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">正在打开画布...</main>;
+    if (hydrated && (mode === "new" || mode === "recent") && (!scope || failedAutoScope !== scope)) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">{"正在打开画布..."}</main>;
 
     return (
-        <main className="canvas-library generation-workspace-controls h-full overflow-auto bg-background text-stone-950 dark:text-stone-100">
-            <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10">
+        <main data-embedded={embedded || undefined} className={`canvas-library generation-workspace-controls h-full overflow-auto text-stone-950 dark:text-stone-100 ${embedded ? "flex flex-col bg-background" : "bg-background"}`}>
+            <div className={embedded
+                ? "canvas-library-frame m-4 flex flex-1 flex-col rounded-xl border border-border bg-card sm:m-6 dark:bg-transparent"
+                : "mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-10"}>
                 <FadeContent y={6} duration={0.22}>
-                    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-6 dark:border-stone-800">
-                        <div>
-                            <p className="text-xs text-stone-500">画布库</p>
-                            <h1 className="mt-3 text-3xl font-semibold">无限画布</h1>
+                    <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-border ${embedded ? "px-4 pt-4 pb-4 dark:rounded-t-[11px] dark:bg-card" : "pb-6"}`}>
+                        <div className={embedded ? "max-w-full shrink-0 space-y-1" : "min-w-0 flex-1 space-y-1"} style={embedded ? { fontFamily: window.parent.getComputedStyle(window.parent.document.body).fontFamily } : undefined}>
+                            <h1
+                            className={embedded ? "text-base font-semibold tracking-tight text-foreground sm:text-lg" : "text-3xl font-semibold"}
+                            >{"无限画布"}</h1>
+                            {embedded && <p className="text-xs text-muted-foreground">{"画布创建与管理列表"}</p>}
                         </div>
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+                            <Button variant="outline" onClick={() => openConfigDialog()}>
+                                <Settings className="size-4" />{"设置"}
+                            </Button>
                             {selectedIds.length ? (
                                 <>
                                     <Button variant="outline" disabled={!hydrated} onClick={() => void exportProjects(projects.filter((project) => selectedIds.includes(project.id)), `无限画布-${selectedIds.length}`)}>
-                                        <Download className="size-4" />导出选中
+                                        <Download className="size-4" />{"导出选中"}
                                     </Button>
                                     <Button variant="outline" disabled={!hydrated} onClick={() => setDeleteIds(selectedIds)}>
-                                        删除选中
+                                        {"删除选中"}
                                     </Button>
                                 </>
                             ) : null}
                             {projects.length ? (
                                 <Button variant="outline" disabled={!hydrated} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
-                                    删除全部
+                                    {"删除全部"}
                                 </Button>
                             ) : null}
                             <Button variant="outline" disabled={!hydrated} onClick={() => inputRef.current?.click()}>
-                                <FileUp className="size-4" />导入画布
+                                <FileUp className="size-4" />{"导入画布"}
                             </Button>
                             <ClickSpark>
                                 <Button disabled={!hydrated || creating} aria-busy={creating} onClick={createAndEnter}>
-                                    {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}新建画布
+                                    {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{"新建画布"}
                                 </Button>
                             </ClickSpark>
                         </div>
                     </header>
                 </FadeContent>
 
+                <div className={embedded ? "px-4 pt-3 pb-4" : "contents"}>
                 {!hydrated ? (
-                    <section role="status" aria-label="正在加载画布" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    <section role="status" aria-label={"正在加载画布"} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {Array.from({ length: 6 }, (_, index) => (
                             <div key={index} className="flex min-h-44 flex-col justify-between rounded-2xl bg-[#f1eee8] p-5 dark:bg-white/5">
                                 <div className="space-y-3">
@@ -131,14 +143,15 @@ export default function CanvasPage() {
                         ))}
                     </div>
                 ) : (
-                    <section className="flex min-h-[360px] flex-col items-center justify-center border-y border-stone-200 text-center dark:border-stone-800">
-                        <h2 className="text-xl font-medium">还没有画布</h2>
-                        <p className="mt-3 text-sm text-stone-500">新建一个画布后，就可以独立保存节点、连线和画布外观。</p>
+                    <section className="flex min-h-[360px] flex-col items-center justify-center text-center">
+                        <h2 className="text-xl font-medium">{"还没有画布"}</h2>
+                        <p className="mt-3 text-sm text-stone-500">{"新建一个画布后，就可以独立保存节点、连线和画布外观。"}</p>
                         <Button disabled={creating} aria-busy={creating} className="mt-6" onClick={createAndEnter}>
-                            {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}新建画布
+                            {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{"新建画布"}
                         </Button>
                     </section>
                 )}
+                </div>
             </div>
 
             <input ref={inputRef} type="file" accept="application/zip,.zip" className="hidden" onChange={(event) => void importCanvas(event.target.files?.[0])} />

@@ -28,6 +28,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, expect, it, vi } from 'vitest'
 
 import { Toaster } from '@/components/ui/sonner'
+import { saveInvitationLinkCode } from '@/features/auth/lib/storage'
 import { api } from '@/lib/api'
 import { STATUS_QUERY_KEY } from '@/lib/status-query'
 
@@ -53,6 +54,9 @@ async function renderAuthPage(page: typeof SignUp, status: SystemStatus) {
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  window.history.replaceState({}, '', '/')
+  window.sessionStorage.removeItem('invitation-link-code')
+  window.localStorage.removeItem('aff')
 })
 
 it('hides registration and email delivery when registration is closed', async () => {
@@ -232,3 +236,122 @@ it.each([
     )
   }
 )
+
+it('submits the manually entered invitation code when registering', async () => {
+  window.localStorage.removeItem('aff')
+  const user = userEvent.setup()
+  const post = vi.spyOn(api, 'post').mockResolvedValue({
+    data: { success: true, message: '' },
+  })
+  await renderAuthPage(SignUp, {
+    register_enabled: true,
+    password_register_enabled: true,
+    email_verification: false,
+  })
+
+  await user.type(screen.getByRole('textbox', { name: 'Username' }), 'newuser')
+  await user.type(screen.getByLabelText('Password'), 'StrongPass123!')
+  await user.type(screen.getByLabelText('Confirm password'), 'StrongPass123!')
+  await user.type(
+    screen.getByRole('textbox', { name: /Invitation code/ }),
+    'i250'
+  )
+  await user.click(screen.getByRole('button', { name: 'Create account' }))
+
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith(
+      '/api/user/register',
+      expect.objectContaining({ aff_code: 'i250' }),
+      expect.anything()
+    )
+  )
+})
+
+it('offers an invitation code even when only third-party registration is enabled', async () => {
+  window.localStorage.removeItem('aff')
+  const user = userEvent.setup()
+  await renderAuthPage(SignUp, {
+    register_enabled: true,
+    password_register_enabled: false,
+    github_oauth: true,
+  })
+  await user.type(
+    screen.getByRole('textbox', { name: /Invitation code/ }),
+    'i250'
+  )
+  expect(window.localStorage.getItem('aff')).toBe('i250')
+  await user.clear(screen.getByRole('textbox', { name: /Invitation code/ }))
+  expect(window.localStorage.getItem('aff')).toBe('')
+  window.localStorage.removeItem('aff')
+})
+
+it('uses the entered invitation code when starting GitHub registration', async () => {
+  window.localStorage.removeItem('aff')
+  const user = userEvent.setup()
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  const post = vi.spyOn(api, 'post').mockImplementation(async (url) => {
+    if (url === '/api/oauth/state') {
+      return { data: { success: true, data: 'test-state' } }
+    }
+    return { data: { success: true } }
+  })
+  await renderAuthPage(SignUp, {
+    register_enabled: true,
+    password_register_enabled: false,
+    github_oauth: true,
+    github_client_id: 'test-client',
+  })
+
+  await user.type(
+    screen.getByRole('textbox', { name: /Invitation code/ }),
+    'i250'
+  )
+  await user.click(screen.getByRole('button', { name: /GitHub/ }))
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith(
+      '/api/oauth/state',
+      expect.objectContaining({ provider: 'github', aff: 'i250' }),
+      expect.anything()
+    )
+  )
+  await waitFor(() => expect(open).toHaveBeenCalled())
+  window.localStorage.removeItem('aff')
+  open.mockRestore()
+})
+
+it('hides the invitation field and submits the link code on direct registration', async () => {
+  window.history.replaceState({}, '', '/sign-up?aff=i250')
+  const user = userEvent.setup()
+  const post = vi.spyOn(api, 'post').mockResolvedValue({
+    data: { success: true, message: '' },
+  })
+  await renderAuthPage(SignUp, {
+    register_enabled: true,
+    password_register_enabled: true,
+    email_verification: false,
+  })
+
+  expect(screen.queryByRole('textbox', { name: /Invitation code/ })).toBeNull()
+  await user.type(screen.getByRole('textbox', { name: 'Username' }), 'newuser')
+  await user.type(screen.getByLabelText('Password'), 'StrongPass123!')
+  await user.type(screen.getByLabelText('Confirm password'), 'StrongPass123!')
+  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  await waitFor(() =>
+    expect(post).toHaveBeenCalledWith(
+      '/api/user/register',
+      expect.objectContaining({ aff_code: 'i250' }),
+      expect.anything()
+    )
+  )
+})
+
+it('keeps the link code hidden after navigating to registration', async () => {
+  saveInvitationLinkCode('i250')
+  await renderAuthPage(SignUp, {
+    register_enabled: true,
+    password_register_enabled: false,
+    github_oauth: true,
+  })
+  expect(screen.queryByRole('textbox', { name: /Invitation code/ })).toBeNull()
+  expect(screen.getByRole('button', { name: /GitHub/ })).toBeVisible()
+})

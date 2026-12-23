@@ -122,14 +122,14 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                 onSubmit={submit}
                 className="thin-scrollbar h-40 w-full cursor-text resize-none rounded-xl px-3 py-2 text-sm leading-5 outline-none"
                 style={{ background: "transparent", color: theme.node.text }}
-                placeholder={promptPlaceholder}
+                placeholder={promptPlaceholder ? promptPlaceholder : undefined}
             />
 
             <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                     <Tooltip><TooltipTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 rounded-full" style={{ color: theme.node.text }} onClick={openExpandedEditor} aria-label="放大编辑"><Maximize2 className="size-3.5" /></Button>
-                    </TooltipTrigger><TooltipContent>放大编辑</TooltipContent></Tooltip>
+                        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 rounded-full" style={{ color: theme.node.text }} onClick={openExpandedEditor} aria-label={"放大编辑"}><Maximize2 className="size-3.5" /></Button>
+                    </TooltipTrigger><TooltipContent>{"放大编辑"}</TooltipContent></Tooltip>
                     <CanvasPromptLibrary onSelect={updatePrompt} />
                     {mode === "image" ? (
                         <>
@@ -173,7 +173,7 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                             <>
                                 <LoaderCircle className="size-4 animate-spin" />
                                 <Square className="size-3.5 fill-current" />
-                                <span className="text-xs font-medium">停止</span>
+                                <span className="text-xs font-medium">{"停止"}</span>
                             </>
                         ) : (
                             <ArrowUp className="size-4" />
@@ -181,7 +181,7 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                     </span>
                 </Button>
             </div>
-            <CanvasDialog title="编辑提示词" open={expanded} width={760} onClose={() => setExpanded(false)}>
+            <CanvasDialog title={"编辑提示词"} open={expanded} width={760} onClose={() => setExpanded(false)}>
                 <div data-canvas-no-zoom className="pt-2" onWheelCapture={(event) => event.stopPropagation()}>
                     <CanvasNodeReferenceBar nodeId={node.id} scope={ctx.scope} nodes={nodes} connectedNodes={connectedNodes} onDisconnect={onDisconnectReference} onStartSelection={(nodeId) => { setExpanded(false); onStartReferenceSelection?.(nodeId); }} />
                     <CanvasPromptChipInput
@@ -190,7 +190,7 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                         onChange={updatePrompt}
                         className="thin-scrollbar h-[52dvh] min-h-80 w-full cursor-text overflow-y-auto rounded-xl border p-4 text-[15px] leading-6 outline-none"
                         style={{ background: "transparent", borderColor: theme.toolbar.border, color: theme.node.text }}
-                        placeholder={promptPlaceholder}
+                        placeholder={promptPlaceholder ? promptPlaceholder : undefined}
                     />
                 </div>
             </CanvasDialog>

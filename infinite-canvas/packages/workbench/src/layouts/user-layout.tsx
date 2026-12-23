@@ -21,6 +21,7 @@ import { createLayoutViewScope, getSelectedLayout } from "@workbench/lib/plugins
 import { resolveNavigation } from "@workbench/lib/plugins/navigation";
 import { workspaceBinding } from "@workbench/lib/plugins/registry";
 import { usePluginStore } from "@workbench/stores/use-plugin-store";
+import { useThemeStore } from "@workbench/stores/use-theme-store";
 import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 
 const brand = <Link to="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-medium tracking-tight">
@@ -55,6 +56,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     const tools = useContext(NavigationContext);
     const { pathname } = useLocation();
     const canvas = useMatch("/canvas/:id");
+    const embedded = useThemeStore((state) => state.hostTheme !== null);
     const extension = useMatch("/extensions/:pageId");
     usePluginStore((state) => state.revision);
     usePluginStore((state) => state.layoutSelection);
@@ -73,9 +75,9 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     }
     const entries = (binding ? resolveNavigation(catalog, binding) : catalog).map(({ icon, ...item }) => ({ ...item, label: <>{icon}<span>{item.title}</span></> }));
     const items = entries.filter((item) => !item.hidden);
-    const actions = <UserStatusActions />;
+    const actions = <UserStatusActions showConfig={pathname !== "/canvas" && pathname !== "/create"} />;
     const navigation = <AppTopNav items={items} brand={brand} actions={actions} />;
-    const sidebar = !canvas;
+    const sidebar = !canvas && !embedded;
     const [isDesktop, setIsDesktop] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(min-width: 64rem)").matches);
     const [sidebarCollapsed, setSidebarCollapsed] = useState(() => typeof window !== "undefined" && localStorage.getItem("workbench-sidebar-collapsed") === "1");
     const toggleSidebar = () => setSidebarCollapsed((value) => {
@@ -109,7 +111,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
     return <NavigationCatalogContext.Provider value={entries}>
         <div className="flex h-dvh overflow-hidden bg-background text-foreground">
             <div className="h-full min-w-0 flex-1 overflow-hidden">
-                {!canvas && layout && binding ? <PluginBoundary resetKey={layout} pluginId={layout.pluginId} contributionId={`${layout.point}/${layout.id}`} callbackName="Frame" fallback={standard}>
+                {!canvas && !embedded && layout && binding ? <PluginBoundary resetKey={layout} pluginId={layout.pluginId} contributionId={`${layout.point}/${layout.id}`} callbackName="Frame" fallback={standard}>
                     <LayoutFrame entry={layout} parentSignal={binding.signal} fallback={standard} items={items} actions={actions} navigation={navigation}>{page}</LayoutFrame>
                 </PluginBoundary> : standard}
             </div>

@@ -59,7 +59,7 @@ export function CreateAgentConversation({ thread, logs, actions, running, agentM
             {timeline.map((entry) => "log" in entry
                 ? <CreateEntry key={entry.log.id} log={entry.log} actions={actions} />
                 : <AgentItem key={entry.item.id} item={entry.item} logs={logs} config={config} actions={actions} onConfirmGeneration={onConfirmGeneration} onRejectGeneration={onRejectGeneration} />)}
-            {waiting && !running ? <p role="status" className="text-sm text-muted-foreground">等待你在生成卡片中确认后继续…</p> : null}
+            {waiting && !running ? <p role="status" className="text-sm text-muted-foreground">{"等待你在生成卡片中确认后继续…"}</p> : null}
             {showStatus ? <AgentStatus label={compacting ? "正在压缩上下文…" : "正在思考…"} /> : null}
             {answered ? <UsageSummary usage={usage} contextTokens={thread.contextTokens} contextWindow={contextWindow} /> : null}
         </div>
@@ -163,10 +163,10 @@ function PromptSearchItem({ item }: { item: Extract<CreateAgentItem, { role: "to
     const result = readPromptSearch(item.output);
     return (
         <Tool defaultOpen className="mb-0">
-            <ToolHeader type="tool-search_prompts" state={toolStates[item.status]} title="搜索提示词" />
+            <ToolHeader type="tool-search_prompts" state={toolStates[item.status]} title={"搜索提示词"} />
             <ToolContent className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                    {keyword || category ? [keyword && `关键词：${keyword}`, category && category !== "全部" && `分类：${category}`].filter(Boolean).join(" · ") : "搜索提示词库"}
+                    {keyword || category ? [keyword && `${"关键词"}：${keyword}`, category && category !== "全部" && `${"分类"}：${category}`].filter(Boolean).join(" · ") : "搜索提示词库"}
                     {result ? ` · 共 ${result.total} 条` : ""}
                 </p>
                 {result?.items.length ? <ul className="space-y-1.5">
@@ -177,7 +177,7 @@ function PromptSearchItem({ item }: { item: Extract<CreateAgentItem, { role: "to
                         </div>
                         {row.prompt ? <p className="mt-0.5 line-clamp-2 break-words text-xs leading-5 text-muted-foreground">{row.prompt}</p> : null}
                     </li>)}
-                    {result.items.length > 5 ? <li className="px-1 text-[11px] text-muted-foreground">还有 {result.items.length - 5} 条结果没有展开</li> : null}
+                    {result.items.length > 5 ? <li className="px-1 text-[11px] text-muted-foreground">{"还有"} {result.items.length - 5} {"条结果没有展开"}</li> : null}
                 </ul> : <p className="text-xs text-muted-foreground">{result ? "没有找到匹配的提示词。" : item.status === "running" ? "正在搜索…" : item.output ? "结果较长，请查看 Agent 的整理内容。" : "这次搜索没有返回结果。"}</p>}
             </ToolContent>
         </Tool>
@@ -232,7 +232,7 @@ function UsageSummary({ usage, contextTokens, contextWindow }: { usage: ReturnTy
     return (
         <UsageStatsRow className="border-t pt-3" stats={{ ...usage, cacheRate: usage.cacheHitRate }}>
             {contextTokens === undefined ? null : (
-                <span title={contextWindow ? `上下文上限 ${numberFormat.format(contextWindow)} Token，达到 80% 自动压缩` : "未设置模型上下文上限"} aria-label="上下文" className="inline-flex items-center gap-1">
+                <span title={contextWindow ? `上下文上限 ${numberFormat.format(contextWindow)} Token，达到 80% 自动压缩` : "未设置模型上下文上限"} aria-label={"上下文"} className="inline-flex items-center gap-1">
                     <Gauge className="size-3" aria-hidden="true" />{contextWindow ? `${(contextTokens / contextWindow * 100).toFixed(1)}%` : numberFormat.format(contextTokens)}
                 </span>
             )}

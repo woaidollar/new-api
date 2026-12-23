@@ -12,7 +12,7 @@ export function CanvasMenuContent({ target, items: defaults, title, onClose }: {
     return <>
         {title ? <div className="mb-1 flex min-h-8 items-center justify-between pl-2.5 pr-1">
             <span className="text-xs font-medium" style={{ color: theme.node.muted }}>{title}</span>
-            <button type="button" className="grid size-7 place-items-center rounded-md opacity-55 transition-all duration-150 hover:bg-black/5 hover:opacity-100 active:scale-95 dark:hover:bg-white/10" onClick={onClose} aria-label="关闭"><X className="size-4" /></button>
+            <button type="button" className="grid size-7 place-items-center rounded-md opacity-55 transition-all duration-150 hover:bg-black/5 hover:opacity-100 active:scale-95 dark:hover:bg-white/10" onClick={onClose} aria-label={"关闭"}><X className="size-4" /></button>
         </div> : null}
         <LayoutGroup id={`canvas-menu-${menuId}`}>
             <div className="grid min-w-0 grid-cols-1 gap-0.5" onMouseLeave={() => setHoveredId(null)}>
@@ -20,7 +20,7 @@ export function CanvasMenuContent({ target, items: defaults, title, onClose }: {
                     key={item.id}
                     type="button"
                     disabled={item.disabled}
-                    title={item.tooltip}
+                    title={item.tooltip ? item.tooltip : undefined}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.16, delay: Math.min(index * 0.018, 0.12), ease: MOTION_EASE }}

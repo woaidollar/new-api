@@ -44,7 +44,7 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
                             trigger.current.focus({ preventScroll: true });
                         }
                     }}>
-                    <Dialog.Close aria-label="关闭" className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
+                    <Dialog.Close aria-label={"关闭"} className="absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded text-current/50 transition hover:bg-muted hover:text-current">
                         <X aria-hidden className="size-5" />
                     </Dialog.Close>
                     <Dialog.Title className="mb-2 pr-8 text-base font-semibold leading-6">{prompt.title}</Dialog.Title>
@@ -59,7 +59,7 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
                                 ))}
                             </div>}
                         </div>
-                        <div ref={restoreScroll} onScroll={(event) => { scrollTop.current = event.currentTarget.scrollTop; }} role="region" aria-label="提示词内容" tabIndex={0}
+                        <div ref={restoreScroll} onScroll={(event) => { scrollTop.current = event.currentTarget.scrollTop; }} role="region" aria-label={"提示词内容"} tabIndex={0}
                             className="min-h-0 min-w-0 flex-1 overflow-y-auto border-y border-stone-200 py-4 pr-2 dark:border-stone-800">
                             <div className="flex flex-wrap gap-1.5">
                                 {prompt.tags.map((tag) => <span key={tag} className="prompt-detail-tag">{tag}</span>)}
@@ -74,8 +74,8 @@ export function PromptDetailDialog({ prompt: selected, onClose, onCopy, onSaveAs
                             </div>}
                         </div>
                         <div className="flex shrink-0 flex-wrap gap-2 pt-4">
-                            <Button size="sm" type="button" onClick={() => onCopy(prompt.prompt)}><Copy className="size-4" />复制提示词</Button>
-                            {onSaveAsset && <Button type="button" size="sm" variant="outline" onClick={() => onSaveAsset(prompt)}><FolderPlus className="size-4" />加入我的资产</Button>}
+                            <Button size="sm" type="button" onClick={() => onCopy(prompt.prompt)}><Copy className="size-4" />{"复制提示词"}</Button>
+                            {onSaveAsset && <Button type="button" size="sm" variant="outline" onClick={() => onSaveAsset(prompt)}><FolderPlus className="size-4" />{"加入我的资产"}</Button>}
                         </div>
                     </div>
                 </Dialog.Content>

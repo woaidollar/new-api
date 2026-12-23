@@ -636,3 +636,53 @@
 [data-slot="alert-dialog-content"] {
     z-index: 1100;
 }
+
+/* The embedded workbench keeps its original size behind viewport dialogs. */
+html[data-newapi-dialog-open] #root .h-dvh {
+    height: 100%;
+}
+
+/* Match the site's dark surface in the embedded canvas editor. */
+html.dark[data-newapi-embedded] {
+    --canvas-canvas-background: var(--background);
+}
+
+html[data-newapi-embedded] [data-newapi-config-overlay] {
+    background: transparent;
+    box-shadow: none;
+}
+html[data-newapi-embedded] [data-newapi-config-overlay] .workbench-dialog {
+    background: var(--popover);
+    color: var(--popover-foreground);
+}
+
+html[data-newapi-embedded] [data-slot="dialog-overlay"],
+html[data-newapi-embedded] [data-slot="alert-dialog-overlay"] {
+    background: transparent;
+}
+html[data-newapi-embedded] [data-slot="dialog-content"],
+html[data-newapi-embedded] [data-slot="alert-dialog-content"] {
+    background: var(--popover);
+    color: var(--popover-foreground);
+}
+html[data-newapi-embedded] [data-newapi-config-overlay] .workbench-dialog {
+    border: 1px solid color-mix(in srgb, var(--popover-foreground) 10%, transparent);
+}
+
+/* The workbench is above the host backdrop while the frame is in the top
+   layer. Apply the same blur to its background; dialog portals stay sharp. */
+html[data-newapi-dialog-open] #root {
+    filter: blur(4px) brightness(0.9);
+    clip-path: inset(0);
+}
+
+html.dark[data-newapi-embedded] [data-newapi-config-overlay] .workbench-dialog {
+    --workbench-elevated-panel: var(--popover);
+    --workbench-elevated-text: var(--popover-foreground);
+}
+html.dark[data-newapi-embedded] [data-newapi-config-overlay] .generation-workspace-controls {
+    --generation-control: color-mix(in srgb, var(--input) 30%, var(--popover));
+    --generation-border: var(--input);
+    --generation-input-hover: var(--border);
+    --generation-input-focus: var(--primary);
+}

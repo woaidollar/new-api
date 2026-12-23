@@ -17,7 +17,7 @@ export function CanvasSegments<T extends string | number>({ label, value, option
                         ) : null}
                     </AnimatePresence>
                     {active ? <motion.span layoutId={`canvas-segment-${name}`} transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded bg-(--workbench-elevated-panel) shadow-sm" /> : null}
-                    <span className={`relative z-10 flex items-center justify-center rounded transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-(--workbench-button-focus) peer-disabled:opacity-40 ${compact ? "min-h-5 px-1.5 text-xs" : "min-h-7 px-2 text-sm"}`}>{option.label}</span>
+                    <span className={`relative z-10 flex items-center justify-center rounded transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-(--workbench-button-focus) peer-disabled:opacity-40 ${compact ? "min-h-5 px-1.5 text-xs" : "min-h-7 px-2 text-sm"}`}>{typeof option.label === "string" ? option.label : option.label}</span>
                 </label>;
             })}
         </div>

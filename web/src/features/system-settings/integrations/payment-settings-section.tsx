@@ -210,12 +210,66 @@ type PaymentComplianceDefaults = {
 }
 
 type PaymentSettingsSectionProps = {
+  referralPercent?: number
   defaultValues: PaymentBaseFormValues
   waffoDefaultValues: WaffoSettingsValues
   waffoPancakeDefaultValues: WaffoPancakeSettingsValues
   waffoPancakeProvisionedStoreID?: string
   waffoPancakeProvisionedProductID?: string
   complianceDefaults: PaymentComplianceDefaults
+}
+
+function ReferralPercentSetting({ value }: { value: number }) {
+  const { t } = useTranslation()
+  const [input, setInput] = React.useState(String(value))
+  const update = useUpdateOption()
+  const percent = Number(input)
+  const valid =
+    input.trim() !== '' &&
+    Number.isFinite(percent) &&
+    percent >= 0 &&
+    percent <= 100
+  return (
+    <div className='space-y-2'>
+      <label
+        className='text-sm font-medium'
+        htmlFor='referral-recharge-percent'
+      >
+        {t('Referral recharge percentage')}
+      </label>
+      <div className='flex items-center gap-2'>
+        <Input
+          id='referral-recharge-percent'
+          type='number'
+          min={0}
+          max={100}
+          step='0.01'
+          className='max-w-40'
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+        />
+        <span>%</span>
+        <Button
+          type='button'
+          size='sm'
+          disabled={!valid || percent === value || update.isPending}
+          onClick={() =>
+            update.mutate({
+              key: 'payment_setting.referral_recharge_percent',
+              value: percent,
+            })
+          }
+        >
+          {t('Save')}
+        </Button>
+      </div>
+      <p className='text-muted-foreground text-xs'>
+        {t(
+          'Referral rewards are calculated from credited top-up quota. Set to 0 to disable.'
+        )}
+      </p>
+    </div>
+  )
 }
 
 function parseWaffoPayMethods(value: string): PayMethod[] {
@@ -228,6 +282,7 @@ function parseWaffoPayMethods(value: string): PayMethod[] {
 }
 
 export function PaymentSettingsSection({
+  referralPercent,
   defaultValues,
   waffoDefaultValues,
   waffoPancakeDefaultValues,
@@ -937,6 +992,10 @@ export function PaymentSettingsSection({
 
             <TabsContent value='general' className={paymentTabContentClassName}>
               <div className='space-y-4'>
+                <ReferralPercentSetting
+                  key={referralPercent ?? 0}
+                  value={referralPercent ?? 0}
+                />
                 <div>
                   <h3 className='text-lg font-medium'>
                     {t('General Settings')}

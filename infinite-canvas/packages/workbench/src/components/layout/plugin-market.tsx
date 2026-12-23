@@ -29,7 +29,7 @@ export function PluginMarket() {
     };
     return <div className="space-y-3">
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        {!index && !error ? <div role="status" aria-label="正在加载插件列表" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
+        {!index && !error ? <div role="status" aria-label={"正在加载插件列表"} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
             {Array.from({ length: 4 }, (_, item) => <div key={item} className="flex min-w-0 flex-col gap-3 rounded-xl border border-current/10 p-5">
                 <div className="flex items-center gap-3">
                     <Skeleton className="size-11 shrink-0 rounded-lg" />
@@ -61,7 +61,7 @@ export function PluginMarket() {
                         <div className="mt-auto flex justify-end">
                             {latest
                                 ? <Button size="sm" variant={current ? "outline" : "default"} disabled={Boolean(busy) || current === latest} onClick={() => void install(entry.name)}>{busy === entry.name ? "正在安装…" : current === latest ? "已安装" : current ? "更新" : "安装"}</Button>
-                                : <span className="text-xs opacity-50">暂不支持当前版本</span>}
+                                : <span className="text-xs opacity-50">{"暂不支持当前版本"}</span>}
                         </div>
                     </SpotlightCard>
                 </AnimatedContent>;

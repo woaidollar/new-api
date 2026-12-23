@@ -29,6 +29,7 @@ export function UserStatusActions({ showConfig = true, variant = "default", regi
     const binding = usePluginViewScope(`application-actions:${viewId}:${region}`, undefined, canvasScope?.signal);
     usePluginStore((state) => state.revision);
     const theme = useThemeStore((state) => state.theme);
+    useThemeStore((state) => state.hostTheme);
     const style = variant === "canvas" ? { color: canvasThemes[theme].node.text } : undefined;
     const actions = binding ? resolveApplicationActions({ variant, region, showConfig, canvasScope }, binding) : [];
 

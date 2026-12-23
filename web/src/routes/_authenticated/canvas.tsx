@@ -19,22 +19,13 @@ For commercial licensing, please contact support@quantumnous.com
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { SiteCanvasFrame } from '@/components/layout/components/site-canvas-frame'
+
 export const Route = createFileRoute('/_authenticated/canvas')({
   component: CanvasPage,
 })
 
 function CanvasPage() {
   const { t } = useTranslation()
-  return (
-    <iframe
-      src='https://img.faxiaoli.com'
-      title={t('Infinite Canvas')}
-      // The fixed cross-origin app needs scripts and its own origin for login/storage.
-      // eslint-disable-next-line react/iframe-missing-sandbox
-      sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-downloads'
-      className='h-full min-h-0 w-full flex-1 border-0'
-      allow='clipboard-write; fullscreen'
-      referrerPolicy='no-referrer'
-    />
-  )
+  return <SiteCanvasFrame path='/infinite-canvas/canvas' title={t('Infinite Canvas')} />
 }

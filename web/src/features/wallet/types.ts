@@ -238,6 +238,8 @@ export interface UserWalletData {
   aff_quota: number
   /** Total affiliate quota earned (historical) */
   aff_history_quota: number
+  /** Current effective recharge cashback percentage */
+  referral_recharge_percent?: number
   /** Number of successful affiliate invites */
   aff_count: number
   /** User group */

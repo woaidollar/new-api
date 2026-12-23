@@ -28,9 +28,9 @@ function CanvasZoomScale({ ctx, canvas, theme, setZoom }: PluginMenuItemContentP
                 className="w-24"
                 style={{ accentColor: theme.node.activeStroke }}
                 onChange={(event) => { try { setZoom(Number(event.target.value) / 100); } catch (error) { failed(error); } }}
-                aria-label="放大/缩小画布"
+                aria-label={"放大/缩小画布"}
             /></TooltipTrigger>
-            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>放大/缩小画布</TooltipContent>
+            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>{"放大/缩小画布"}</TooltipContent>
         </Tooltip>
         <span className="w-10 text-right text-xs tabular-nums" style={{ color: theme.node.muted }}>{Math.round(scale * 100)}%</span>
     </>;
