@@ -16,12 +16,33 @@ export function GatewayBackdrop(props: {
     let visible = true
     let width = 0
     let height = 0
+    let angles = new Float32Array(0)
+    let attenuation = new Float32Array(0)
     let phase = 0
     let needsPaint = true
     const observer = new ResizeObserver(([entry]) => {
+      const columns = Math.ceil(entry.contentRect.width / 6)
+      const rows = Math.ceil(entry.contentRect.height / 11.5)
+      if (columns === width && rows === height) return
+      width = columns
+      height = rows
       needsPaint = true
-      width = Math.ceil(entry.contentRect.width / 6)
-      height = Math.ceil(entry.contentRect.height / 11.5)
+      // Only the phase changes between frames. Rebuild the spiral on resize.
+      angles = new Float32Array(width * height)
+      attenuation = new Float32Array(width * height)
+      for (let y = 0; y < height; y++) {
+        const dy = (y / height - 0.52) * 2.4 * (height / width) * 1.92
+        for (let x = 0; x < width; x++) {
+          const dx = (x / width - 0.66) * 2.4
+          const rx = dx * 0.929 + dy * 0.371
+          const ry = (-dx * 0.371 + dy * 0.929) * 2.1
+          const radius = Math.hypot(rx, ry)
+          const index = y * width + x
+          angles[index] =
+            2 * (Math.atan2(ry, rx) - 2.4 * Math.log(radius + 0.08))
+          attenuation[index] = Math.exp(-radius * 1.3)
+        }
+      }
     })
     observer.observe(element)
     const visibility = new IntersectionObserver(([entry]) => {
@@ -44,16 +65,10 @@ export function GatewayBackdrop(props: {
         for (let y = 0; y < height; y++) {
           let row = ''
           for (let x = 0; x < width; x++) {
-            const dx = (x / width - 0.66) * 2.4
-            const dy = (y / height - 0.52) * 2.4 * (height / width) * 1.92
-            const rx = dx * 0.929 + dy * 0.371
-            const ry = (-dx * 0.371 + dy * 0.929) * 2.1
-            const radius = Math.hypot(rx, ry)
-            const wave = Math.cos(
-              2 * (Math.atan2(ry, rx) - 2.4 * Math.log(radius + 0.08)) - phase
-            )
+            const index = y * width + x
+            const wave = Math.cos(angles[index] - phase)
             const density =
-              (Math.max(wave, 0) ** 5 * 1.5 + 0.18) * Math.exp(-radius * 1.3)
+              (Math.max(wave, 0) ** 5 * 1.5 + 0.18) * attenuation[index]
             row +=
               chars[
                 Math.min(chars.length - 1, Math.floor(density * chars.length))

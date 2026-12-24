@@ -131,7 +131,7 @@ test('guest sees clearly labeled simulated usage at site prices and never reques
   expect(screen.getByText('65')).toBeInTheDocument()
   expect(screen.getByText('1.2M')).toBeInTheDocument()
   expect(
-    screen.getByText(/Simulated usage at current site prices/)
+    screen.getByText(/Simulated usage calculated at current site prices/)
   ).toBeInTheDocument()
   expect(request.mock.calls.some(([url]) => url === '/api/data/self')).toBe(
     false

@@ -4,7 +4,7 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
 import { HomeShowcase } from '../components/home-showcase'
@@ -87,13 +87,11 @@ it('keeps public model examples, group pricing and interactive demo controls in 
     '#home-analytics',
   ])
   const search = screen.getByRole('textbox', { name: 'Search models' })
-  fireEvent.change(search, { target: { value: 'DeepSeek' } })
-  expect(screen.queryByRole('button', { name: 'gpt-5.5' })).toBeNull()
-  fireEvent.click(screen.getByRole('button', { name: 'deepseek-v4-pro' }))
-  expect(search).toHaveValue('deepseek-v4-pro')
-  expect(document.querySelector('.sample-request')).toHaveTextContent(
-    'deepseek-v4-pro'
-  )
+  fireEvent.change(search, { target: { value: 'GaM' } })
+  expect(screen.queryByRole('button', { name: 'alpha' })).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'gamma' }))
+  expect(search).toHaveValue('gamma')
+  expect(document.querySelector('.sample-request')).toHaveTextContent('gamma')
   expect(await screen.findByTestId('chart')).toHaveTextContent('bar')
   fireEvent.click(screen.getByRole('button', { name: 'Area Chart' }))
   expect(screen.getByTestId('chart')).toHaveTextContent('area')
@@ -103,6 +101,46 @@ it('keeps public model examples, group pricing and interactive demo controls in 
   expect(requests.textContent).not.toBe(previous)
   fireEvent.click(requests)
   expect(requests).toHaveAttribute('aria-pressed', 'true')
+})
+
+it('defers the usage chart until its panel approaches the viewport', async () => {
+  const observers = new Map<Element, IntersectionObserverCallback>()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(private callback: IntersectionObserverCallback) {}
+      observe(target: Element) {
+        observers.set(target, this.callback)
+      }
+      unobserve(target: Element) {
+        observers.delete(target)
+      }
+      disconnect() {}
+    }
+  )
+  try {
+    const router = createRouter({
+      routeTree: createRootRoute({ component: HomeShowcase }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+    render(<RouterProvider router={router} />)
+    const panel = (await screen.findByText('Demo data')).closest(
+      '.showcase-window'
+    )
+    if (!panel) throw new Error('Missing chart panel')
+    const enter = observers.get(panel)
+    if (!enter) throw new Error('Missing chart observer')
+    expect(screen.queryByTestId('chart')).toBeNull()
+    act(() => {
+      enter(
+        [{ target: panel, isIntersecting: true } as IntersectionObserverEntry],
+        {} as IntersectionObserver
+      )
+    })
+    expect(await screen.findByTestId('chart')).toBeVisible()
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 it.each([

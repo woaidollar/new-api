@@ -27,7 +27,9 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
   const { t } = useTranslation()
   const heroRef = useRef<HTMLElement>(null)
   const showcaseRef = useRef<HTMLDivElement>(null)
-  const [showcaseReady, setShowcaseReady] = useState(false)
+  const [showcaseReady, setShowcaseReady] = useState(() =>
+    ['#home-models', '#home-analytics'].includes(window.location.hash)
+  )
   useEffect(() => {
     const hero = heroRef.current
     if (!hero) return
@@ -49,7 +51,8 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
           observer.disconnect()
         }
       },
-      { rootMargin: '1400px 0px' }
+      // The hero is at least one viewport tall. Ignore edge contact on first paint.
+      { rootMargin: '0px 0px -1px' }
     )
     observer.observe(section)
     return () => observer.disconnect()
@@ -93,6 +96,29 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
     () => selectQuickstartModel(models, pricing.modelOrder),
     [models, pricing.modelOrder]
   )
+  const activeVendors = useMemo(() => {
+    const vendorIds = new Set(models.map((model) => model.vendor_id))
+    return pricing.vendors.filter((vendor) => vendorIds.has(vendor.id))
+  }, [pricing.vendors, models])
+  const featuredVendors = useMemo(() => {
+    const priority = [
+      'openai',
+      'anthropic',
+      'xai',
+      'deepseek',
+      'google',
+      'zhipu',
+      'moonshot',
+      'meta',
+    ]
+    const rank = (name: string) => {
+      const index = priority.indexOf(name.toLowerCase())
+      return index < 0 ? priority.length : index
+    }
+    return [...activeVendors]
+      .sort((a, b) => rank(a.name) - rank(b.name))
+      .slice(0, 7)
+  }, [activeVendors])
   const supportedVendors = useMemo(() => {
     const excluded = new Set([
       '智谱',
@@ -121,12 +147,8 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
       即梦: 'jimeng',
       字节跳动: 'zijietiaodong',
     }
-    return pricing.vendors
-      .filter(
-        (vendor) =>
-          !excluded.has(vendor.name.trim().toLowerCase()) &&
-          models.some((model) => model.vendor_id === vendor.id)
-      )
+    return activeVendors
+      .filter((vendor) => !excluded.has(vendor.name.trim().toLowerCase()))
       .sort((a, b) =>
         (alphabeticNames[a.name.trim()] ?? a.name.trim()).localeCompare(
           alphabeticNames[b.name.trim()] ?? b.name.trim(),
@@ -134,7 +156,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
           { sensitivity: 'base' }
         )
       )
-  }, [pricing.vendors, models])
+  }, [activeVendors])
   const ticker = useMemo(() => {
     const vendors = ['anthropic', 'google', 'openai', 'xai', 'meta', 'deepseek']
     const byVendor = vendors.map((vendor) =>
@@ -195,7 +217,11 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
               <Button
                 className='gateway-primary'
                 render={props.isAuthenticated ? <Link to='/keys' /> : undefined}
-                onClick={props.isAuthenticated ? undefined : () => openAuthDialog('/keys')}
+                onClick={
+                  props.isAuthenticated
+                    ? undefined
+                    : () => openAuthDialog('/keys')
+                }
               >
                 {t('Get an API key')}
               </Button>
@@ -208,34 +234,12 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
               </Button>
             </div>
             <div className='gateway-brands'>
-              {pricing.vendors
-                .filter((vendor) =>
-                  models.some((model) => model.vendor_id === vendor.id)
-                )
-                .sort((a, b) => {
-                  const priority = [
-                    'openai',
-                    'anthropic',
-                    'xai',
-                    'deepseek',
-                    'google',
-                    'zhipu',
-                    'moonshot',
-                    'meta',
-                  ]
-                  const rank = (name: string) => {
-                    const n = priority.indexOf(name.toLowerCase())
-                    return n < 0 ? priority.length : n
-                  }
-                  return rank(a.name) - rank(b.name)
-                })
-                .slice(0, 7)
-                .map((vendor) => (
-                  <span key={vendor.id}>
-                    {vendor.icon && getLobeIcon(vendor.icon, 17)}
-                    {vendor.name}
-                  </span>
-                ))}
+              {featuredVendors.map((vendor) => (
+                <span key={vendor.id}>
+                  {vendor.icon && getLobeIcon(vendor.icon, 17)}
+                  {vendor.name}
+                </span>
+              ))}
             </div>
             <div className='gateway-benefits'>
               <div>

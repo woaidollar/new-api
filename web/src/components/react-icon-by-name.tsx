@@ -48,7 +48,9 @@ const ICON_PACK_LOADERS = {
     import('react-icons/lia').then((module) => module as IconPackModule),
   lu: () => import('react-icons/lu').then((module) => module as IconPackModule),
   md: () => import('react-icons/md').then((module) => module as IconPackModule),
-  pi: () => import('react-icons/pi').then((module) => module as IconPackModule),
+  // Keep the namespace lookup separate so static navigation icons can be tree-shaken.
+  pi: () =>
+    import('react-icons/pi?full').then((module) => module as IconPackModule),
   ri: () => import('react-icons/ri').then((module) => module as IconPackModule),
   rx: () => import('react-icons/rx').then((module) => module as IconPackModule),
   si: () => import('react-icons/si').then((module) => module as IconPackModule),

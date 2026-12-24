@@ -1,4 +1,4 @@
-import { animate, useReducedMotion } from 'motion/react'
+import { animate, useInView, useReducedMotion } from 'motion/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -82,6 +82,11 @@ function useDemoCountUp() {
 
 export function HomeUsageDemo() {
   const { section, panel, progress, duration } = useDemoCountUp()
+  const chartReady = useInView(panel, {
+    once: true,
+    margin: '600px 0px',
+    initial: typeof IntersectionObserver === 'undefined',
+  })
   const { t, i18n } = useTranslation()
   const locale = toIntlLocale(i18n.resolvedLanguage || i18n.language)
   const [period, setPeriod] = useState<'hour' | 'day'>('hour')
@@ -152,6 +157,7 @@ export function HomeUsageDemo() {
         </div>
         <div className='showcase-dashboard'>
           <UsagePanel
+            loading={!chartReady}
             data={data}
             ranking={ranking}
             preferences={preferences}
