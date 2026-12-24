@@ -17,20 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { createFileRoute } from '@tanstack/react-router'
-import { useTranslation } from 'react-i18next'
-
-import { SiteCanvasFrame } from '@/components/layout/components/site-canvas-frame'
 
 export const Route = createFileRoute('/_authenticated/asset-center')({
-  component: AssetCenterPage,
+  staticData: { canvasPage: 'prompts' },
 })
-
-function AssetCenterPage() {
-  const { t } = useTranslation()
-  return (
-    <SiteCanvasFrame
-      path='/infinite-canvas/prompts'
-      title={t('Prompt Library')}
-    />
-  )
-}

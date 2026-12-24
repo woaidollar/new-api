@@ -1,3 +1,4 @@
+import { useRouterState } from '@tanstack/react-router'
 import {
   useCallback,
   useEffect,
@@ -8,36 +9,62 @@ import {
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { AnimatedOutlet } from '@/components/page-transition'
 import { useTheme } from '@/context/theme-provider'
 
-type SiteCanvasFrameProps = {
-  path:
-    | '/infinite-canvas/create'
-    | '/infinite-canvas/canvas'
-    | '/infinite-canvas/prompts'
-  title: string
+type CanvasPage = 'create' | 'canvas' | 'prompts'
+
+declare module '@tanstack/react-router' {
+  interface StaticDataRouteOption {
+    canvasPage?: CanvasPage
+  }
 }
 
-export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
-  const { resolvedTheme } = useTheme()
-  const { i18n } = useTranslation()
-  const language = i18n.resolvedLanguage || i18n.language || 'en'
-  const [initialLanguage] = useState(language)
-  const frame = useRef<HTMLIFrameElement>(null)
-  const [initialTheme] = useState(resolvedTheme)
-  const [initialProject] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get('project')
-    return path === '/infinite-canvas/canvas' && id && /^[\w-]{1,128}$/.test(id)
-      ? id
-      : null
+// Keep the iframe outside the route-keyed transition while switching workspace tabs.
+export function WorkspaceOutlet() {
+  const page = useRouterState({
+    select: (state) => state.matches.at(-1)?.staticData.canvasPage,
   })
-  const [initialSession] = useState(() => {
-    const id = new URLSearchParams(window.location.search).get('session')
-    return path === '/infinite-canvas/create' && id && id.length <= 256
-      ? id
-      : null
+  return page ? <SiteCanvasFrame page={page} /> : <AnimatedOutlet />
+}
+
+function SiteCanvasFrame({ page }: { page: CanvasPage }) {
+  const { resolvedTheme } = useTheme()
+  const { i18n, t } = useTranslation()
+  const language = i18n.resolvedLanguage || i18n.language || 'en'
+  const title = {
+    create: t('Creative Studio'),
+    canvas: t('Infinite Canvas'),
+    prompts: t('Prompt Library'),
+  }[page]
+  const search = useRouterState({ select: (state) => state.location.searchStr })
+  const frame = useRef<HTMLIFrameElement>(null)
+  const [src] = useState(() => {
+    const params = new URLSearchParams(search)
+    const project = params.get('project')
+    const session = params.get('session')
+    const query = new URLSearchParams({
+      hostTheme: resolvedTheme,
+      hostLanguage: language,
+    })
+    if (page === 'create' && session && session.length <= 256) {
+      query.set('session', session)
+    }
+    const suffix =
+      page === 'canvas' && project && /^[\w-]{1,128}$/.test(project)
+        ? `/${project}`
+        : ''
+    return `/infinite-canvas/${page}${suffix}?${query}`
   })
   const [dialogOpen, setDialogOpen] = useState(false)
+
+  useLayoutEffect(() => {
+    // The same-origin child reads the latest URL, including back/forward changes.
+    frame.current?.contentWindow?.postMessage(
+      { type: 'newapi:canvas-navigate' },
+      window.location.origin
+    )
+  }, [page, search])
 
   useLayoutEffect(() => {
     const receive = (event: MessageEvent) => {
@@ -45,7 +72,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         event.origin === window.location.origin &&
         event.source === frame.current?.contentWindow &&
         event.data?.type === 'newapi:canvas-session' &&
-        path === '/infinite-canvas/create'
+        page === 'create'
       ) {
         const id = event.data.id
         if (
@@ -67,7 +94,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         event.origin === window.location.origin &&
         event.source === frame.current?.contentWindow &&
         event.data?.type === 'newapi:canvas-project' &&
-        path === '/infinite-canvas/canvas'
+        page === 'canvas'
       ) {
         const id = event.data.id
         if (
@@ -96,7 +123,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
     }
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
-  }, [path])
+  }, [page])
 
   useLayoutEffect(() => {
     const element = frame.current
@@ -171,13 +198,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
       <iframe
         ref={frame}
         data-newapi-canvas-frame
-        src={`${path}${initialProject ? `/${initialProject}` : ''}?${new URLSearchParams(
-          {
-            hostTheme: initialTheme,
-            hostLanguage: initialLanguage,
-            ...(initialSession ? { session: initialSession } : {}),
-          }
-        )}`}
+        src={src}
         title={title}
         // eslint-disable-next-line react/iframe-missing-sandbox
         sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-downloads'

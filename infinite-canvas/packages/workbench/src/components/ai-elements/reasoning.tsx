@@ -20,7 +20,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Streamdown } from "streamdown";
+import { Streamdown } from "./streamdown";
 
 import { Shimmer } from "./shimmer";
 

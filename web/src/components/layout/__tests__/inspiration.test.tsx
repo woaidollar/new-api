@@ -1,8 +1,23 @@
-import { fireEvent, render, renderHook, screen } from '@testing-library/react'
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterContextProvider,
+} from '@tanstack/react-router'
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 
+import { WorkspaceOutlet } from '@/components/layout/components/site-canvas-frame'
 import { useSidebarData } from '@/hooks/use-sidebar-data'
 import { Route as AssetCenterRoute } from '@/routes/_authenticated/asset-center'
+import { Route as CanvasRoute } from '@/routes/_authenticated/canvas'
 import { Route } from '@/routes/_authenticated/inspiration'
 
 const themeState = vi.hoisted(() => ({ value: 'light', language: 'en' }))
@@ -21,6 +36,36 @@ vi.mock('react-i18next', () => ({
     },
   }),
 }))
+
+async function workspace(initial = '/inspiration') {
+  const root = createRootRoute()
+  const routeTree = root.addChildren([
+    createRoute({
+      getParentRoute: () => root,
+      path: '/inspiration',
+      staticData: Route.options.staticData,
+    }),
+    createRoute({
+      getParentRoute: () => root,
+      path: '/canvas',
+      staticData: CanvasRoute.options.staticData,
+    }),
+    createRoute({
+      getParentRoute: () => root,
+      path: '/asset-center',
+      staticData: AssetCenterRoute.options.staticData,
+    }),
+  ])
+  const history = createMemoryHistory({ initialEntries: [initial] })
+  const router = createRouter({ routeTree, history })
+  await router.load()
+  const Page = () => (
+    <RouterContextProvider router={router}>
+      <WorkspaceOutlet />
+    </RouterContextProvider>
+  )
+  return { Page, router }
+}
 
 it('links the online workspace to the inspiration page', () => {
   const { result } = renderHook(() => useSidebarData())
@@ -42,9 +87,8 @@ it('links the online workspace to the inspiration page', () => {
   )
 })
 
-it('embeds the canvas creation page on the same origin', () => {
-  const Page = Route.options.component
-  if (!Page) throw new Error('Inspiration page is missing')
+it('embeds the canvas creation page on the same origin', async () => {
+  const { Page } = await workspace()
   render(<Page />)
   expect(screen.getByTitle('Creative Studio')).toHaveAttribute(
     'src',
@@ -52,9 +96,8 @@ it('embeds the canvas creation page on the same origin', () => {
   )
 })
 
-it('embeds the asset center in the online workspace', () => {
-  const Page = AssetCenterRoute.options.component
-  if (!Page) throw new Error('Asset center page is missing')
+it('embeds the asset center in the online workspace', async () => {
+  const { Page } = await workspace('/asset-center')
   render(<Page />)
   expect(screen.getByTitle('Prompt Library')).toHaveAttribute(
     'src',
@@ -62,9 +105,8 @@ it('embeds the asset center in the online workspace', () => {
   )
 })
 
-it('sends theme changes to the existing iframe without reloading it', () => {
-  const Page = Route.options.component
-  if (!Page) throw new Error('Inspiration page is missing')
+it('sends theme changes to the existing iframe without reloading it', async () => {
+  const { Page } = await workspace()
   themeState.value = 'light'
   const { rerender } = render(<Page />)
   const frame = screen.getByTitle('Creative Studio') as HTMLIFrameElement
@@ -90,9 +132,8 @@ it('sends theme changes to the existing iframe without reloading it', () => {
   themeState.value = 'light'
 })
 
-it('expands the iframe for dialogs only when the message comes from that frame', () => {
-  const Page = Route.options.component
-  if (!Page) throw new Error('Inspiration page is missing')
+it('expands the iframe for dialogs only when the message comes from that frame', async () => {
+  const { Page } = await workspace()
   render(<Page />)
   const frame = screen.getByTitle('Creative Studio') as HTMLIFrameElement
   const data = { type: 'newapi:canvas-dialog', open: true }
@@ -125,9 +166,8 @@ it('expands the iframe for dialogs only when the message comes from that frame',
   expect(frame).not.toHaveClass('fixed')
 })
 
-it('sends language changes without reloading the canvas iframe', () => {
-  const Page = Route.options.component
-  if (!Page) throw new Error('Inspiration page is missing')
+it('sends language changes without reloading the canvas iframe', async () => {
+  const { Page } = await workspace()
   themeState.language = 'zhTW'
   const { rerender } = render(<Page />)
   const frame = screen.getByTitle('Creative Studio') as HTMLIFrameElement
@@ -146,4 +186,41 @@ it('sends language changes without reloading the canvas iframe', () => {
   )
   postMessage.mockRestore()
   themeState.language = 'en'
+})
+
+it('reuses the workspace iframe for navigation and browser history', async () => {
+  const { Page, router } = await workspace('/canvas?project=abc-12')
+  render(<Page />)
+  const frame = screen.getByTitle('Infinite Canvas') as HTMLIFrameElement
+  const src = '/infinite-canvas/canvas/abc-12?hostTheme=light&hostLanguage=en'
+  expect(frame).toHaveAttribute('src', src)
+  const target = frame.contentWindow
+  if (!target) throw new Error('Iframe window is missing')
+  const post = vi.spyOn(target, 'postMessage')
+  async function changeRoute(change: () => void, title: string) {
+    post.mockClear()
+    await act(async () => {
+      change()
+      await router.load()
+    })
+    expect(screen.getByTitle(title)).toBe(frame)
+    expect(frame.contentWindow).toBe(target)
+    expect(frame).toHaveAttribute('src', src)
+    expect(post).toHaveBeenCalledWith(
+      { type: 'newapi:canvas-navigate' },
+      window.location.origin
+    )
+  }
+  await changeRoute(() => router.history.push('/canvas'), 'Infinite Canvas')
+  await changeRoute(
+    () => router.history.push('/asset-center'),
+    'Prompt Library'
+  )
+  await changeRoute(
+    () => router.history.push('/inspiration?session=42'),
+    'Creative Studio'
+  )
+  await changeRoute(() => router.history.back(), 'Prompt Library')
+  await changeRoute(() => router.history.forward(), 'Creative Studio')
+  post.mockRestore()
 })

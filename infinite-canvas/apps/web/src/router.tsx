@@ -1,19 +1,18 @@
+import { LoaderCircle } from "lucide-react";
 import { PluginPageView } from "@infinite-canvas/workbench/components/plugins/plugin-contributions";
 import { createBrowserRouter, Outlet } from "react-router-dom";
 
 import { AnalyticsTracker } from "@/components/layout/analytics-tracker";
 import UserLayout from "@infinite-canvas/workbench/layouts/user-layout";
-import AssetsPage from "@infinite-canvas/workbench/pages/assets";
-import CanvasPage from "@infinite-canvas/workbench/pages/canvas";
-import CanvasProjectPage from "@infinite-canvas/workbench/pages/canvas/project";
-import CreatePage from "@infinite-canvas/workbench/pages/create";
-import CreateHistoryPage from "@infinite-canvas/workbench/pages/create/history";
-import HomePage from "@infinite-canvas/workbench/pages/home";
 import NotFound from "@infinite-canvas/workbench/pages/not-found";
-import PromptsPage from "@infinite-canvas/workbench/pages/prompts";
 
 export const router = createBrowserRouter([
     {
+        hydrateFallbackElement: (
+            <div className="grid h-dvh place-items-center" role="status">
+                <LoaderCircle className="size-5 animate-spin text-muted-foreground" />
+            </div>
+        ),
         element: (
             <UserLayout>
                 <AnalyticsTracker />
@@ -22,13 +21,13 @@ export const router = createBrowserRouter([
         ),
         children: [
             { path: "/extensions/:pageId", element: <PluginPageView /> },
-            { path: "/", element: <HomePage /> },
-            { path: "/create/history", element: <CreateHistoryPage /> },
-            { path: "/create", element: <CreatePage /> },
-            { path: "/assets", element: <AssetsPage /> },
-            { path: "/prompts", element: <PromptsPage /> },
-            { path: "/canvas", element: <CanvasPage /> },
-            { path: "/canvas/:id", element: <CanvasProjectPage /> },
+            { path: "/", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/home")).default }) },
+            { path: "/create/history", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/create/history")).default }) },
+            { path: "/create", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/create")).default }) },
+            { path: "/assets", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/assets")).default }) },
+            { path: "/prompts", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/prompts")).default }) },
+            { path: "/canvas", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/canvas")).default }) },
+            { path: "/canvas/:id", lazy: async () => ({ Component: (await import("@infinite-canvas/workbench/pages/canvas/project")).default }) },
             { path: "*", element: <NotFound /> },
         ],
     },
