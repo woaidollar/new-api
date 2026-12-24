@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { PluginBoundary } from "@workbench/components/plugins/plugin-contributions";
 import { nodes } from "@infinite-canvas/plugin-sdk/builtin";
 import { canvasBinding } from "@workbench/lib/plugins/runtime";
@@ -77,11 +78,16 @@ export const CanvasNode = React.memo(function CanvasNode({
     onSelectReference,
     onContextMenu,
 }: CanvasNodeProps) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     const [hovered, setHovered] = useState(false);
     const registryVersion = useNodeRegistryVersion((state) => state.version);
     const definition = getNodeDefinition(data.type);
+    const defaultTitle = definition?.title;
+    const displayTitle = data.title && data.title !== defaultTitle
+        ? data.title
+        : canvasTranslate(defaultTitle || "未命名节点");
     const pluginContext = useMemo<CanvasNodeContext | null>(() => (pluginHost ? buildNodeContext(pluginHost, data, theme, scale, isSelected) : null), [pluginHost, data, theme, scale, isSelected, registryVersion]);
     const [isEditingTitle, setIsEditingTitle] = useState(false);
     const [titleDraft, setTitleDraft] = useState(data.title || "");
@@ -273,13 +279,13 @@ export const CanvasNode = React.memo(function CanvasNode({
                             type="button"
                             className="block max-w-full truncate border-b border-dashed border-transparent px-0 py-0.5 text-left text-xs font-medium opacity-75 transition hover:border-current hover:opacity-100"
                             style={{ color: theme.node.text }}
-                            title="双击修改节点名称"
+                            title={canvasTranslate("双击修改节点名称")}
                             onDoubleClick={(event) => {
                                 event.stopPropagation();
                                 setIsEditingTitle(true);
                             }}
                         >
-                            {data.title || "未命名节点"}
+                            {displayTitle}
                         </button>
                     )}
                 </div>
@@ -342,7 +348,7 @@ export const CanvasNode = React.memo(function CanvasNode({
 
                 {referenceSelectionState && (referenceSelectionState !== "available" || hovered) ? (
                     <div className="pointer-events-none absolute inset-0 z-[60] grid place-items-center rounded-[inherit]" style={{ background: `color-mix(in srgb, ${theme.canvas.background} ${referenceSelectionState === "target" ? 78 : referenceSelectionState === "disabled" ? 60 : 34}%, transparent)`, boxShadow: referenceSelectionState === "available" ? `inset 0 0 0 2px ${selectionColor}` : undefined }}>
-                        {referenceSelectionState !== "disabled" ? <span className="rounded-lg px-3 py-2 text-sm font-medium shadow-sm" style={{ background: theme.toolbar.panel, color: theme.node.text }}>{(referenceSelectionState === "target" ? "正在添加参考" : "选择")}</span> : null}
+                        {referenceSelectionState !== "disabled" ? <span className="rounded-lg px-3 py-2 text-sm font-medium shadow-sm" style={{ background: theme.toolbar.panel, color: theme.node.text }}>{(referenceSelectionState === "target" ? canvasTranslate("正在添加参考") : canvasTranslate("选择"))}</span> : null}
                     </div>
                 ) : null}
 
@@ -375,12 +381,13 @@ function NodeContent(props: NodeContentRendererProps) {
 }
 
 function MissingPluginContent({ theme, type }: Pick<NodeContentRendererProps, "theme" | "canvas"> & { type: string }) {
+    useCanvasLocale();
     const opening = usePluginStore((state) => Object.values(state.states).some((item) => item.status === "starting"));
     return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center" style={{ color: theme.node.placeholder }}>
             <Puzzle className="size-7 opacity-40" />
-            <span className="text-sm">{opening ? "正在打开节点…" : "缺少插件"}</span>
-            {!opening && <span className="text-[11px] opacity-70">{`节点类型“${type}”的插件未安装或未启用`}</span>}
+            <span className="text-sm">{opening ? canvasTranslate("正在打开节点…") : canvasTranslate("缺少插件")}</span>
+            {!opening && <span className="text-[11px] opacity-70">{canvasTranslate("节点类型“{0}”的插件未安装或未启用",[type])}</span>}
         </div>
     );
 }

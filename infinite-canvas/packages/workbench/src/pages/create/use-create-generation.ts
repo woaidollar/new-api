@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { ModelExecutionError, modelAssetUrl, type ModelAsset } from "@infinite-canvas/shared/model-http";
 import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -154,8 +155,8 @@ export function useCreateGeneration(records: RecordsApi, pageSignal: { current: 
             if (signal.aborted) return;
             if (!log.tasks) {
                 const stored = await readImageLog(log.id).catch(() => null);
-                if (stored?.images.length) toast.success("图片已生成", workbenchMessageOptions.success);
-                else toast.error("图片生成未完成。", workbenchMessageOptions.error);
+                if (stored?.images.length) toast.success(canvasTranslate("图片已生成"), workbenchMessageOptions.success);
+                else toast.error(canvasTranslate("图片生成未完成。"), workbenchMessageOptions.error);
             }
         } finally {
             submittingRecords.delete(log.id);
@@ -220,13 +221,13 @@ export function useCreateGeneration(records: RecordsApi, pageSignal: { current: 
                     width: change.video.width, height: change.video.height, bytes: change.video.bytes, mimeType: change.video.mimeType,
                     title: log.title || "生成视频", source: "创作", metadata: { source: "create-page", prompt: log.prompt, recordId: log.id },
                 }).catch((error) => console.error("[assets] register generated video", error));
-                toast.success("视频已生成", workbenchMessageOptions.success);
+                toast.success(canvasTranslate("视频已生成"), workbenchMessageOptions.success);
             }
             else if (change.status !== "submitted") toast.error(change.error, workbenchMessageOptions.error);
             return true;
         } catch (error) {
             console.error("[create] save video result", error);
-            toast.error("视频生成记录未能保存，请重新打开页面查看。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("视频生成记录未能保存，请重新打开页面查看。"), workbenchMessageOptions.error);
             return false;
         } finally {
             activeVideoLogs.current.delete(log.id);
@@ -296,7 +297,7 @@ export function useCreateGeneration(records: RecordsApi, pageSignal: { current: 
             if (!pageSignal.current.signal.aborted) {
                 console.error("[create] save video submission", error);
                 records.update(log.id, (current) => current.kind === "video" ? { ...current, status: "failed", error: "生成记录尚未确认，请重新生成。" } : current);
-                toast.error("视频生成记录未能保存，请重新打开页面查看。", workbenchMessageOptions.error);
+                toast.error(canvasTranslate("视频生成记录未能保存，请重新打开页面查看。"), workbenchMessageOptions.error);
             }
         } finally {
             generating.current = false;
@@ -333,7 +334,7 @@ export function useCreateGeneration(records: RecordsApi, pageSignal: { current: 
                 width: audio.width, height: audio.height, bytes: audio.bytes, mimeType: audio.mimeType,
                 title: log.title || "生成音频", source: "创作", metadata: { source: "create-page", prompt: log.prompt, recordId: log.id },
             }).catch((error) => console.error("[assets] register generated audio", error));
-            if (!signal.aborted) toast.success("音频已生成", workbenchMessageOptions.success);
+            if (!signal.aborted) toast.success(canvasTranslate("音频已生成"), workbenchMessageOptions.success);
         } catch (error) {
             if (signal.aborted) return;
             const detail = error instanceof ModelExecutionError ? error.message : "音频生成未完成，请检查生成设置后重试。";

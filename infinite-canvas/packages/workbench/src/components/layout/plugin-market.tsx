@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -11,6 +12,7 @@ import { AnimatedContent, Skeleton, SpotlightCard } from "@workbench/components/
 
 /** 当前下载源发布的插件列表；更换下载源后由调用方换 key 重新加载。 */
 export function PluginMarket() {
+    useCanvasLocale();
     const installed = usePluginStore((state) => state.plugins);
     const [index, setIndex] = useState<PluginIndex>();
     const [busy, setBusy] = useState<string>();
@@ -23,13 +25,13 @@ export function PluginMarket() {
     const install = async (name: string) => {
         setBusy(name);
         setError(undefined);
-        try { await installPlugin({ name, version: "latest" }); toast.success("插件已安装"); }
+        try { await installPlugin({ name, version: "latest" }); toast.success(canvasTranslate("插件已安装")); }
         catch (reason) { setError(getPluginErrorMessage(reason)); }
         finally { setBusy(undefined); }
     };
     return <div className="space-y-3">
         {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-        {!index && !error ? <div role="status" aria-label={"正在加载插件列表"} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
+        {!index && !error ? <div role="status" aria-label={canvasTranslate("正在加载插件列表")} className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
             {Array.from({ length: 4 }, (_, item) => <div key={item} className="flex min-w-0 flex-col gap-3 rounded-xl border border-current/10 p-5">
                 <div className="flex items-center gap-3">
                     <Skeleton className="size-11 shrink-0 rounded-lg" />
@@ -53,15 +55,15 @@ export function PluginMarket() {
                                 {entry.icon ? <img src={entry.icon} alt="" className="size-6" /> : <Puzzle className="size-6 opacity-60" />}
                             </span>
                             <span className="flex min-w-0 flex-1 flex-col">
-                                <span className="truncate font-medium">{entry.title}</span>
+                                <span className="truncate font-medium">{canvasTranslate(entry.title)}</span>
                                 <span className="truncate text-xs opacity-50">{[latest, entry.author].filter(Boolean).join(" · ")}</span>
                             </span>
                         </div>
-                        <p className="m-0 line-clamp-2 min-h-10 text-sm leading-5 opacity-60">{entry.description}</p>
+                        <p className="m-0 line-clamp-2 min-h-10 text-sm leading-5 opacity-60">{canvasTranslate(entry.description)}</p>
                         <div className="mt-auto flex justify-end">
                             {latest
-                                ? <Button size="sm" variant={current ? "outline" : "default"} disabled={Boolean(busy) || current === latest} onClick={() => void install(entry.name)}>{busy === entry.name ? "正在安装…" : current === latest ? "已安装" : current ? "更新" : "安装"}</Button>
-                                : <span className="text-xs opacity-50">{"暂不支持当前版本"}</span>}
+                                ? <Button size="sm" variant={current ? "outline" : "default"} disabled={Boolean(busy) || current === latest} onClick={() => void install(entry.name)}>{busy === entry.name ? canvasTranslate("正在安装…") : current === latest ? canvasTranslate("已安装") : current ? canvasTranslate("更新") : canvasTranslate("安装")}</Button>
+                                : <span className="text-xs opacity-50">{canvasTranslate("暂不支持当前版本")}</span>}
                         </div>
                     </SpotlightCard>
                 </AnimatedContent>;

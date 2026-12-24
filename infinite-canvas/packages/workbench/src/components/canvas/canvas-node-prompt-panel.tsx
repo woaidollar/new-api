@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowUp, LoaderCircle, Maximize2, Square } from "lucide-react";
@@ -43,6 +44,7 @@ type CanvasNodePromptPanelProps = {
 };
 
 export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenChange }: CanvasNodePromptPanelProps) {
+    useCanvasLocale();
     const { node, isGenerating: isRunning } = ctx;
     const nodes = ctx.getNodes();
     const connectedNodes = ctx.getUpstream();
@@ -122,14 +124,14 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                 onSubmit={submit}
                 className="thin-scrollbar h-40 w-full cursor-text resize-none rounded-xl px-3 py-2 text-sm leading-5 outline-none"
                 style={{ background: "transparent", color: theme.node.text }}
-                placeholder={promptPlaceholder ? promptPlaceholder : undefined}
+                placeholder={promptPlaceholder ? canvasTranslate(promptPlaceholder) : undefined}
             />
 
             <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
                 <div className="flex min-w-0 items-center gap-2">
                     <Tooltip><TooltipTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 rounded-full" style={{ color: theme.node.text }} onClick={openExpandedEditor} aria-label={"放大编辑"}><Maximize2 className="size-3.5" /></Button>
-                    </TooltipTrigger><TooltipContent>{"放大编辑"}</TooltipContent></Tooltip>
+                        <Button type="button" variant="ghost" size="icon-sm" className="shrink-0 rounded-full" style={{ color: theme.node.text }} onClick={openExpandedEditor} aria-label={canvasTranslate("放大编辑")}><Maximize2 className="size-3.5" /></Button>
+                    </TooltipTrigger><TooltipContent>{canvasTranslate("放大编辑")}</TooltipContent></Tooltip>
                     <CanvasPromptLibrary onSelect={updatePrompt} />
                     {mode === "image" ? (
                         <>
@@ -166,14 +168,14 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                     className="h-10 min-w-16 shrink-0 rounded-full px-3"
                     disabled={!isRunning && !prompt && !canUseReferences}
                     onClick={() => (isRunning ? void ctx.commands.execute(nodeStop, { nodeId: node.id, confirm: true }, { scope: ctx.scope }).catch(report) : submit())}
-                    aria-label={(isRunning ? "停止生成" : "生成")}
+                    aria-label={(isRunning ? canvasTranslate("停止生成") : canvasTranslate("生成"))}
                 >
                     <span className="flex items-center gap-1.5">
                         {isRunning ? (
                             <>
                                 <LoaderCircle className="size-4 animate-spin" />
                                 <Square className="size-3.5 fill-current" />
-                                <span className="text-xs font-medium">{"停止"}</span>
+                                <span className="text-xs font-medium">{canvasTranslate("停止")}</span>
                             </>
                         ) : (
                             <ArrowUp className="size-4" />
@@ -181,7 +183,7 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
                     </span>
                 </Button>
             </div>
-            <CanvasDialog title={"编辑提示词"} open={expanded} width={760} onClose={() => setExpanded(false)}>
+            <CanvasDialog title={canvasTranslate("编辑提示词")} open={expanded} width={760} onClose={() => setExpanded(false)}>
                 <div data-canvas-no-zoom className="pt-2" onWheelCapture={(event) => event.stopPropagation()}>
                     <CanvasNodeReferenceBar nodeId={node.id} scope={ctx.scope} nodes={nodes} connectedNodes={connectedNodes} onDisconnect={onDisconnectReference} onStartSelection={(nodeId) => { setExpanded(false); onStartReferenceSelection?.(nodeId); }} />
                     <CanvasPromptChipInput

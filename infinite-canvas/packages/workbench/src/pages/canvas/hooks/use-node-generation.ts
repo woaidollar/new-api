@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { computeMediaSize, inferMediaScale } from "@workbench/lib/media-size";
 import { commitHostTransaction } from "@workbench/lib/canvas/host-transaction";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
@@ -716,7 +717,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                 ? (usesSavedEditReferences || retryImages.length > 0)
                 : Boolean(retryImages.length);
             if (!prompt && !(node.type === CanvasNodeType.Image && useReferenceImages)) {
-                toast.warning("找不到提示词，无法重试", workbenchMessageOptions.warning);
+                toast.warning(canvasTranslate("找不到提示词，无法重试"), workbenchMessageOptions.warning);
                 throw new PluginError("PLUGIN_OPERATION_FAILED");
             }
             setRunningNodeId(node.id);
@@ -848,7 +849,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
         (node: CanvasNodeData, context: CommandContext) => {
             const prompt = readNodeResource(node, "execute", context.scope)?.text;
             if (!prompt) {
-                toast.warning("文本节点为空，无法生图", workbenchMessageOptions.warning);
+                toast.warning(canvasTranslate("文本节点为空，无法生图"), workbenchMessageOptions.warning);
                 throw new PluginError("PLUGIN_OPERATION_FAILED");
             }
             const imageNode = createCanvasNode(CanvasNodeType.Image, {
@@ -872,7 +873,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                 const content = resource.text;
                 if (!content) throw new PluginError("PLUGIN_OPERATION_FAILED");
                 addAsset({ kind: "text", title: node.metadata?.prompt?.slice(0, 24) || "画布文本", coverUrl: "", source: "Canvas", data: { content }, metadata: { source: "canvas", nodeId: node.id } });
-                toast.success("已加入我的资产", workbenchMessageOptions.success);
+                toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
                 return;
             }
             if (resource?.kind === "video") {
@@ -885,7 +886,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                     data: { url: resource.url, storageKey: resource.storageKey, width: node.width, height: node.height, bytes: node.metadata?.bytes || 0, mimeType: node.metadata?.mimeType || "video/mp4" },
                     metadata: { source: "canvas", nodeId: node.id, prompt: node.metadata?.prompt },
                 });
-                toast.success("已加入我的资产", workbenchMessageOptions.success);
+                toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
                 return;
             }
             if (resource?.kind !== "image" || !(resource.storageKey || resource.url)) throw new PluginError("PLUGIN_OPERATION_FAILED");
@@ -904,7 +905,7 @@ export function useNodeGeneration(session: CanvasSession, { setDialogNodeId, cap
                 },
                 metadata: { source: "canvas", nodeId: node.id, prompt: node.metadata?.prompt },
             });
-            toast.success("已加入我的资产", workbenchMessageOptions.success);
+            toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
         },
         [addAsset],
     );

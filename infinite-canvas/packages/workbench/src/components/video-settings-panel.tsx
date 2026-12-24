@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, useRef, useState } from "react";
 import { Slider } from "radix-ui";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -32,6 +33,7 @@ type VideoSettingsPanelProps = {
 };
 
 export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = true, className = "w-[320px] space-y-4 rounded-2xl px-1 py-0.5" }: VideoSettingsPanelProps) {
+    useCanvasLocale();
     const seconds = Number(clampVideoSeconds(config.videoSeconds || "6"));
     const videoMode = normalizeVideoModeValue(config.videoMode);
     const resolution = parseVideoResolution(config.vquality);
@@ -53,25 +55,25 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
 
     return (
         <FadeContent y={4} duration={0.18} className={className} style={{ color: theme.node.text }} onMouseDown={(event) => event.stopPropagation()}>
-            {showTitle ? <div className="text-lg font-semibold">{"视频设置"}</div> : null}
-            <SettingGroup title={"清晰度"} color={theme.node.muted}>
+            {showTitle ? <div className="text-lg font-semibold">{canvasTranslate("视频设置")}</div> : null}
+            <SettingGroup title={canvasTranslate("清晰度")} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {resolutionList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={resolution === item.value} onClick={() => selectResolution(item.value)}>
-                            {item.label}
+                            {canvasTranslate(item.label)}
                         </OptionPill>
                     ))}
                     <ResolutionInput value={resolution} theme={theme} onChange={selectResolution} />
                 </OptionHighlightGroup>
             </SettingGroup>
-            <SettingGroup title={"尺寸"} color={theme.node.muted}>
+            <SettingGroup title={canvasTranslate("尺寸")} color={theme.node.muted}>
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5">
                     <DimensionInput prefix="W" value={dimensions.width} disabled={selectedRatio === "auto"} theme={theme} onChange={(value) => updateDimension("width", value, dimensions, onConfigChange)} />
                     <ArrowLeftRight className="size-4 opacity-45" aria-hidden="true" />
                     <DimensionInput prefix="H" value={dimensions.height} disabled={selectedRatio === "auto"} theme={theme} onChange={(value) => updateDimension("height", value, dimensions, onConfigChange)} />
                 </div>
             </SettingGroup>
-            <SettingGroup title={"比例"} color={theme.node.muted}>
+            <SettingGroup title={canvasTranslate("比例")} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {ratioList.map((item) => (
                         <OptionHighlightItem
@@ -83,24 +85,24 @@ export function VideoSettingsPanel({ config, onConfigChange, theme, showTitle = 
                         >
                             <span className="flex flex-col items-center justify-center gap-1.5">
                                 <SizePreview width={item.width} height={item.height} />
-                                <span className="text-xs">{item.value === "auto" ? "自动" : item.value}</span>
+                                <span className="text-xs">{item.value === "auto" ? canvasTranslate("自动") : item.value}</span>
                             </span>
                         </OptionHighlightItem>
                     ))}
                 </OptionHighlightGroup>
             </SettingGroup>
-            <SettingGroup title={"秒数"} color={theme.node.muted}>
+            <SettingGroup title={canvasTranslate("秒数")} color={theme.node.muted}>
                 <div className="flex items-center gap-3" onMouseDown={(event) => event.stopPropagation()}>
                     <DurationSlider seconds={seconds} theme={theme} onChange={(value) => onConfigChange("videoSeconds", String(value))} />
                     <SecondsInput value={seconds} theme={theme} onCommit={(value) => onConfigChange("videoSeconds", String(value))} />
                     <span className="shrink-0 text-sm" style={{ color: theme.node.muted }}>s</span>
                 </div>
             </SettingGroup>
-            <SettingGroup title={"模式"} color={theme.node.muted}>
+            <SettingGroup title={canvasTranslate("模式")} color={theme.node.muted}>
                 <OptionHighlightGroup className="grid grid-cols-2 gap-1">
                     {videoModeOptions.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={videoMode === item.value} onClick={() => onConfigChange("videoMode", item.value)}>
-                            {item.label}
+                            {canvasTranslate(item.label)}
                         </OptionPill>
                     ))}
                 </OptionHighlightGroup>
@@ -115,16 +117,16 @@ export function videoResolutionLabel(value: string) {
 
 export function videoSizeLabel(value: string) {
     const ratio = inferVideoRatio(value);
-    return ratio === "auto" ? "自适应" : ratio;
+    return ratio === "auto" ? canvasTranslate("自适应") : ratio;
 }
 
 export function videoSecondsLabel(value: string) {
-    if (String(value).trim() === "-1") return "智能";
+    if (String(value).trim() === "-1") return canvasTranslate("智能");
     return `${value || "6"}s`;
 }
 
 export function videoModeLabel(value: string) {
-    return ({ "frames": "首尾帧模式", "reference": "全能参考模式" } as Record<string, string>)[normalizeVideoModeValue(value)];
+    return canvasTranslate(({ "frames": "首尾帧模式", "reference": "全能参考模式" } as Record<string, string>)[normalizeVideoModeValue(value)]);
 }
 
 export function normalizeVideoModeValue(value: string | undefined) {
@@ -178,6 +180,7 @@ function ResolutionInput({ value, theme, onChange }: { value: string; theme: Can
 }
 
 function DurationSlider({ seconds, theme, onChange }: { seconds: number; theme: CanvasTheme; onChange: (value: number) => void }) {
+    useCanvasLocale();
     const [tipOpen, setTipOpen] = useState(false);
     const [tipInteraction, setTipInteraction] = useState<"keyboard" | "drag" | null>(null);
     const drag = useRef<{ pointerId: number; seconds: number; x: number } | null>(null);
@@ -227,7 +230,7 @@ function DurationSlider({ seconds, theme, onChange }: { seconds: number; theme: 
             </Slider.Track>
             <Tooltip open={tipOpen || tipInteraction !== null} onOpenChange={setTipOpen}>
                 <TooltipTrigger asChild>
-                    <Slider.Thumb aria-label={"视频秒数"} aria-valuetext={`${seconds} 秒`}
+                    <Slider.Thumb aria-label={canvasTranslate("视频秒数")} aria-valuetext={`${seconds} 秒`}
                         style={{ translate: `${(seconds - VIDEO_SECONDS_MIN) / span * 100 - 50}%` }}
                         onPointerDown={(event) => { if (event.button === 0) drag.current = { pointerId: event.pointerId, seconds, x: pointerX(event) }; }}
                         onFocus={(event) => { if (event.currentTarget.matches(":focus-visible")) setTipInteraction("keyboard"); }} onBlur={() => setTipInteraction(null)}

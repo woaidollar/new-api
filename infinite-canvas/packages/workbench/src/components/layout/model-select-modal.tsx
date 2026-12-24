@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import type { ModelGroup } from "@infinite-canvas/shared/channels";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
@@ -11,6 +12,7 @@ import styles from "./app-config-modal.module.css";
 export type FetchedModelList = { models: string[]; trigger: HTMLButtonElement; signal: AbortSignal };
 
 export function ModelSelectModal({ group, models, trigger, signal, onConfirm, onClose }: FetchedModelList & { group: ModelGroup; onConfirm: (names: string[]) => void; onClose: () => void }) {
+    useCanvasLocale();
     const dismissed = useRef(false);
     const searchInput = useRef<HTMLInputElement>(null);
     const container = trigger.closest<HTMLElement>('[role="dialog"]');
@@ -55,19 +57,19 @@ export function ModelSelectModal({ group, models, trigger, signal, onConfirm, on
                                 trigger.focus({ preventScroll: true });
                             }
                         }}>
-                        <Dialog.Close aria-label={"关闭"} className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
-                        <Dialog.Title className="mb-2 pr-7 text-base leading-6 font-semibold [overflow-wrap:anywhere]">{group.name} {"· 选择模型"}</Dialog.Title>
+                        <Dialog.Close aria-label={canvasTranslate("关闭")} className="absolute top-3 right-3 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+                        <Dialog.Title className="mb-2 pr-7 text-base leading-6 font-semibold [overflow-wrap:anywhere]">{group.name} {canvasTranslate("· 选择模型")}</Dialog.Title>
                         <div className="flex max-h-[62vh] flex-col gap-4">
                             <div className="settings-network-field flex shrink-0 items-center gap-1">
                                 <Search aria-hidden className="size-4 shrink-0 text-(--channel-tertiary)" />
-                                <Input ref={searchInput} aria-label={"搜索拉取到的模型"} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={"搜索模型"} />
-                                <button type="button" className={search ? undefined : "invisible"} aria-label={"清空搜索"} onClick={() => { setSearch(""); searchInput.current?.focus(); }}><CircleX aria-hidden className="size-3" /></button>
+                                <Input ref={searchInput} aria-label={canvasTranslate("搜索拉取到的模型")} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={canvasTranslate("搜索模型")} />
+                                <button type="button" className={search ? undefined : "invisible"} aria-label={canvasTranslate("清空搜索")} onClick={() => { setSearch(""); searchInput.current?.focus(); }}><CircleX aria-hidden className="size-3" /></button>
                             </div>
                             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-                                <span className="text-xs text-(--channel-secondary)">{"共"} {models.length} {"个模型 · 待添加"} {selected.size} {"个"}</span>
+                                <span className="text-xs text-(--channel-secondary)">{canvasTranslate("共")} {models.length} {canvasTranslate("个模型 · 待添加")} {selected.size} {canvasTranslate("个")}</span>
                                 <div className="flex gap-2">
-                                    <Button type="button" variant="ghost" size="xs" disabled={!selectable.length} onClick={() => selectVisible(true)}>{"全选当前列表"}</Button>
-                                    <Button type="button" variant="ghost" size="xs" disabled={!selectedCount} onClick={() => selectVisible(false)}>{"取消当前列表"}</Button>
+                                    <Button type="button" variant="ghost" size="xs" disabled={!selectable.length} onClick={() => selectVisible(true)}>{canvasTranslate("全选当前列表")}</Button>
+                                    <Button type="button" variant="ghost" size="xs" disabled={!selectedCount} onClick={() => selectVisible(false)}>{canvasTranslate("取消当前列表")}</Button>
                                 </div>
                             </div>
                             <div className="min-h-0 overflow-y-auto overscroll-contain">
@@ -75,18 +77,18 @@ export function ModelSelectModal({ group, models, trigger, signal, onConfirm, on
                                     {visible.map((name) => <label key={name} className="flex min-h-6 min-w-0 cursor-pointer items-start gap-2 pr-2 has-disabled:cursor-not-allowed">
                                         <input type="checkbox" className="workbench-checkbox size-4 shrink-0 self-center" checked={existing.has(name) || selected.has(name)} disabled={existing.has(name)} onChange={(event) => toggle(name, event.target.checked)} />
                                         <span className="flex min-w-0 items-start gap-2"><ModelIcon model={name} className="mt-0.5" />
-                                            <span className="min-w-0 [overflow-wrap:anywhere]">{name}{existing.has(name) && <span className="ml-2 text-xs text-(--channel-tertiary)">{"已添加"}</span>}</span>
+                                            <span className="min-w-0 [overflow-wrap:anywhere]">{name}{existing.has(name) && <span className="ml-2 text-xs text-(--channel-tertiary)">{canvasTranslate("已添加")}</span>}</span>
                                         </span>
                                     </label>)}
-                                </div> : <div className="py-8 text-center text-sm text-(--channel-secondary)">{"没有匹配的模型，请调整搜索词。"}</div>}
+                                </div> : <div className="py-8 text-center text-sm text-(--channel-secondary)">{canvasTranslate("没有匹配的模型，请调整搜索词。")}</div>}
                             </div>
                         </div>
                         <footer className="mt-3 flex flex-wrap justify-end gap-2">
-                            <Dialog.Close asChild><Button type="button" variant="outline" aria-label={"取消"}>{"取 消"}</Button></Dialog.Close>
+                            <Dialog.Close asChild><Button type="button" variant="outline" aria-label={canvasTranslate("取消")}>{canvasTranslate("取 消")}</Button></Dialog.Close>
                             <Button type="button" disabled={!selected.size} onClick={() => {
                                 if (!signal.aborted) onConfirm(models.filter((name) => selected.has(name)));
                                 dismiss();
-                            }}>{"添加所选模型"}{selected.size ? `（${selected.size}）` : ""}</Button>
+                            }}>{canvasTranslate("添加所选模型")}{selected.size ? `（${selected.size}）` : ""}</Button>
                         </footer>
                     </Dialog.Content>
                 </Dialog.Overlay>

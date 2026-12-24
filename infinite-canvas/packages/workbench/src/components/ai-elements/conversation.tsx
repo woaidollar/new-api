@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 "use client";
 
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -47,7 +48,7 @@ export const ConversationEmptyState = ({
   icon,
   children,
   ...props
-}: ConversationEmptyStateProps) => (
+}: ConversationEmptyStateProps) =>  { useCanvasLocale(); return ((
   <div
     className={cn(
       "flex size-full flex-col items-center justify-center gap-3 p-8 text-center",
@@ -60,14 +61,14 @@ export const ConversationEmptyState = ({
         {icon && <div className="text-muted-foreground">{icon}</div>}
         <div className="space-y-1">
           <h3 className="font-medium text-sm">{title}</h3>
-          {description && (
-            <p className="text-muted-foreground text-sm">{description}</p>
+          {canvasTranslate(description) && (
+            <p className="text-muted-foreground text-sm">{canvasTranslate(description)}</p>
           )}
         </div>
       </>
     )}
   </div>
-);
+)); };
 
 export type ConversationScrollButtonProps = ComponentProps<typeof Button>;
 
@@ -75,6 +76,7 @@ export const ConversationScrollButton = ({
   className,
   ...props
 }: ConversationScrollButtonProps) => {
+    useCanvasLocale();
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
   const handleScrollToBottom = useCallback(() => {
@@ -88,7 +90,7 @@ export const ConversationScrollButton = ({
           "absolute bottom-4 left-[50%] translate-x-[-50%] rounded-full dark:bg-background dark:hover:bg-muted",
           className
         )}
-        aria-label={"回到底部"}
+        aria-label={canvasTranslate("回到底部")}
         onClick={handleScrollToBottom}
         size="icon"
         type="button"

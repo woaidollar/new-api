@@ -1,9 +1,11 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { Switch } from "@infinite-canvas/plugin-sdk/ui/switch";
 import { Eye, EyeOff } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 
 export function SettingsPasswordInput({ id, label, value, ...props }: Omit<ComponentProps<typeof Input>, "type" | "ref" | "value" | "defaultValue"> & { id: string; label: string; value: string }) {
+    useCanvasLocale();
     const [visible, setVisible] = useState(false);
     const input = useRef<HTMLInputElement>(null);
     useLayoutEffect(() => {
@@ -14,7 +16,7 @@ export function SettingsPasswordInput({ id, label, value, ...props }: Omit<Compo
     return (
         <div className="settings-network-field flex items-center gap-1">
             <Input {...props} ref={input} id={id} type={visible ? "text" : "password"} />
-            <button type="button" aria-controls={id} aria-pressed={visible} aria-label={`${visible ? "隐藏" : "显示"} ${label}`} onMouseDown={(event) => event.preventDefault()} onClick={() => setVisible(!visible)}>
+            <button type="button" aria-controls={id} aria-pressed={visible} aria-label={`${visible ? canvasTranslate("隐藏") : canvasTranslate("显示")} ${label}`} onMouseDown={(event) => event.preventDefault()} onClick={() => setVisible(!visible)}>
                 {visible ? <Eye aria-hidden className="size-3.5" /> : <EyeOff aria-hidden className="size-3.5" />}
             </button>
         </div>

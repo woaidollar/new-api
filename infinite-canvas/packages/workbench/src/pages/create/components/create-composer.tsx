@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { BookOpen, FolderPlus, LoaderCircle, Plus, Send, Settings, SlidersHorizontal, Square, X } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -9,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@infin
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import { AudioSettingsPanel } from "@workbench/components/audio-settings-panel";
 import { CreateAgentSettings } from "./create-agent-settings";
-import { ImageSettingsPanel, imageSizeLabel } from "@workbench/components/image-settings-panel";
+import { ImageSettingsPanel, imageCountLabel, imageSizeLabel } from "@workbench/components/image-settings-panel";
 import { ImageThumbnail } from "@workbench/components/image-thumbnail";
 import { ModelPicker } from "@workbench/components/model-picker";
 import { VideoSettingsPanel, videoResolutionLabel, videoSecondsLabel, videoSizeLabel } from "@workbench/components/video-settings-panel";
@@ -44,6 +45,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
     onStop?: () => void;
     inline?: boolean;
 }) {
+    useCanvasLocale();
     const fileInput = useRef<HTMLInputElement>(null);
     // 输入框会在空白页和底部之间换位，按实例区分滑动指示条，避免跨位置飞入。
     const typeIndicatorId = useId();
@@ -51,7 +53,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const disabled = !prompt || running;
     const summary = type === "agent" ? "" : type === "image"
-        ? `${imageSizeLabel(config.size).replace(/^(\d+)k/i, "$1K")} · ${`${Math.max(1, Math.min(10, Number(config.count) || 1))} 张`}`
+        ? `${imageSizeLabel(config.size).replace(/^(\d+)k/i, "$1K")} · ${imageCountLabel(Math.max(1, Math.min(10, Number(config.count) || 1)))}`
         : type === "video"
             ? `${videoResolutionLabel(config.vquality)} · ${videoSizeLabel(config.videoSize)} · ${videoSecondsLabel(config.videoSeconds)}`
             : `${audioVoiceLabel(config.audioVoice)} · ${audioFormatLabel(config.audioFormat)} · ${audioSpeedLabel(config.audioSpeed)}`;
@@ -73,21 +75,21 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                         onClick={() => fileInput.current?.click()}
                     >
                         <Plus className="size-5" />
-                        <span className="sr-only">{"添加参考图"}</span>
+                        <span className="sr-only">{canvasTranslate("添加参考图")}</span>
                     </button>
                     <TooltipProvider delayDuration={120}>
                         {references.map((item, index) => (
                             <Tooltip key={item.id}>
                                 <TooltipTrigger asChild>
                                     <div className="group relative h-[72px] w-14 shrink-0 overflow-hidden rounded-sm border">
-                                        <button type="button" className="block size-full cursor-zoom-in" aria-label={`查看${item.name}`} onClick={() => onPreviewReference(item, references)}>
+                                        <button type="button" className="block size-full cursor-zoom-in" aria-label={canvasTranslate("查看{0}",[item.name])} onClick={() => onPreviewReference(item, references)}>
                                             {item.storageKey
                                                 ? <ImageThumbnail storageKey={item.storageKey} alt={item.name} className="size-full" />
                                                 : item.url || item.dataUrl ? <img src={item.url || item.dataUrl} alt={item.name} className="size-full object-cover" /> : null}
                                         </button>
                                         <button type="button" className="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-foreground opacity-0 shadow-sm transition group-focus-within:opacity-100 group-hover:opacity-100 focus-visible:opacity-100" onClick={() => onRemoveReference(item.id)}>
                                             <X className="size-3" />
-                                            <span className="sr-only">{"移除参考图"}</span>
+                                            <span className="sr-only">{canvasTranslate("移除参考图")}</span>
                                         </button>
                                     </div>
                                 </TooltipTrigger>
@@ -96,7 +98,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                                         {item.storageKey
                                             ? <ImageThumbnail storageKey={item.storageKey} alt={item.name} className="size-32" />
                                             : item.url || item.dataUrl ? <img src={item.url || item.dataUrl} alt={item.name} className="size-32 object-cover" /> : null}
-                                        <div className="max-w-32 truncate border-t px-2 py-1 text-[11px]">{"图片"}{index + 1} · {item.name}</div>
+                                        <div className="max-w-32 truncate border-t px-2 py-1 text-[11px]">{canvasTranslate("图片")}{index + 1} · {item.name}</div>
                                     </div>
                                 </TooltipContent>
                             </Tooltip>
@@ -106,17 +108,17 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                 <CreationPromptEditor
                     value={prompt}
                     references={references}
-                    placeholder={type === "agent" ? "描述你想完成的任务，Agent 会先给出生成卡片，确认后再生成…" : type === "image" ? "描述画面主体、风格、构图、光线和用途，输入 @ 引用参考图…" : type === "video" ? "描述镜头运动、主体动作、场景氛围和画面风格，输入 @ 引用参考图…" : "描述要生成的声音内容、语气和用途，例如温暖自然的中文旁白…"}
+                    placeholder={type === "agent" ? canvasTranslate("描述你想完成的任务，Agent 会先给出生成卡片，确认后再生成…") : type === "image" ? canvasTranslate("描述画面主体、风格、构图、光线和用途，输入 @ 引用参考图…") : type === "video" ? canvasTranslate("描述镜头运动、主体动作、场景氛围和画面风格，输入 @ 引用参考图…") : canvasTranslate("描述要生成的声音内容、语气和用途，例如温暖自然的中文旁白…")}
                     onChange={onPromptChange}
                     onSubmit={onGenerate}
                 />
                 <div className="mt-1.5 flex items-center gap-1.5 sm:flex-wrap sm:gap-2">
                     <Select value={type} onValueChange={(value) => onTypeChange(value as CreateMode)}>
-                        <SelectTrigger size="sm" aria-label={"创作类型"} className="shrink-0 rounded-lg sm:hidden"><SelectValue /></SelectTrigger>
-                        <SelectContent>{createTypes.map(([value, , short]) => <SelectItem key={value} value={value}>{short}</SelectItem>)}</SelectContent>
+                        <SelectTrigger size="sm" aria-label={canvasTranslate("创作类型")} className="shrink-0 rounded-lg sm:hidden"><SelectValue /></SelectTrigger>
+                        <SelectContent>{createTypes.map(([value, , short]) => <SelectItem key={value} value={value}>{canvasTranslate(short)}</SelectItem>)}</SelectContent>
                     </Select>
                     <LayoutGroup id={`create-type-${typeIndicatorId}`}>
-                        <div className="relative hidden shrink-0 sm:flex items-center rounded-[10px] border bg-muted/60 p-0.5" role="tablist" aria-label={"创作类型"} onMouseLeave={() => setHoveredType(null)}>
+                        <div className="relative hidden shrink-0 sm:flex items-center rounded-[10px] border bg-muted/60 p-0.5" role="tablist" aria-label={canvasTranslate("创作类型")} onMouseLeave={() => setHoveredType(null)}>
                             {createTypes.map(([value, label]) => {
                                 const active = type === value;
                                 return (
@@ -146,7 +148,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                                             ) : null}
                                         </AnimatePresence>
                                         {active ? <motion.span layoutId={typeIndicatorId} className="pointer-events-none absolute inset-0 rounded-[7px] bg-background shadow-sm dark:bg-input/80" transition={MOTION_TAB_SPRING} /> : null}
-                                        <span className="relative z-10">{label}</span>
+                                        <span className="relative z-10">{canvasTranslate(label)}</span>
                                     </button>
                                 );
                             })}
@@ -162,7 +164,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                     />
                     {type === "agent" ? <CreateAgentSettings /> : <Popover>
                         <PopoverTrigger asChild>
-                            <Button type="button" variant="outline" aria-label={"生成参数"} className="h-8 shrink-0 rounded-lg px-2.5 font-normal sm:px-3">
+                            <Button type="button" variant="outline" aria-label={canvasTranslate("生成参数")} className="h-8 shrink-0 rounded-lg px-2.5 font-normal sm:px-3">
                                 <SlidersHorizontal data-icon="inline-start" />
                                 <span className="hidden truncate sm:inline">{summary}</span>
                             </Button>
@@ -177,14 +179,14 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                         </PopoverContent>
                     </Popover>}
                     <TooltipProvider>
-                        <ComposerTool label={"提示词库"} icon={<BookOpen className="size-4" />} onClick={onOpenPrompts} />
-                        <ComposerTool label={"我的资产"} icon={<FolderPlus className="size-4" />} onClick={onOpenAssets} />
-                        <ComposerTool label={"设置"} icon={<Settings className="size-4" />} onClick={() => openConfigDialog(false)} />
+                        <ComposerTool label={canvasTranslate("提示词库")} icon={<BookOpen className="size-4" />} onClick={onOpenPrompts} />
+                        <ComposerTool label={canvasTranslate("我的资产")} icon={<FolderPlus className="size-4" />} onClick={onOpenAssets} />
+                        <ComposerTool label={canvasTranslate("设置")} icon={<Settings className="size-4" />} onClick={() => openConfigDialog(false)} />
                     </TooltipProvider>
                     <ClickSpark className="ml-auto shrink-0">
                         <Button type="button" size="icon" className="shrink-0 rounded-full" disabled={running ? !onStop : disabled} aria-busy={running} onClick={running && onStop ? onStop : onGenerate}>
                             {running && onStop ? <Square className="size-4 fill-current" /> : running ? <LoaderCircle className="animate-spin" /> : <Send />}
-                            <span className="sr-only">{running && onStop ? "停止" : "生成"}</span>
+                            <span className="sr-only">{running && onStop ? canvasTranslate("停止") : canvasTranslate("生成")}</span>
                         </Button>
                     </ClickSpark>
                 </div>
@@ -205,12 +207,13 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
 }
 
 function ComposerTool({ label, icon, onClick }: { label: string; icon: ReactNode; onClick: () => void }) {
+    useCanvasLocale();
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <Button type="button" variant="ghost" size="icon-sm" aria-label={label} onClick={onClick}>{icon}</Button>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={canvasTranslate(label)} onClick={onClick}>{icon}</Button>
             </TooltipTrigger>
-            <TooltipContent>{label}</TooltipContent>
+            <TooltipContent>{canvasTranslate(label)}</TooltipContent>
         </Tooltip>
     );
 }

@@ -1,4 +1,5 @@
-import { type UIEvent, useEffect, useState } from "react";
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
+import { type UIEvent, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FolderOpen, X } from "lucide-react";
 import { Dialog } from "radix-ui";
@@ -18,9 +19,14 @@ import { savePromptAssets } from "@workbench/services/prompt-assets";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 
 export default function PromptsPage() {
+    const language = useCanvasLocale();
+    const [initialAssetLanguage] = useState(language);
+    const assetFrame = useRef<HTMLIFrameElement>(null);
+    const sendAssetLanguage = () => assetFrame.current?.contentWindow?.postMessage({ type: "newapi:canvas-language", language }, window.location.origin);
     const embedded = useThemeStore((state) => state.hostTheme !== null);
     const theme = useThemeStore((state) => state.hostTheme ?? state.theme);
     const [assetsOpen, setAssetsOpen] = useState(false);
+    useEffect(() => { if (assetsOpen) sendAssetLanguage(); }, [assetsOpen, language]);
     const [titleKeyword, setTitleKeyword] = useState("");
     const [selectedCategory, setSelectedCategory] = useState(ALL_PROMPTS_OPTION);
     const [selectedPrompt, setSelectedPrompt] = useState<Prompt | null>(null);
@@ -30,18 +36,18 @@ export default function PromptsPage() {
     useEffect(() => {
         if (query.isError) {
             console.error("[提示词] 读取列表失败", query.error);
-            toast.error("获取提示词失败", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("获取提示词失败"), workbenchMessageOptions.error);
         }
     }, [query.error, query.isError]);
 
     const savePromptAsset = async (item: Prompt) => {
         try {
             const result = await savePromptAssets(item);
-            if (result.imageFailed) toast.warning("文本已加入，封面图片暂时无法保存。", workbenchMessageOptions.warning);
-            else toast.success("已加入我的资产", workbenchMessageOptions.success);
+            if (result.imageFailed) toast.warning(canvasTranslate("文本已加入，封面图片暂时无法保存。"), workbenchMessageOptions.warning);
+            else toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
         } catch (error) {
             console.error("[提示词] 加入资产失败", error);
-            toast.error("暂时无法保存素材，请重试。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("暂时无法保存素材，请重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -53,13 +59,13 @@ export default function PromptsPage() {
     const filters = (
         <div className="prompt-filters grid min-w-0 grid-cols-[minmax(0,14rem)_minmax(0,14rem)] items-center gap-3">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger aria-label={"分类"} className="h-10 min-w-0 w-full rounded-md data-[size=default]:h-10 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:truncate"><SelectValue placeholder={"分类"} /></SelectTrigger>
+                <SelectTrigger aria-label={canvasTranslate("分类")} className="h-10 min-w-0 w-full rounded-md data-[size=default]:h-10 [&_[data-slot=select-value]]:min-w-0 [&_[data-slot=select-value]]:truncate"><SelectValue placeholder={canvasTranslate("分类")} /></SelectTrigger>
                 <SelectContent>
-                    {promptCategoryOptions.map((option) => <SelectItem key={option} value={option}>{option === ALL_PROMPTS_OPTION ? "全部分类" : option}</SelectItem>)}
+                    {promptCategoryOptions.map((option) => <SelectItem key={option} value={option}>{option === ALL_PROMPTS_OPTION ? canvasTranslate("全部分类") : option}</SelectItem>)}
                 </SelectContent>
             </Select>
             <div className="min-w-0 [&_.prompt-search]:rounded-md [&_input]:min-w-0">
-                <PromptSearch value={titleKeyword} onChange={setTitleKeyword} placeholder={"搜索标题、内容或标签"} />
+                <PromptSearch value={titleKeyword} onChange={setTitleKeyword} placeholder={canvasTranslate("搜索标题、内容或标签")} />
             </div>
         </div>
     );
@@ -70,22 +76,22 @@ export default function PromptsPage() {
                 {embedded && <header className="space-y-4 border-b border-border px-4 py-4 sm:px-6 dark:rounded-t-[11px] dark:bg-card" style={{ fontFamily: window.parent.getComputedStyle(window.parent.document.body).fontFamily }}>
                     <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
-                            <h1 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">{"提示词中心"}</h1>
-                            <p className="text-xs text-muted-foreground">{"当前共 {{count}} 条提示词".replace("{{count}}", String(totalPrompts))}</p>
+                            <h1 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">{canvasTranslate("提示词中心")}</h1>
+                            <p className="text-xs text-muted-foreground">{canvasTranslate("当前共 {{count}} 条提示词").replace("{{count}}", String(totalPrompts))}</p>
                         </div>
                         <Dialog.Root open={assetsOpen} onOpenChange={setAssetsOpen}>
                             <Dialog.Trigger asChild>
-                                <Button className="prompt-assets-button"><FolderOpen className="size-4" />{"我的资产"}</Button>
+                                <Button className="prompt-assets-button"><FolderOpen className="size-4" />{canvasTranslate("我的资产")}</Button>
                             </Dialog.Trigger>
                             <Dialog.Portal>
                                 <Dialog.Overlay className="fixed inset-0 z-[1100] bg-black/45" />
                                 <Dialog.Content aria-describedby={undefined} className="workbench-dialog fixed top-1/2 left-1/2 z-[1100] flex h-[min(85vh,850px)] w-[calc(100%_-_2rem)] max-w-[1200px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground outline-none">
                                     <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
-                                        <Dialog.Title className="text-base font-semibold">{"我的资产"}</Dialog.Title>
-                                        <Dialog.Close asChild><Button variant="ghost" size="icon" aria-label={"关闭"}><X className="size-4" /></Button></Dialog.Close>
+                                        <Dialog.Title className="text-base font-semibold">{canvasTranslate("我的资产")}</Dialog.Title>
+                                        <Dialog.Close asChild><Button variant="ghost" size="icon" aria-label={canvasTranslate("关闭")}><X className="size-4" /></Button></Dialog.Close>
                                     </div>
-                                    <iframe title={"我的资产"} data-newapi-canvas-frame data-newapi-asset-frame
-                                        src={`/infinite-canvas/assets?hostTheme=${theme}`}
+                                    <iframe ref={assetFrame} onLoad={sendAssetLanguage} title={canvasTranslate("我的资产")} data-newapi-canvas-frame data-newapi-asset-frame
+                                        src={`/infinite-canvas/assets?${new URLSearchParams({ hostTheme: theme, hostLanguage: initialAssetLanguage })}`}
                                         className="min-h-0 w-full flex-1 border-0" />
                                 </Dialog.Content>
                             </Dialog.Portal>
@@ -96,28 +102,28 @@ export default function PromptsPage() {
                 <main className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 ${embedded ? "" : "bg-background lg:py-8"}`} onScroll={handleListScroll}>
                     <div className={embedded ? "w-full" : "mx-auto max-w-7xl"}>
                         {!embedded && <FadeContent y={6} duration={0.22} className="text-center">
-                            <h1 className="text-2xl font-semibold text-stone-950 dark:text-stone-100">{"提示词中心"}</h1>
-                            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{"当前共 {{count}} 条提示词".replace("{{count}}", String(totalPrompts))}</p>
+                            <h1 className="text-2xl font-semibold text-stone-950 dark:text-stone-100">{canvasTranslate("提示词中心")}</h1>
+                            <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{canvasTranslate("当前共 {{count}} 条提示词").replace("{{count}}", String(totalPrompts))}</p>
                         </FadeContent>}
                         <div className={embedded ? "min-w-0" : "mt-6 min-w-0"}>
                             {!embedded && filters}
                             <section className="min-w-0">
-                                {query.isLoading ? <div role="status" aria-label={"正在加载提示词"} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                                {query.isLoading ? <div role="status" aria-label={canvasTranslate("正在加载提示词")} className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                                     {(["aspect-[3/4]", "aspect-square", "aspect-[4/5]", "aspect-[3/4]", "aspect-[4/5]", "aspect-[3/4]", "aspect-square", "aspect-[4/5]"] as const).map((ratio, index) => (
                                         <Skeleton key={index} className={`${ratio} w-full rounded-xl`} />
                                     ))}
                                 </div> : <div className="mt-5">
-                                    <PromptMasonry items={promptItems} onOpen={setSelectedPrompt} onCopy={(item) => copyText(item.prompt, "提示词已复制")} onSave={(item) => void savePromptAsset(item)} />
-                                    {!promptItems.length && <ListEmpty className="py-16" text={"没有找到匹配的提示词"} />}
+                                    <PromptMasonry items={promptItems} onOpen={setSelectedPrompt} onCopy={(item) => copyText(item.prompt, canvasTranslate("提示词已复制"))} onSave={(item) => void savePromptAsset(item)} />
+                                    {!promptItems.length && <ListEmpty className="py-16" text={canvasTranslate("没有找到匹配的提示词")} />}
                                 </div>}
-                                <div className="mt-6 text-center text-xs text-stone-500 dark:text-stone-400">{query.isFetchingNextPage ? "加载中..." : query.hasNextPage ? "继续向下滚动加载更多" : promptItems.length > 0 ? "已经到底了" : null}</div>
+                                <div className="mt-6 text-center text-xs text-stone-500 dark:text-stone-400">{query.isFetchingNextPage ? canvasTranslate("加载中...") : query.hasNextPage ? canvasTranslate("继续向下滚动加载更多") : promptItems.length > 0 ? canvasTranslate("已经到底了") : null}</div>
                             </section>
                         </div>
                     </div>
                 </main>
             </div>
 
-            <PromptDetailDialog prompt={selectedPrompt} onClose={() => setSelectedPrompt(null)} onCopy={(prompt) => copyText(prompt, "提示词已复制")} onSaveAsset={savePromptAsset} />
+            <PromptDetailDialog prompt={selectedPrompt} onClose={() => setSelectedPrompt(null)} onCopy={(prompt) => copyText(prompt, canvasTranslate("提示词已复制"))} onSaveAsset={savePromptAsset} />
         </div>
     );
 }

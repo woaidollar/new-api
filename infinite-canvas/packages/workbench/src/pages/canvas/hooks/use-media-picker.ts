@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { useLayoutEffect } from "react";
 import { toast } from "sonner";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
@@ -44,7 +45,7 @@ export function registerMediaPicker(session: CanvasSession, reportError: (messag
                 if (!rawFiles.length) { cancel(); return; }
                 const { files, skippedCount } = prepareCanvasMediaFiles(rawFiles);
                 if (!files.length) {
-                    toast.warning("仅支持导入图片、视频或音频文件", workbenchMessageOptions.warning);
+                    toast.warning(canvasTranslate("仅支持导入图片、视频或音频文件"), workbenchMessageOptions.warning);
                     release();
                     return;
                 }

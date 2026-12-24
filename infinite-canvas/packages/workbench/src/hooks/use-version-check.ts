@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { network } from "@workbench/services/network/runtime";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -57,12 +58,12 @@ export function useVersionCheck() {
                 const [version, changelog] = await Promise.all([versionResponse.text(), changelogResponse.text()]);
                 setLatestVersion(version.trim() || currentVersion);
                 if (changelog.trim()) setReleases(parseChangelog(changelog));
-                if (showMessage) toast.success("已获取最新版本信息", workbenchMessageOptions.success);
+                if (showMessage) toast.success(canvasTranslate("已获取最新版本信息"), workbenchMessageOptions.success);
                 return true;
             } catch {
                 setLatestVersion(currentVersion);
                 setReleases(localReleases);
-                if (showMessage) toast.error("获取最新版本信息失败", workbenchMessageOptions.error);
+                if (showMessage) toast.error(canvasTranslate("获取最新版本信息失败"), workbenchMessageOptions.error);
                 return false;
             } finally {
                 setChecking(false);

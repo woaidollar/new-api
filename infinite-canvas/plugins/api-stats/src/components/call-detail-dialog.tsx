@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useState } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@infinite-canvas/plugin-sdk/ui/dialog";
@@ -18,6 +19,7 @@ export function CallDetailDialog({ record, onClose }: { record: CallRecord | nul
 }
 
 function CallDetail({ record }: { record: CallRecord }) {
+    useCanvasLocale();
     // 有实际请求时默认打开，排查参数问题最常用。
     const [tab, setTab] = useState<DetailTab>(record.upstream?.length ? "upstream" : "request");
     const [copied, setCopied] = useState<DetailTab>();
@@ -34,30 +36,31 @@ function CallDetail({ record }: { record: CallRecord }) {
     };
     return <>
         <DialogHeader>
-            <DialogTitle>调用详情</DialogTitle>
-            <DialogDescription>{kinds[record.kind]} · {record.model} · {statuses[record.status]}</DialogDescription>
+            <DialogTitle>{canvasTranslate("调用详情")}</DialogTitle>
+            <DialogDescription>{canvasTranslate(kinds[record.kind])} · {record.model} · {canvasTranslate(statuses[record.status])}</DialogDescription>
         </DialogHeader>
         <dl className="api-stats-detail-meta">
-            <DetailTerm label="渠道 / 分组">{record.channelName || record.channelId || "—"}{record.groupName ? ` · ${record.groupName}` : ""}</DetailTerm>
-            <DetailTerm label="开始时间">{dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss")}</DetailTerm>
-            <DetailTerm label="耗时">{duration(record.durationMs)}</DetailTerm>
-            <DetailTerm label="Token">{record.usage?.inputTokens === undefined && record.usage?.outputTokens === undefined ? "—" : `输入 ${record.usage?.inputTokens === undefined ? "—" : number.format(record.usage.inputTokens)} / 输出 ${record.usage?.outputTokens === undefined ? "—" : number.format(record.usage.outputTokens)}`}</DetailTerm>
-            {record.errorCode || record.errorMessage ? <DetailTerm label="错误"><span className="api-stats-error-text" title={record.errorMessage}>{record.errorMessage || "—"}{record.errorCode ? `（${record.errorCode}）` : ""}</span></DetailTerm> : null}
+            <DetailTerm label={canvasTranslate("渠道 / 分组")}>{record.channelName || record.channelId || "—"}{record.groupName ? ` · ${record.groupName}` : ""}</DetailTerm>
+            <DetailTerm label={canvasTranslate("开始时间")}>{dayjs(record.startedAt).format("YYYY-MM-DD HH:mm:ss")}</DetailTerm>
+            <DetailTerm label={canvasTranslate("耗时")}>{duration(record.durationMs)}</DetailTerm>
+            <DetailTerm label="Token">{record.usage?.inputTokens === undefined && record.usage?.outputTokens === undefined ? "—" : canvasTranslate("输入 {0} / 输出 {1}",[record.usage?.inputTokens === undefined ? "—" : number.format(record.usage.inputTokens),record.usage?.outputTokens === undefined ? "—" : number.format(record.usage.outputTokens)])}</DetailTerm>
+            {record.errorCode || record.errorMessage ? <DetailTerm label={canvasTranslate("错误")}><span className="api-stats-error-text" title={record.errorMessage}>{record.errorMessage || "—"}{record.errorCode ? `（${record.errorCode}）` : ""}</span></DetailTerm> : null}
         </dl>
         <div className="api-stats-detail-tabs">
             <Tabs value={tab} onValueChange={(next) => setTab(next as DetailTab)}>
                 <TabsList variant="line">
-                    <TabsTrigger value="request">请求参数</TabsTrigger>
-                    <TabsTrigger value="upstream">实际请求{record.upstream?.length ? ` ${record.upstream.length}` : ""}</TabsTrigger>
-                    <TabsTrigger value="response">返回</TabsTrigger>
+                    <TabsTrigger value="request">{canvasTranslate("请求参数")}</TabsTrigger>
+                    <TabsTrigger value="upstream">{canvasTranslate("实际请求")}{record.upstream?.length ? ` ${record.upstream.length}` : ""}</TabsTrigger>
+                    <TabsTrigger value="response">{canvasTranslate("返回")}</TabsTrigger>
                 </TabsList>
             </Tabs>
-            {value ? <Button type="button" variant="ghost" size="xs" onClick={() => void copy()}>{copied === tab ? "已复制" : "复制"}</Button> : null}
+            {value ? <Button type="button" variant="ghost" size="xs" onClick={() => void copy()}>{copied === tab ? canvasTranslate("已复制") : canvasTranslate("复制")}</Button> : null}
         </div>
         {value ? <pre className="api-stats-detail-pre">{JSON.stringify(value, null, 2)}</pre> : <p className="api-stats-caption">{emptyText}</p>}
     </>;
 }
 
 function DetailTerm({ label, children }: { label: string; children: React.ReactNode }) {
-    return <><dt>{label}</dt><dd>{children}</dd></>;
+    useCanvasLocale();
+    return <><dt>{canvasTranslate(label)}</dt><dd>{children}</dd></>;
 }

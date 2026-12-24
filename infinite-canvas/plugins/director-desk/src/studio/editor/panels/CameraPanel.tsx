@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { MotionPanel } from "./MotionPanel";
 import { Camera, Download, Eye, Images, Send, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,6 +33,7 @@ export function CameraPanel() {
 }
 
 function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }) {
+    useCanvasLocale();
   const [activeTab, setActiveTab] = useState<"properties" | "captures" | "motion">("properties");
   const [captureError, setCaptureError] = useState<string | null>(null);
   const [hoveredCaptureId, setHoveredCaptureId] = useState<string | null>(null);
@@ -263,7 +265,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
 
   function renderCaptureCards(captureList: DirectorCameraCapture[]) {
     return (
-      <div className="camera-capture-grid" aria-label="相机截图列表">
+      <div className="camera-capture-grid" aria-label={canvasTranslate("相机截图列表")}>
         {captureList.map((capture) => {
           const captureActive = hoveredCaptureId === capture.id;
 
@@ -275,14 +277,14 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
                 onMouseEnter={() => setHoveredCaptureId(capture.id)}
                 onMouseLeave={() => setHoveredCaptureId((current) => (current === capture.id ? null : current))}
               >
-                <img className="camera-capture-thumb" alt={`${capture.name} 缩略图`} src={capture.dataUrl} />
+                <img className="camera-capture-thumb" alt={canvasTranslate("{0} 缩略图",[capture.name])} src={capture.dataUrl} />
                 <div
-                  aria-label={`${capture.name} 缩略图操作`}
+                  aria-label={canvasTranslate("{0} 缩略图操作",[capture.name])}
                   className={`camera-capture-actions${captureActive ? " is-visible" : ""}`}
                   role="group"
                 >
                   <button
-                    aria-label={`删除截图 ${capture.name}`}
+                    aria-label={canvasTranslate("删除截图 {0}",[capture.name])}
                     className="camera-capture-action"
                     type="button"
                     onClick={(event) => {
@@ -293,7 +295,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
                     <Trash2 aria-hidden="true" size={14} strokeWidth={1.9} />
                   </button>
                   <button
-                    aria-label={`发送到画布 ${capture.name}`}
+                    aria-label={canvasTranslate("发送到画布 {0}",[capture.name])}
                     className="camera-capture-action"
                     type="button"
                     onClick={(event) => {
@@ -304,7 +306,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
                     <Send aria-hidden="true" size={14} />
                   </button>
                   <button
-                    aria-label={`查看截图 ${capture.name}`}
+                    aria-label={canvasTranslate("查看截图 {0}",[capture.name])}
                     className="camera-capture-action"
                     type="button"
                     onClick={(event) => {
@@ -326,7 +328,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
 
   function renderCurrentCameraCaptureGrid() {
     if (captures.length === 0) {
-      return <div className="capture-list-placeholder">当前还没有机位截图，可先从当前机位生成一张预览。</div>;
+      return <div className="capture-list-placeholder">{canvasTranslate("当前还没有机位截图，可先从当前机位生成一张预览。")}</div>;
     }
 
     return renderCaptureCards(captures);
@@ -334,11 +336,11 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
 
   function renderCaptureEmptyState() {
     return (
-      <div className="camera-capture-empty object-search-empty-state" role="status" aria-label="暂无摄像机截图">
+      <div className="camera-capture-empty object-search-empty-state" role="status" aria-label={canvasTranslate("暂无摄像机截图")}>
         <span className="object-search-empty-icon" data-testid="camera-capture-empty-icon">
           <Images aria-hidden="true" size={16} strokeWidth={1.8} />
         </span>
-        <span>暂无摄像机截图</span>
+        <span>{canvasTranslate("暂无摄像机截图")}</span>
       </div>
     );
   }
@@ -353,10 +355,10 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
               .map((group) => (
                 <section
                   key={group.camera.id}
-                  aria-label={`${group.camera.name}截图`}
+                  aria-label={canvasTranslate("{0}截图",[group.camera.name])}
                   className="camera-capture-group"
                 >
-                  <h3>{group.camera.name}截图</h3>
+                  <h3>{group.camera.name}{canvasTranslate("截图")}</h3>
                   {renderCaptureCards(group.captures)}
                 </section>
               ))
@@ -377,7 +379,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
       <div className="camera-capture-overview-footer">
         <button className="camera-capture-clear-all" type="button" onClick={handleClearAllCaptures}>
           <Trash2 aria-hidden="true" data-testid="camera-capture-clear-icon" size={14} strokeWidth={1.9} />
-          <span>清空全部</span>
+          <span>{canvasTranslate("清空全部")}</span>
         </button>
         <button
           className="camera-capture-send-all viewport-toolbar-crowd-confirm"
@@ -385,7 +387,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
           onClick={sendAllCapturesToCanvas}
         >
           <Send aria-hidden="true" data-testid="camera-capture-send-icon" size={14} strokeWidth={1.9} />
-          <span>发送到画布</span>
+          <span>{canvasTranslate("发送到画布")}</span>
         </button>
       </div>
     );
@@ -406,19 +408,19 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
 
     return (
       <div
-        aria-label="相机截图查看器"
+        aria-label={canvasTranslate("相机截图查看器")}
         className="camera-capture-viewer"
         role="dialog"
         onClick={closeViewer}
       >
         <div
-          aria-label="相机截图查看器工具栏"
+          aria-label={canvasTranslate("相机截图查看器工具栏")}
           className="camera-capture-viewer-toolbar"
           role="toolbar"
           onClick={(event) => event.stopPropagation()}
         >
           <button
-            aria-label="放大图片"
+            aria-label={canvasTranslate("放大图片")}
             className="camera-capture-viewer-tool"
             type="button"
             onClick={() => handleViewerZoom("in")}
@@ -426,7 +428,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             <ZoomIn aria-hidden="true" size={18} strokeWidth={2} />
           </button>
           <button
-            aria-label="缩小图片"
+            aria-label={canvasTranslate("缩小图片")}
             className="camera-capture-viewer-tool"
             type="button"
             onClick={() => handleViewerZoom("out")}
@@ -434,7 +436,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             <ZoomOut aria-hidden="true" size={18} strokeWidth={2} />
           </button>
           <button
-            aria-label="下载图片"
+            aria-label={canvasTranslate("下载图片")}
             className="camera-capture-viewer-tool"
             type="button"
             onClick={() => downloadDataUrl(viewerCapture.dataUrl, `${viewerCapture.name}.png`)}
@@ -442,7 +444,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             <Download aria-hidden="true" size={18} strokeWidth={2} />
           </button>
           <button
-            aria-label="关闭相机截图查看器"
+            aria-label={canvasTranslate("关闭相机截图查看器")}
             className="camera-capture-viewer-tool camera-capture-viewer-close"
             type="button"
             onClick={closeViewer}
@@ -453,7 +455,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
         <div className="camera-capture-viewer-stage">
           <img
             className={viewerImageClassName}
-            alt={`${viewerCapture.name} 查看大图`}
+            alt={canvasTranslate("{0} 查看大图",[viewerCapture.name])}
             src={viewerCapture.dataUrl}
             style={{ transform: `translate(${viewerOffset.x}px, ${viewerOffset.y}px) scale(${viewerScale})` }}
             onClick={(event) => event.stopPropagation()}
@@ -468,27 +470,27 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
 
   return (
     <InspectorPanel
-      title="摄像机"
-      ariaLabel="摄像机右侧属性面板"
+      title={canvasTranslate("摄像机")}
+      ariaLabel={canvasTranslate("摄像机右侧属性面板")}
       className={activeTab === "captures" ? "camera-inspector-captures" : undefined}
       footer={renderCaptureOverviewFooter()}
       tabs={[
-        { label: "属性", active: activeTab === "properties", onClick: () => setActiveTab("properties") },
-        ...(rig ? [{ label: "轨迹", active: activeTab === "motion", onClick: () => setActiveTab("motion") }] : []),
-        { label: "摄像机截图", active: activeTab === "captures", onClick: () => setActiveTab("captures") },
+        { label: canvasTranslate("属性"), active: activeTab === "properties", onClick: () => setActiveTab("properties") },
+        ...(rig ? [{ label: canvasTranslate("轨迹"), active: activeTab === "motion", onClick: () => setActiveTab("motion") }] : []),
+        { label: canvasTranslate("摄像机截图"), active: activeTab === "captures", onClick: () => setActiveTab("captures") },
       ]}
     >
       {activeTab === "motion" && rig ? <MotionPanel object={rig} /> : activeTab === "properties" ? (
         <>
           <InspectorTextField
-            label="名称"
-            ariaLabel="机位名称"
+            label={canvasTranslate("名称")}
+            ariaLabel={canvasTranslate("机位名称")}
             value={currentCamera.name}
             onChange={(value) => updateCamera(currentCamera.id, { name: value })}
           />
           <InspectorSelectField
-            label="切换机位"
-            ariaLabel="切换机位"
+            label={canvasTranslate("切换机位")}
+            ariaLabel={canvasTranslate("切换机位")}
             value={currentCamera.id}
             onChange={(value) => setActiveCamera(value)}
           >
@@ -499,11 +501,11 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             ))}
           </InspectorSelectField>
           <InspectorAxisGroup
-            label="位置"
+            label={canvasTranslate("位置")}
             axes={[
               {
                 axis: "X",
-                ariaLabel: "机位位置 X",
+                ariaLabel: canvasTranslate("机位位置 X"),
                 value: currentCamera.transform.position[0],
                 onChange: (value) =>
                   updateCamera(currentCamera.id, {
@@ -515,7 +517,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
               },
               {
                 axis: "Y",
-                ariaLabel: "机位位置 Y",
+                ariaLabel: canvasTranslate("机位位置 Y"),
                 value: currentCamera.transform.position[1],
                 onChange: (value) =>
                   updateCamera(currentCamera.id, {
@@ -527,7 +529,7 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
               },
               {
                 axis: "Z",
-                ariaLabel: "机位位置 Z",
+                ariaLabel: canvasTranslate("机位位置 Z"),
                 value: currentCamera.transform.position[2],
                 onChange: (value) =>
                   updateCamera(currentCamera.id, {
@@ -540,12 +542,12 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             ]}
           />
           <InspectorSelectField
-            label="注视目标"
-            ariaLabel="注视目标模式"
+            label={canvasTranslate("注视目标")}
+            ariaLabel={canvasTranslate("注视目标模式")}
             value={targetSelectValue}
             onChange={handleTargetSelection}
           >
-            <option value="manual">手动坐标</option>
+            <option value="manual">{canvasTranslate("手动坐标")}</option>
             {focusableObjects.map((item) => (
               <option key={item.id} value={`object:${item.id}`}>
                 {item.name}
@@ -553,46 +555,46 @@ function CameraControls({ currentCamera }: { currentCamera: DirectorCameraShot }
             ))}
           </InspectorSelectField>
           <InspectorAxisGroup
-            label="注视坐标"
+            label={canvasTranslate("注视坐标")}
             axes={[
               {
                 axis: "X",
-                ariaLabel: "注视坐标 X",
+                ariaLabel: canvasTranslate("注视坐标 X"),
                 value: currentCamera.target[0],
                 onChange: (value) => updateManualTarget(0, value),
               },
               {
                 axis: "Y",
-                ariaLabel: "注视坐标 Y",
+                ariaLabel: canvasTranslate("注视坐标 Y"),
                 value: currentCamera.target[1],
                 onChange: (value) => updateManualTarget(1, value),
               },
               {
                 axis: "Z",
-                ariaLabel: "注视坐标 Z",
+                ariaLabel: canvasTranslate("注视坐标 Z"),
                 value: currentCamera.target[2],
                 onChange: (value) => updateManualTarget(2, value),
               },
             ]}
           />
           <InspectorRangeNumberField
-            label="视野角度 (FOV)"
-            rangeAriaLabel="机位 FOV 滑杆"
-            numberAriaLabel="机位 FOV"
+            label={canvasTranslate("视野角度 (FOV)")}
+            rangeAriaLabel={canvasTranslate("机位 FOV 滑杆")}
+            numberAriaLabel={canvasTranslate("机位 FOV")}
             max="120"
             min="10"
             step="0.1"
             value={currentCamera.fov}
             onValueChange={(value) => updateCamera(currentCamera.id, { fov: Number(value) })}
           />
-          <InspectorSection title="相机截图" className="camera-capture-section">
+          <InspectorSection title={canvasTranslate("相机截图")} className="camera-capture-section">
             <button
               className="camera-capture-current-button"
               type="button"
               onClick={() => void handleCameraCapture()}
             >
               <Camera aria-hidden="true" data-testid="camera-current-capture-icon" size={14} strokeWidth={1.9} />
-              <span>当前机位截图</span>
+              <span>{canvasTranslate("当前机位截图")}</span>
             </button>
             {captureError ? <p>{captureError}</p> : null}
             {renderCurrentCameraCaptureGrid()}

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { useEffect, useState } from "react";
 import { BookOpen, Bot, Keyboard, Maximize, Minimize, Settings2 } from "lucide-react";
@@ -74,6 +75,7 @@ function CanvasAgentAction() {
 }
 
 function CanvasFullscreenAction({ style }: { style?: { color: string } }) {
+    useCanvasLocale();
     const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
     useEffect(() => {
         const update = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -85,7 +87,7 @@ function CanvasFullscreenAction({ style }: { style?: { color: string } }) {
             if (document.fullscreenElement) await document.exitFullscreen();
             else await document.documentElement.requestFullscreen();
         } catch {
-            toast.error("无法进入全屏模式");
+            toast.error(canvasTranslate("无法进入全屏模式"));
         }
     };
     const title = fullscreen ? "退出全屏" : "进入全屏";

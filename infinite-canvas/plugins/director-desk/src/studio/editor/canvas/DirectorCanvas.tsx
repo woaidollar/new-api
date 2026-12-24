@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { drawingSpan, MotionDrawingCamera, MotionDrawingSurface } from "./MotionDrawing";
 import { sceneAtTime } from "../schema/motion";
 import { useMotionClock } from "../store/motionPlayback";
@@ -536,12 +537,13 @@ function ViewportGizmoOverlay({
   onSnapshotChange: (snapshot: CameraShotSnapshot) => void;
   snapshot: CameraShotSnapshot;
 }) {
+    useCanvasLocale();
   function selectAxisDirection(direction: [number, number, number]) {
     onSnapshotChange(getViewportSnapshotFromGizmoDirection(snapshot, new Vector3(...direction)));
   }
 
   return (
-    <div className="viewport-gizmo-overlay" aria-label="3D视口原生坐标控件">
+    <div className="viewport-gizmo-overlay" aria-label={canvasTranslate("3D视口原生坐标控件")}>
       <Canvas
         className="viewport-gizmo-canvas"
         camera={{ fov: snapshot.fov, position: [0, 0, 1] }}
@@ -549,11 +551,11 @@ function ViewportGizmoOverlay({
       >
         <ViewportGizmoContent onSnapshotChange={onSnapshotChange} snapshot={snapshot} />
       </Canvas>
-      <div className="viewport-gizmo-hit-layer" aria-label="3D视口坐标切换按钮">
+      <div className="viewport-gizmo-hit-layer" aria-label={canvasTranslate("3D视口坐标切换按钮")}>
         {GIZMO_AXIS_HIT_TARGETS.map((target) => (
           <button
             key={target.label}
-            aria-label={target.label}
+            aria-label={canvasTranslate(target.label)}
             className={`viewport-gizmo-hit-button ${target.className}`}
             style={getViewportGizmoHitButtonStyle(snapshot, target.direction)}
             type="button"

@@ -1,3 +1,4 @@
+import { getCanvasLanguage } from "@infinite-canvas/plugin-sdk/i18n";
 import { canvasImportMedia } from "@infinite-canvas/plugin-sdk/builtin";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CanvasNodeContext, PluginContext } from "@infinite-canvas/plugin-sdk";
@@ -46,7 +47,7 @@ export function Studio({ ctx, node, onClose }: StudioProps) {
         });
         const theme = () => {
             const colors = ctx.appearance.getSnapshot();
-            port.postMessage({ theme: document.documentElement.classList.contains("dark") ? "dark" : "light", colors: colors?.useDefaultColors ? null : colors });
+            port.postMessage({ language: getCanvasLanguage(), theme: document.documentElement.classList.contains("dark") ? "dark" : "light", colors: colors?.useDefaultColors ? null : colors });
         };
         const appearance = new MutationObserver(theme);
         async function handle(message: DeskAction) {
@@ -101,7 +102,7 @@ export function Studio({ ctx, node, onClose }: StudioProps) {
         };
         frame.srcdoc = studioDocument;
         container.current!.append(frame);
-        appearance.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style"] });
+        appearance.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "lang"] });
         return () => { controller.abort(); releaseCommands?.(); setRequest(null); appearance.disconnect(); void waitForWrites(); port.close(); frame.onload = null; frame.remove(); };
     }, [ctx, sceneId]);
     return <div className="relative flex h-full w-full flex-col">

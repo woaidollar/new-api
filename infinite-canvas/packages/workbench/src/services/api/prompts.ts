@@ -1,3 +1,4 @@
+import { getCanvasLanguage } from "@infinite-canvas/plugin-sdk/i18n";
 import { appDatabase } from "@workbench/utils/indexed-db";
 import localforage from "localforage";
 
@@ -240,5 +241,5 @@ function isActiveOption(value: string) {
 
 export function formatPromptDate(value: string) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+    return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(getCanvasLanguage(), { year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }

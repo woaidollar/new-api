@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useRef, useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -15,6 +16,7 @@ const systems: Record<Format, string> = {
 const stripFence = (text: string) => text.trim().replace(/^```[a-z]*\n([\s\S]*?)\n?```$/i, "$1").trim();
 
 export function RendererPanel({ ctx }: CanvasNodePanelProps) {
+    useCanvasLocale();
     const format = formatOf(ctx.node);
     const content = (ctx.node.metadata?.content as string | undefined) ?? "";
     const [prompt, setPrompt] = useState("");
@@ -38,7 +40,7 @@ export function RendererPanel({ ctx }: CanvasNodePanelProps) {
         } catch (cause) {
             if (!abort.signal.aborted && !ctx.scope.signal.aborted) {
                 console.error("[multi-format-renderer] generate", cause);
-                setError("生成没有完成，请检查文本模型设置后重试。");
+                setError(canvasTranslate("生成没有完成，请检查文本模型设置后重试。"));
             }
         } finally {
             if (controller.current === abort) controller.current = null;
@@ -59,8 +61,8 @@ export function RendererPanel({ ctx }: CanvasNodePanelProps) {
                 rows={4}
                 value={prompt}
                 disabled={running}
-                placeholder={content ? `描述要如何修改当前的 ${formats[format]} 内容` : `描述要生成的 ${formats[format]} 内容`}
-                aria-label="生成要求"
+                placeholder={content ? canvasTranslate("描述要如何修改当前的 {0} 内容",[formats[format]]) : canvasTranslate("描述要生成的 {0} 内容",[formats[format]])}
+                aria-label={canvasTranslate("生成要求")}
                 className="resize-none border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
                 onChange={(event) => setPrompt(event.target.value)}
                 onKeyDown={(event) => {
@@ -68,13 +70,13 @@ export function RendererPanel({ ctx }: CanvasNodePanelProps) {
                 }}
             />
             <div className="mt-2 flex items-center justify-between gap-2">
-                <span role={error ? "alert" : "status"} className="min-w-0 truncate text-xs" style={{ color: ctx.theme.node.muted }}>{error || (running ? "正在生成…" : `使用默认文本模型生成 ${formats[format]}`)}</span>
+                <span role={error ? "alert" : "status"} className="min-w-0 truncate text-xs" style={{ color: ctx.theme.node.muted }}>{error || (running ? canvasTranslate("正在生成…") : canvasTranslate("使用默认文本模型生成 {0}",[formats[format]]))}</span>
                 <Button
                     type="button"
                     size="icon-sm"
                     variant="ghost"
                     className="shrink-0 rounded-full"
-                    aria-label={running ? "停止生成" : "开始生成"}
+                    aria-label={running ? canvasTranslate("停止生成") : canvasTranslate("开始生成")}
                     disabled={!running && !prompt.trim()}
                     onClick={() => running ? controller.current?.abort() : void run()}
                 >

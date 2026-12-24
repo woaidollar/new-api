@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useSyncExternalStore } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
 import { toast } from "sonner";
@@ -12,10 +13,11 @@ import { hostActions, hostContext } from "@workbench/lib/canvas/host-actions";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 
 function CanvasZoomScale({ ctx, canvas, theme, setZoom }: PluginMenuItemContentProps & { setZoom: (scale: number) => void }) {
+    useCanvasLocale();
     const scale = useSyncExternalStore(canvas.subscribe, canvas.getSnapshot).viewport.k;
     const failed = (error: unknown) => {
         console.error("[canvas] viewport controls", error);
-        if (!ctx.signal.aborted && !canvas.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error("暂时无法调整画布视图，请重试。", workbenchMessageOptions.error);
+        if (!ctx.signal.aborted && !canvas.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(canvasTranslate("暂时无法调整画布视图，请重试。"), workbenchMessageOptions.error);
     };
     return <>
         <Tooltip>
@@ -28,9 +30,9 @@ function CanvasZoomScale({ ctx, canvas, theme, setZoom }: PluginMenuItemContentP
                 className="w-24"
                 style={{ accentColor: theme.node.activeStroke }}
                 onChange={(event) => { try { setZoom(Number(event.target.value) / 100); } catch (error) { failed(error); } }}
-                aria-label={"放大/缩小画布"}
+                aria-label={canvasTranslate("放大/缩小画布")}
             /></TooltipTrigger>
-            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>{"放大/缩小画布"}</TooltipContent>
+            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>{canvasTranslate("放大/缩小画布")}</TooltipContent>
         </Tooltip>
         <span className="w-10 text-right text-xs tabular-nums" style={{ color: theme.node.muted }}>{Math.round(scale * 100)}%</span>
     </>;

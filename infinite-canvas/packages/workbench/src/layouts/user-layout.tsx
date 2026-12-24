@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useContext, useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useMatch } from "react-router-dom";
@@ -24,8 +25,10 @@ import { usePluginStore } from "@workbench/stores/use-plugin-store";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 
+function CanvasBrandLabel() { useCanvasLocale(); return <>{canvasTranslate("无限画布")}</>; }
+
 const brand = <Link to="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-base font-medium tracking-tight">
-    <span className="size-5 bg-current" style={{ mask: `url(${import.meta.env?.BASE_URL ?? "/"}logo.svg) center / contain no-repeat` }} />无限画布
+    <span className="size-5 bg-current" style={{ mask: `url(${import.meta.env?.BASE_URL ?? "/"}logo.svg) center / contain no-repeat` }} /><CanvasBrandLabel />
 </Link>;
 
 type NavigationEntry = Omit<PluginLayoutProps["items"][number], "label"> & {
@@ -53,6 +56,7 @@ function LayoutFrame({ entry, parentSignal, fallback, ...props }: Pick<PluginLay
 }
 
 export default function UserLayout({ children }: { children: ReactNode }) {
+    useCanvasLocale();
     const tools = useContext(NavigationContext);
     const { pathname } = useLocation();
     const canvas = useMatch("/canvas/:id");
@@ -73,7 +77,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
         const active = extension?.params.pageId === entry.id;
         catalog.push({ id: entry.id, title: item.title, to, active, icon: item.icon ?? <Puzzle className="size-4" /> });
     }
-    const entries = (binding ? resolveNavigation(catalog, binding) : catalog).map(({ icon, ...item }) => ({ ...item, label: <>{icon}<span>{item.title}</span></> }));
+    const entries = (binding ? resolveNavigation(catalog, binding) : catalog).map(({ icon, ...item }) => ({ ...item, label: <>{icon}<span>{canvasTranslate(item.title)}</span></> }));
     const items = entries.filter((item) => !item.hidden);
     const actions = <UserStatusActions showConfig={pathname !== "/canvas" && pathname !== "/create"} />;
     const navigation = <AppTopNav items={items} brand={brand} actions={actions} />;

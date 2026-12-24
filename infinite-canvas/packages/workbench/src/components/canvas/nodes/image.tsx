@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { toast } from "sonner";
@@ -22,6 +23,7 @@ type ImageSlot = NonNullable<NonNullable<ReadonlyCanvasNode["metadata"]>["images
 const selectionColor = "var(--canvas-node-activeStroke, #2f80ff)";
 
 export function ImageContent({ ctx }: CanvasNodeContentProps) {
+    useCanvasLocale();
     const { node, theme, expanded: batchExpanded } = ctx;
     const showImageInfo = useCanvasStore((state) => state.projects.find((project) => project.id === ctx.scope.projectId)?.showImageInfo);
     const resource = readNodeResource(node, "render", ctx.scope);
@@ -67,20 +69,20 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
     if (!isBatchRoot && node.metadata?.status === "loading") content = (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3" style={{ color: theme.node.activeStroke }}>
             <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />
-            <span className="text-[10px] tracking-[0.2em]">{"生成中"}</span>
+            <span className="text-[10px] tracking-[0.2em]">{canvasTranslate("生成中")}</span>
         </div>
     );
     else if (!isBatchRoot && node.metadata?.status === "error") content = (
         <div className="flex max-w-[260px] flex-col items-center gap-3 px-5 text-center">
-            <div className="text-xs leading-5 text-red-300">{node.metadata.errorDetails || "生成失败"}</div>
+            <div className="text-xs leading-5 text-red-300">{node.metadata.errorDetails || canvasTranslate("生成失败")}</div>
             <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }} onClick={(event) => { event.stopPropagation(); onRetryBatchImage(); }} onMouseDown={(event) => event.stopPropagation()}>
-                <RefreshCw className="size-3.5" />{node.metadata.tasks?.length ? "查询原任务" : "重试"}
+                <RefreshCw className="size-3.5" />{node.metadata.tasks?.length ? canvasTranslate("查询原任务") : canvasTranslate("重试")}
             </button>
         </div>
     );
     else if (!isBatchRoot && !hasImage) content = <div className="flex h-full w-full flex-col items-center justify-center gap-3" style={{ color: theme.node.placeholder }}>
         <div className="flex size-14 items-center justify-center rounded-2xl" style={{ background: theme.toolbar.activeBg }}><ImageIcon className="size-6 opacity-30" /></div>
-        <span className="text-[10px] tracking-[0.18em] opacity-50">{"空图片节点"}</span>
+        <span className="text-[10px] tracking-[0.18em] opacity-50">{canvasTranslate("空图片节点")}</span>
     </div>;
 
     else content = (
@@ -100,15 +102,15 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
                         onError={() => setFailedPreview(primarySource)}
                         className={`pointer-events-none block h-full w-full select-none ${node.metadata?.freeResize ? "object-fill" : "object-contain"}`}
                     />
-                ) : hasImage ? <div className="grid size-full place-items-center" title={"双击查看图片"}><ImageIcon className="size-6 opacity-40" /></div> : (
+                ) : hasImage ? <div className="grid size-full place-items-center" title={canvasTranslate("双击查看图片")}><ImageIcon className="size-6 opacity-40" /></div> : (
                     <ImageSlotStatus image={primaryImage} />
                 )}
             </div>
             {primaryImage?.status === "error" ? <BatchImageFailureActions placement="left" onRetry={() => onRetryBatchImage(primaryImage.id)} onDelete={() => onDeleteBatchImage(primaryImage.id)} /> : null}
             {primaryImage && hasImage ? (
-                <button type="button" className="pointer-events-none absolute left-2.5 top-2.5 z-30 flex h-8 items-center gap-1 rounded-lg border px-2 text-[10px] font-medium opacity-0 shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02] group-hover/node:pointer-events-auto group-hover/node:opacity-100" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={"下载"} onClick={(event) => (event.stopPropagation(), onDownloadBatchImage(primaryImage.id))}>
+                <button type="button" className="pointer-events-none absolute left-2.5 top-2.5 z-30 flex h-8 items-center gap-1 rounded-lg border px-2 text-[10px] font-medium opacity-0 shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02] group-hover/node:pointer-events-auto group-hover/node:opacity-100" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={canvasTranslate("下载")} onClick={(event) => (event.stopPropagation(), onDownloadBatchImage(primaryImage.id))}>
                     <Download className="size-3" />
-                    {"下载"}
+                    {canvasTranslate("下载")}
                 </button>
             ) : null}
             {isBatchRoot ? (
@@ -116,7 +118,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
                     type="button"
                     className="absolute right-2.5 top-2.5 z-30 flex h-8 items-center justify-center gap-1.5 rounded-full border px-3 text-xs font-semibold shadow-[0_6px_18px_rgba(28,25,23,.16)] backdrop-blur-md transition hover:scale-[1.02]"
                     style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }}
-                    aria-label={batchExpanded ? "图片组已展开" : "图片组已收起"}
+                    aria-label={batchExpanded ? canvasTranslate("图片组已展开") : canvasTranslate("图片组已收起")}
                     onClick={(event) => {
                         event.stopPropagation();
                         onToggleBatch();
@@ -124,7 +126,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
                     onMouseDown={(event) => event.stopPropagation()}
                     onPointerDown={(event) => event.stopPropagation()}
                 >
-                    <span className="leading-none">{`${batchCount} 张`}</span>
+                    <span className="leading-none">{canvasTranslate("{0} 张",[batchCount])}</span>
                     <ChevronRight className={`size-3.5 opacity-80 transition-transform ${batchExpanded ? "rotate-90" : ""}`} />
                 </button>
             ) : null}
@@ -137,6 +139,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
 }
 
 function ExpandedImageCard({ node, image, index, scope, onView, onSetPrimary, onDuplicate, onDownload, onRetry, onDelete }: { node: ReadonlyCanvasNode; image: ImageSlot; index: number; scope: ScopeBinding; onView: () => void; onSetPrimary: () => void; onDuplicate: () => void; onDownload: () => void; onRetry: () => void; onDelete: () => void }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const resource = readNodeResource(node, "render", scope, image.id);
     const hasImage = resource?.kind === "image";
@@ -177,20 +180,20 @@ function ExpandedImageCard({ node, image, index, scope, onView, onSetPrimary, on
                 onView();
             }}
         >
-            {source && source !== failedPreview ? <img src={source} alt={node.title} draggable={false} onError={() => setFailedPreview(source)} className="pointer-events-none h-full w-full select-none object-contain" /> : hasImage ? <div className="grid size-full place-items-center" title={"双击查看图片"}><ImageIcon className="size-6 opacity-40" /></div> : <ImageSlotStatus image={image} />}
+            {source && source !== failedPreview ? <img src={source} alt={node.title} draggable={false} onError={() => setFailedPreview(source)} className="pointer-events-none h-full w-full select-none object-contain" /> : hasImage ? <div className="grid size-full place-items-center" title={canvasTranslate("双击查看图片")}><ImageIcon className="size-6 opacity-40" /></div> : <ImageSlotStatus image={image} />}
             {hasImage ? (
                 <div className="pointer-events-none absolute inset-x-2 top-2 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/node:pointer-events-auto group-hover/node:opacity-100">
-                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={"下载"} onClick={(event) => (event.stopPropagation(), onDownload())}>
+                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={canvasTranslate("下载")} onClick={(event) => (event.stopPropagation(), onDownload())}>
                         <Download className="size-3 shrink-0" />
-                        <span className="truncate">{"下载"}</span>
+                        <span className="truncate">{canvasTranslate("下载")}</span>
                     </button>
-                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={"创建副本"} onClick={(event) => (event.stopPropagation(), onDuplicate())}>
+                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={canvasTranslate("创建副本")} onClick={(event) => (event.stopPropagation(), onDuplicate())}>
                         <Copy className="size-3 shrink-0" />
-                        <span className="truncate">{"创建副本"}</span>
+                        <span className="truncate">{canvasTranslate("创建副本")}</span>
                     </button>
-                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={"设为主图"} onClick={(event) => (event.stopPropagation(), onSetPrimary())}>
+                    <button type="button" className="flex h-8 min-w-0 flex-1 items-center justify-center gap-1 rounded-lg border px-1.5 text-[10px] font-medium shadow-[0_6px_18px_rgba(15,23,42,.16)] backdrop-blur-md transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.toolbar.activeText }} title={canvasTranslate("设为主图")} onClick={(event) => (event.stopPropagation(), onSetPrimary())}>
                         <Star className="size-3 shrink-0" style={{ color: selectionColor }} />
-                        <span className="truncate">{"设为主图"}</span>
+                        <span className="truncate">{canvasTranslate("设为主图")}</span>
                     </button>
                 </div>
             ) : null}
@@ -200,15 +203,16 @@ function ExpandedImageCard({ node, image, index, scope, onView, onSetPrimary, on
 }
 
 function BatchImageFailureActions({ placement, onRetry, onDelete }: { placement: "left" | "right"; onRetry: () => void; onDelete: () => void }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     return (
         <div className={`absolute top-3 z-30 flex items-center gap-1.5 ${placement === "left" ? "left-3" : "right-3"}`}>
             <button type="button" className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-sm transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }} onClick={(event) => (event.stopPropagation(), onRetry())}>
                 <RefreshCw className="size-3.5" />
-                {"重试"}
+                {canvasTranslate("重试")}
             </button>
-            <button type="button" className="grid size-8 place-items-center rounded-lg border shadow-sm transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }} onClick={(event) => (event.stopPropagation(), onDelete())} aria-label={"删除"} title={"删除"}>
+            <button type="button" className="grid size-8 place-items-center rounded-lg border shadow-sm transition hover:scale-[1.02]" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border, color: theme.node.text }} onClick={(event) => (event.stopPropagation(), onDelete())} aria-label={canvasTranslate("删除")} title={canvasTranslate("删除")}>
                 <Trash2 className="size-3.5" />
             </button>
         </div>
@@ -216,13 +220,14 @@ function BatchImageFailureActions({ placement, onRetry, onDelete }: { placement:
 }
 
 function ImageSlotStatus({ image }: { image?: ImageSlot }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     const failed = image?.status === "error";
     return (
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-6 text-center" style={{ background: theme.node.fill, color: failed ? theme.node.text : theme.node.activeStroke }}>
-            {failed ? <span className="text-xs leading-5">{image.errorDetails || "生成失败"}</span> : <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />}
-            {!failed ? <span className="text-[10px] tracking-[0.2em]">{"生成中"}</span> : null}
+            {failed ? <span className="text-xs leading-5">{image.errorDetails || canvasTranslate("生成失败")}</span> : <div className="size-10 animate-spin rounded-full border-2" style={{ borderColor: theme.node.stroke, borderTopColor: theme.node.activeStroke }} />}
+            {!failed ? <span className="text-[10px] tracking-[0.2em]">{canvasTranslate("生成中")}</span> : null}
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 "use client"
 
 import * as React from "react"
@@ -36,6 +37,7 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
 }
 
 function SheetContent({ className, children, side = "right", showCloseButton = true, overlayClassName, container, ...props }: React.ComponentProps<typeof SheetPrimitive.Content> & { side?: "top" | "right" | "bottom" | "left"; showCloseButton?: boolean; overlayClassName?: string; container?: HTMLElement | null }) {
+    useCanvasLocale();
   return (
     <SheetPortal container={container}>
       <SheetOverlay className={overlayClassName} />
@@ -53,7 +55,7 @@ function SheetContent({ className, children, side = "right", showCloseButton = t
           <SheetPrimitive.Close data-slot="sheet-close" asChild>
             <Button variant="ghost" className="absolute top-3 right-3" size="icon-sm">
               <XIcon />
-              <span className="sr-only">{"关闭"}</span>
+              <span className="sr-only">{canvasTranslate("关闭")}</span>
             </Button>
           </SheetPrimitive.Close>
         )}

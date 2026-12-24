@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { History, Plus } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { saveAs } from "file-saver";
@@ -46,6 +47,7 @@ const PRESET_PROMPTS = [
 ];
 
 export default function CreatePage() {
+    useCanvasLocale();
     const effectiveConfig = useEffectiveConfig();
     const updateConfig = useConfigStore((state) => state.updateConfig);
     const openConfigDialog = useConfigStore((state) => state.openConfigDialog);
@@ -148,7 +150,7 @@ export default function CreatePage() {
         }).catch((error) => {
             if (controller.signal.aborted) return;
             console.error("[create] read records", error);
-            toast.error("暂时无法读取创作记录。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("暂时无法读取创作记录。"), workbenchMessageOptions.error);
             setLoaded(true);
         });
         return () => controller.abort();
@@ -232,7 +234,7 @@ export default function CreatePage() {
             const audioLog = stored as AudioLog | null;
             const completed = kind === "image" ? Boolean(imageLog?.images.length) : kind === "video" ? Boolean(videoLog?.video) : Boolean(audioLog?.audio);
             const failureMessage = kind === "image"
-                ? imageLog?.slots.flatMap((slot) => slot.error ? [slot.error] : [])[0]
+                ? imageLog?.slots.flatMap((slot) => slot.error ? [canvasTranslate(slot.error)] : [])[0]
                 : kind === "video" ? videoLog?.error : audioLog?.error;
             const failed = kind === "image" ? imageLog?.status === "failed" || (Boolean(failureMessage) && !imageLog?.images.length) : videoLog?.status === "failed" || audioLog?.status === "failed";
             // 先把卡片状态落盘，再启动续跑；续跑会以当前会话为快照，晚到的状态更新会被旧快照覆盖。
@@ -297,10 +299,10 @@ export default function CreatePage() {
                 data: { dataUrl: image.dataUrl, storageKey: image.storageKey, width: image.width, height: image.height, bytes: image.bytes, mimeType: image.mimeType },
                 metadata: { source: "create-page", prompt: log.prompt },
             });
-            if (saved) toast.success("已加入我的资产", workbenchMessageOptions.success);
-            else toast.error("资产已发生变化，请重新确认。", workbenchMessageOptions.error);
+            if (saved) toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
+            else toast.error(canvasTranslate("资产已发生变化，请重新确认。"), workbenchMessageOptions.error);
         } catch {
-            toast.error("图片尚未保存到我的资产，请重试。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("图片尚未保存到我的资产，请重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -311,10 +313,10 @@ export default function CreatePage() {
                 data: { url: video.url, storageKey: video.storageKey, width: video.width, height: video.height, bytes: video.bytes, mimeType: video.mimeType },
                 metadata: { source: "create-page", prompt: log.prompt },
             });
-            if (saved) toast.success("已加入我的资产", workbenchMessageOptions.success);
-            else toast.error("资产已发生变化，请重新确认。", workbenchMessageOptions.error);
+            if (saved) toast.success(canvasTranslate("已加入我的资产"), workbenchMessageOptions.success);
+            else toast.error(canvasTranslate("资产已发生变化，请重新确认。"), workbenchMessageOptions.error);
         } catch {
-            toast.error("视频尚未保存到我的资产，请重试。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("视频尚未保存到我的资产，请重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -325,7 +327,7 @@ export default function CreatePage() {
             signal.throwIfAborted();
             saveAs(blob, `image-${image.id.slice(0, 8)}.png`);
         } catch {
-            if (!signal.aborted) toast.error("图片暂时无法下载，请重试。", workbenchMessageOptions.error);
+            if (!signal.aborted) toast.error(canvasTranslate("图片暂时无法下载，请重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -337,7 +339,7 @@ export default function CreatePage() {
             const extension = mime.getExtension(blob.type || audio.mimeType) || "mp3";
             saveAs(blob, `audio-${audio.id.slice(0, 8)}.${extension}`);
         } catch {
-            if (!signal.aborted) toast.error("音频暂时无法下载，请重试。", workbenchMessageOptions.error);
+            if (!signal.aborted) toast.error(canvasTranslate("音频暂时无法下载，请重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -349,19 +351,19 @@ export default function CreatePage() {
             const extension = mime.getExtension(blob.type || video.mimeType);
             saveAs(blob, extension ? `video-${video.id.slice(0, 8)}.${extension}` : "video");
         } catch {
-            if (!signal.aborted) toast.error("视频暂时无法下载，请重试。", workbenchMessageOptions.error);
+            if (!signal.aborted) toast.error(canvasTranslate("视频暂时无法下载，请重试。"), workbenchMessageOptions.error);
         }
     };
 
     const addReference = async (image: StoredOutputImage) => {
         const accepted = await acceptReferences([{ id: nanoid(), name: "生成结果.png", type: image.mimeType || "image/png", dataUrl: image.dataUrl, storageKey: image.storageKey }], pageAbort(), "append");
-        if (accepted) toast.success("已加入参考图", workbenchMessageOptions.success);
+        if (accepted) toast.success(canvasTranslate("已加入参考图"), workbenchMessageOptions.success);
     };
 
     const insertPickedAsset = async (payload: CanvasAssetInput) => {
         if (payload.kind === "text") setPrompt(payload.content);
         else if (payload.kind === "image") await acceptReferences([{ id: nanoid(), name: payload.title, type: payload.mimeType, dataUrl: payload.url, storageKey: payload.storageKey }], pageAbort(), "append");
-        else toast.warning("创作页只能使用文本或图片资产。", workbenchMessageOptions.warning);
+        else toast.warning(canvasTranslate("创作页只能使用文本或图片资产。"), workbenchMessageOptions.warning);
     };
 
     const reuse = async (log: CreateLog) => {
@@ -410,7 +412,7 @@ export default function CreatePage() {
             if (activeSessionId === id) createSession();
         } catch (error) {
             console.error("[create] delete session", error);
-            toast.error("创作记录暂时无法删除，请稍后重试。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("创作记录暂时无法删除，请稍后重试。"), workbenchMessageOptions.error);
         }
     };
 
@@ -476,15 +478,15 @@ export default function CreatePage() {
         <main className="flex h-full min-w-0 overflow-hidden bg-background text-foreground">
             <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
                 <Button type="button" variant="outline" size="sm" className="absolute left-4 top-4 z-10" onClick={() => setHistoryOpen(true)}>
-                    <History data-icon="inline-start" />{"创作记录"}
+                    <History data-icon="inline-start" />{canvasTranslate("创作记录")}
                 </Button>
                 {blank ? <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-10">
-                    <h2 className="text-balance text-center text-3xl font-semibold tracking-tight sm:text-[38px]">{greeting()}{"，今天想要创作什么？"}</h2>
+                    <h2 className="text-balance text-center text-3xl font-semibold tracking-tight sm:text-[38px]">{canvasTranslate(greeting())}{canvasTranslate("，今天想要创作什么？")}</h2>
                     <div className="mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-center gap-2">
                         {PRESET_PROMPTS.map((preset) => (
-                            <button key={preset} type="button" title={"点击填入输入框"} aria-label={`${"填入提示词"}：${preset}`} onClick={() => setPrompt(preset)}
+                            <button key={preset} type="button" title={canvasTranslate("点击填入输入框")} aria-label={`${canvasTranslate("填入提示词")}：${canvasTranslate(preset)}`} onClick={() => setPrompt(canvasTranslate(preset))}
                                 className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground shadow-sm transition-colors hover:border-foreground/20 hover:text-foreground">
-                                {preset}
+                                {canvasTranslate(preset)}
                             </button>
                         ))}
                     </div>
@@ -493,9 +495,9 @@ export default function CreatePage() {
                     <div ref={feed} className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-6 pb-72 pt-16 lg:px-10">
                         <div className="mx-auto w-full max-w-[1000px]">
                             <div className="mb-10 flex items-center justify-between gap-4">
-                                <h2 className="min-w-0 truncate text-[26px] font-semibold tracking-[-0.03em]">{session?.title || "新对话"}</h2>
+                                <h2 className="min-w-0 truncate text-[26px] font-semibold tracking-[-0.03em]">{session?.title || canvasTranslate("新对话")}</h2>
                                 <div className="flex shrink-0 items-center gap-2">
-                                    <Button variant="outline" size="sm" onClick={createSession}><Plus data-icon="inline-start" />{"新建对话"}</Button>
+                                    <Button variant="outline" size="sm" onClick={createSession}><Plus data-icon="inline-start" />{canvasTranslate("新建对话")}</Button>
                                 </div>
                             </div>
                             {agentThread ? (
@@ -510,8 +512,8 @@ export default function CreatePage() {
                     {composer}
                 </>}
             </section>
-            <GenerationWorkspaceSheet title={"创作记录"} open={historyOpen} onOpenChange={setHistoryOpen}
-                headerActions={<Button variant="ghost" size="icon-sm" aria-label={"新建对话"} onClick={() => { createSession(); setHistoryOpen(false); }}><Plus /></Button>}>
+            <GenerationWorkspaceSheet title={canvasTranslate("创作记录")} open={historyOpen} onOpenChange={setHistoryOpen}
+                headerActions={<Button variant="ghost" size="icon-sm" aria-label={canvasTranslate("新建对话")} onClick={() => { createSession(); setHistoryOpen(false); }}><Plus /></Button>}>
                 <CreateHistory hideHeader sessions={sessions} activeId={activeSessionId} onSelect={(id) => { openSession(id); setHistoryOpen(false); }} onCreate={() => { createSession(); setHistoryOpen(false); }} onDelete={(id) => void deleteSession(id)} className="border-r-0 p-0" />
             </GenerationWorkspaceSheet>
             <PromptSelectDialog open={promptDialogOpen} onOpenChange={setPromptDialogOpen} onSelect={setPrompt} />

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { TooltipProvider } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -23,6 +24,7 @@ const defaultCrop = { x: 0.12, y: 0.12, width: 0.76, height: 0.76 };
 const cropRatios = [{ label: "自由", value: "free" }, { label: "固定", value: "fixed" }, { label: "原图", value: "original" }, ...["1:1", "4:3", "16:9", "9:16"].map(value => ({ label: value, value }))];
 
 export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPreview, open, onClose, onLoadPreview }: ImageNodeEditorProps) {
+    useCanvasLocale();
     const [submitting, setSubmitting] = useState(false);
     const [failedPreview, setFailedPreview] = useState<string>();
     const hasPreview = Boolean(dataUrl && dataUrl !== failedPreview && image);
@@ -75,7 +77,7 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
     };
 
     return (
-        <CanvasDialog title={"裁剪图片"} open={open} onClose={onClose} width={780}>
+        <CanvasDialog title={canvasTranslate("裁剪图片")} open={open} onClose={onClose} width={780}>
             <div className="space-y-4">
                 <div
                     ref={viewport.viewportRef}
@@ -100,33 +102,33 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
                                         className="absolute size-3 rounded-full border border-black bg-white"
                                         style={handleStyle(handle)}
                                         onPointerDown={(event) => startDrag("resize", event, handle)}
-                                        aria-label={"调整裁剪框"}
+                                        aria-label={canvasTranslate("调整裁剪框")}
                                     />
                                 ))}
                             </div>
                         </div>
-                    </div> : <div className="grid h-full min-h-[340px] place-items-center"><Button type="button" variant="outline" className="h-8" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}{"加载图片预览"}</Button></div>}
+                    </div> : <div className="grid h-full min-h-[340px] place-items-center"><Button type="button" variant="outline" className="h-8" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle className="size-4 animate-spin" />}{canvasTranslate("加载图片预览")}</Button></div>}
                 </div>
 
                 <TooltipProvider delayDuration={200}><div className="flex items-center justify-center gap-1">
-                    <ImageEditorAction label="缩小" disabled={!viewport.canZoomOut} onClick={viewport.zoomOut}><ZoomOut className="size-4" /></ImageEditorAction>
+                    <ImageEditorAction label={canvasTranslate("缩小")} disabled={!viewport.canZoomOut} onClick={viewport.zoomOut}><ZoomOut className="size-4" /></ImageEditorAction>
                     <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
                         {Math.round(viewport.zoom * 100)}%
                     </button>
-                    <ImageEditorAction label="放大" disabled={!viewport.canZoomIn} onClick={viewport.zoomIn}><ZoomIn className="size-4" /></ImageEditorAction>
-                    <span className="ml-2 text-xs opacity-55">{"滚轮缩放 · 中键或空格+左键拖动画面"}</span>
+                    <ImageEditorAction label={canvasTranslate("放大")} disabled={!viewport.canZoomIn} onClick={viewport.zoomIn}><ZoomIn className="size-4" /></ImageEditorAction>
+                    <span className="ml-2 text-xs opacity-55">{canvasTranslate("滚轮缩放 · 中键或空格+左键拖动画面")}</span>
                 </div></TooltipProvider>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2">
                     <div className="flex flex-wrap items-center gap-3 text-sm opacity-80">
-                        <span>{`裁剪尺寸 ${cropSize ? `${cropSize.width} x ${cropSize.height}` : "未知"}`}</span>
-                        <span>{`比例 ${cropSize ? formatRatio(cropSize.width, cropSize.height) : "未知"}`}</span>
+                        <span>{canvasTranslate("裁剪尺寸 {0}",[cropSize ? `${cropSize.width} x ${cropSize.height}` : "未知"])}</span>
+                        <span>{canvasTranslate("比例 {0}",[cropSize ? formatRatio(cropSize.width, cropSize.height) : "未知"])}</span>
                         {image ? (
-                            <span>{`原图 ${image.width} x ${image.height}`}</span>
+                            <span>{canvasTranslate("原图 {0} x {1}",[image.width,image.height])}</span>
                         ) : null}
                     </div>
                     <CanvasSegments
-                        compact label="裁剪比例" options={cropRatios}
+                        compact label={canvasTranslate("裁剪比例")} options={cropRatios}
                         value={ratioPreset}
                         onChange={(preset) => {
                             setRatioPreset(preset);
@@ -140,12 +142,12 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
                 </div>
 
                 <div className="flex items-center justify-end gap-2">
-                    <Button type="button" variant="outline" className="h-8" onClick={() => setCrop(defaultCrop)}>{"重置"}</Button>
+                    <Button type="button" variant="outline" className="h-8" onClick={() => setCrop(defaultCrop)}>{canvasTranslate("重置")}</Button>
                     <Button type="button" variant="outline" className="h-8" onClick={onClose}>
-                        <X className="size-4" />{"取消"}
+                        <X className="size-4" />{canvasTranslate("取消")}
                     </Button>
                     <Button type="button" className="h-8" aria-busy={submitting} disabled={submitting || !hasPreview} onClick={() => { void confirm(); }}>
-                        {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}{"确认裁剪"}
+                        {submitting ? <LoaderCircle className="size-4 animate-spin" /> : <Check className="size-4" />}{canvasTranslate("确认裁剪")}
                     </Button>
                 </div>
             </div>

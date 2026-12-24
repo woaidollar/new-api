@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { StorageError } from "@infinite-canvas/shared/storage-data";
 import { useMemo } from "react";
 import { create } from "zustand";
@@ -228,6 +229,14 @@ export function createModelGroup({ id = nanoid(), name = "新分组", apiKey = "
     return { id, name, apiKey, hasApiKey, models: normalizeChannelModels(models) };
 }
 
+export function nextModelGroupName(groups: Pick<ModelGroup, "name">[]) {
+    const number = groups.reduce((latest, group) => {
+        const match = /^NO\.(\d+)$/i.exec(group.name.trim());
+        return match ? Math.max(latest, Number(match[1])) : latest;
+    }, 0) + 1;
+    return `NO.${number}`;
+}
+
 export function createModelChannel({ id = nanoid(), name = "新渠道", baseUrl = "", groups = [] }: Partial<ModelChannel> = {}): ModelChannel {
     return { id, name, baseUrl, groups: groups.map(createModelGroup) };
 }
@@ -316,7 +325,7 @@ async function importChannelFromUrl() {
     if (!baseUrl) return;
     ["baseUrl", "baseurl", "apiKey", "apikey"].forEach((key) => params.delete(key));
     history.replaceState(null, "", `${location.pathname}${params.size ? `?${params}` : ""}${location.hash}`);
-    if (apiKey) toast.warning("温馨提示：您的密钥出现在了网页地址中，建议使用完后轮换密钥，避免泄漏。", { ...workbenchMessageOptions.warning, duration: 15000 });
+    if (apiKey) toast.warning(canvasTranslate("温馨提示：您的密钥出现在了网页地址中，建议使用完后轮换密钥，避免泄漏。"), { ...workbenchMessageOptions.warning, duration: 15000 });
     const current = useConfigStore.getState().config.channels;
     const existing = current.find((item) => item.baseUrl.replace(/\/+$/, "") === baseUrl);
     const sameKey = existing?.groups.find((item) => item.apiKey === apiKey);
@@ -328,11 +337,11 @@ async function importChannelFromUrl() {
     try {
         host = new URL(baseUrl).hostname.split(".");
     } catch {
-        toast.error("链接中的服务地址无效，需要以 http:// 或 https:// 开头。", workbenchMessageOptions.error);
+        toast.error(canvasTranslate("链接中的服务地址无效，需要以 http:// 或 https:// 开头。"), workbenchMessageOptions.error);
         return;
     }
     const channel = existing ?? createModelChannel({ name: host.at(-2) ?? host[0], baseUrl });
-    const group = createModelGroup({ name: `分组 ${channel.groups.length + 1}`, apiKey: apiKey ?? "", hasApiKey: Boolean(apiKey) });
+    const group = createModelGroup({ name: nextModelGroupName(channel.groups), apiKey: apiKey ?? "", hasApiKey: Boolean(apiKey) });
     const next = { ...channel, groups: [...channel.groups, group] };
     void updateChannels(existing ? current.map((item) => item === existing ? next : item) : [...current, next]);
     useConfigStore.setState({ isConfigOpen: true, configSelection: { tab: "builtin:channels", channelId: channel.id, groupId: group.id }, autoFetchGroupId: apiKey ? group.id : null });

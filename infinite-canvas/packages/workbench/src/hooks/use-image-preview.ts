@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
@@ -47,7 +48,7 @@ export function useImagePreview() {
             if (signal.aborted || current.current !== record) return;
             console.error("[images] preview read", error);
             record.close();
-            toast.error("图片暂时无法读取，请重新添加。", workbenchMessageOptions.error);
+            toast.error(canvasTranslate("图片暂时无法读取，请重新添加。"), workbenchMessageOptions.error);
         }
     }, []);
     return { preview, openImage };

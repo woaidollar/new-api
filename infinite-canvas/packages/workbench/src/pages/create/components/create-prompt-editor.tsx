@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Maximize2, X } from "lucide-react";
 import { Dialog } from "radix-ui";
@@ -18,6 +19,7 @@ export function CreationPromptEditor({ value, references, placeholder, onChange,
     onSubmit: () => void;
     dialog?: boolean;
 }) {
+    useCanvasLocale();
     const editorRef = useRef<HTMLDivElement>(null);
     const composing = useRef(false);
     const [mention, setMention] = useState<MentionState | null>(null);
@@ -163,7 +165,7 @@ export function CreationPromptEditor({ value, references, placeholder, onChange,
                         >
                             {item.dataUrl || previewUrlFor(item.storageKey) ? <img src={item.dataUrl || previewUrlFor(item.storageKey)} alt="" className="size-9 rounded-md bg-muted object-cover" /> : null}
                             <span className="min-w-0">
-                                <span className="block font-medium">@{label}</span>
+                                <span className="block font-medium">@{canvasTranslate(label)}</span>
                                 <span className="block truncate text-xs text-muted-foreground">{item.name}</span>
                             </span>
                         </button>
@@ -208,7 +210,7 @@ export function CreationPromptEditor({ value, references, placeholder, onChange,
                 }}
             />
             {dialog ? null : <>
-                <Button type="button" variant="ghost" size="icon-xs" className="absolute right-0 top-1 rounded-full text-muted-foreground" onClick={() => setExpanded(true)} aria-label={"放大编辑"} title={"放大编辑"}>
+                <Button type="button" variant="ghost" size="icon-xs" className="absolute right-0 top-1 rounded-full text-muted-foreground" onClick={() => setExpanded(true)} aria-label={canvasTranslate("放大编辑")} title={canvasTranslate("放大编辑")}>
                     <Maximize2 className="size-4" />
                 </Button>
                 <Dialog.Root open={expanded} onOpenChange={setExpanded}>
@@ -216,12 +218,12 @@ export function CreationPromptEditor({ value, references, placeholder, onChange,
                         <Dialog.Overlay className="fixed inset-0 z-[1100] bg-black/45 duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0" />
                         <Dialog.Content className="fixed left-1/2 top-1/2 z-[1100] w-[min(760px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border bg-card p-5 shadow-2xl duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95" onOpenAutoFocus={(event) => event.preventDefault()}>
                             <div className="flex items-center justify-between gap-2">
-                                <Dialog.Title className="text-base font-semibold">{"编辑提示词"}</Dialog.Title>
+                                <Dialog.Title className="text-base font-semibold">{canvasTranslate("编辑提示词")}</Dialog.Title>
                                 <Dialog.Close asChild>
-                                    <Button type="button" variant="ghost" size="icon-sm" aria-label={"关闭"}><X className="size-4" /></Button>
+                                    <Button type="button" variant="ghost" size="icon-sm" aria-label={canvasTranslate("关闭")}><X className="size-4" /></Button>
                                 </Dialog.Close>
                             </div>
-                            <Dialog.Description className="sr-only">{"在更大的输入框中编辑提示词，支持输入 @ 引用参考图。"}</Dialog.Description>
+                            <Dialog.Description className="sr-only">{canvasTranslate("在更大的输入框中编辑提示词，支持输入 @ 引用参考图。")}</Dialog.Description>
                             <div className="mt-3">
                                 <CreationPromptEditor
                                     dialog

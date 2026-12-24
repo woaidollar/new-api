@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
@@ -21,7 +22,7 @@ export function useProjectExport() {
             await exportCanvasProjects(projects, fileName, signal);
         } catch (error) {
             console.error("[canvas] project export", error);
-            if (!signal.aborted) toast.error("导出失败，请重试。", workbenchMessageOptions.error);
+            if (!signal.aborted) toast.error(canvasTranslate("导出失败，请重试。"), workbenchMessageOptions.error);
         }
     }, []);
 }

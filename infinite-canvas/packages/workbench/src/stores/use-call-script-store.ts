@@ -20,10 +20,11 @@ type CallScriptStore = ScriptDirectory & {
 
 const directoryKey = "infinite-canvas:call_scripts";
 
-export function updateCallScripts(change: (current: ScriptDirectory) => ScriptDirectory): Promise<void> {
+export function updateCallScripts(change: (current: ScriptDirectory) => Pick<ScriptDirectory, "scripts" | "removedBuiltinIds"> & Partial<Pick<ScriptDirectory, "pluginScripts">>): Promise<void> {
     const saved = callScriptsSaved.catch(() => callScriptsReady).then(async () => {
         const current = useCallScriptStore.getState();
-        const next = { pluginScripts: current.pluginScripts, ...change(current) };
+        const changed = change(current);
+        const next = { ...changed, pluginScripts: changed.pluginScripts ?? current.pluginScripts };
         await storage.state.setItem(directoryKey, JSON.stringify({ state: next, version: 1 }));
         useCallScriptStore.setState(next);
     });

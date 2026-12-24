@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { motionDuration } from "../schema/motion";
 import { useMotionClock, playMotion, stopMotion } from "../store/motionPlayback";
 import {
@@ -92,6 +93,7 @@ export function ViewportToolbar({
   toolbarContainerRef?: MutableRefObject<HTMLDivElement | null>;
   getRecordingView(): { view: HTMLCanvasElement; frame: { left: number; top: number; width: number; height: number } | null };
 }) {
+    useCanvasLocale();
   const recording = useRecordingState();
   const duration = useDirectorStore(state => motionDuration(state.project.objects));
   const previewing = useMotionClock(state => state.time !== null);
@@ -312,7 +314,7 @@ export function ViewportToolbar({
         });
       }
     } catch {
-      notify("导入失败，请检查文件格式后重试。");
+      notify(canvasTranslate("导入失败，请检查文件格式后重试。"));
     } finally {
       input.value = "";
     }
@@ -327,7 +329,7 @@ export function ViewportToolbar({
       const result = await readPanoramaFile(file);
       addImportedAsset({ kind: "panorama", ...result });
     } catch {
-      notify("导入失败，请检查文件格式后重试。");
+      notify(canvasTranslate("导入失败，请检查文件格式后重试。"));
     } finally {
       input.value = "";
     }
@@ -348,24 +350,24 @@ export function ViewportToolbar({
       });
       await addCapturedShots(targetCameraId, results);
     } catch {
-      notify("截图未完成，请重试。");
+      notify(canvasTranslate("截图未完成，请重试。"));
     }
   }
 
   async function toggleRecording() {
     if (recording === "idle") {
       if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
-        notify("此浏览器无法录制画面。请使用支持画布录制的浏览器。");
+        notify(canvasTranslate("此浏览器无法录制画面。请使用支持画布录制的浏览器。"));
         return;
       }
       try {
         const { view, frame } = getRecordingView();
         startRecording(view, frame, sendRecording, duration);
-        notify("正在录制当前视角");
-      } catch { notify("录制未开始，请确认视口已打开后重试。"); }
+        notify(canvasTranslate("正在录制当前视角"));
+      } catch { notify(canvasTranslate("录制未开始，请确认视口已打开后重试。")); }
     } else {
       try { await finishRecording(); }
-      catch { notify("录制未能添加到画布，请重试。"); }
+      catch { notify(canvasTranslate("录制未能添加到画布，请重试。")); }
     }
   }
 
@@ -486,14 +488,14 @@ export function ViewportToolbar({
     return (
       <button
         key={action.label}
-        aria-label={action.label}
+        aria-label={canvasTranslate(action.label)}
         aria-pressed={action.mode ? active : undefined}
         className={`ui-icon-button viewport-toolbar-button${active ? " is-active" : ""}`}
         type="button"
         onClick={action.onClick}
       >
         <Icon aria-hidden="true" size={17} strokeWidth={1.9} />
-        <span className="viewport-toolbar-label">{action.label}</span>
+        <span className="viewport-toolbar-label">{canvasTranslate(action.label)}</span>
       </button>
     );
   }
@@ -515,20 +517,20 @@ export function ViewportToolbar({
 
   return (
     <>
-      <div className="viewport-toolbar" role="group" aria-label="3D视口快捷工具" ref={setToolbarElement}>
+      <div className="viewport-toolbar" role="group" aria-label={canvasTranslate("3D视口快捷工具")} ref={setToolbarElement}>
         {actions.slice(0, 3).map(renderActionButton)}
         <span className="tool-divider" aria-hidden />
         <div className="viewport-toolbar-menu-wrap">
           <button
             aria-expanded={characterMenuOpen}
-            aria-label="添加角色"
+            aria-label={canvasTranslate("添加角色")}
             className="ui-icon-button viewport-toolbar-button"
             ref={characterTriggerRef}
             type="button"
             onClick={toggleCharacterMenu}
           >
             <UserPlus aria-hidden="true" size={17} strokeWidth={1.9} />
-            <span className="viewport-toolbar-label">添加角色</span>
+            <span className="viewport-toolbar-label">{canvasTranslate("添加角色")}</span>
           </button>
         </div>
         {actions.slice(3).map((action) => {
@@ -541,14 +543,14 @@ export function ViewportToolbar({
           return (
             <button
               key={action.label}
-              aria-label={action.label}
+              aria-label={canvasTranslate(action.label)}
               className="ui-icon-button viewport-toolbar-button"
               ref={modelLibraryTriggerRef}
               type="button"
               onClick={action.onClick}
             >
               <Icon aria-hidden="true" size={17} strokeWidth={1.9} />
-              <span className="viewport-toolbar-label">{action.label}</span>
+              <span className="viewport-toolbar-label">{canvasTranslate(action.label)}</span>
             </button>
           );
         })}
@@ -557,23 +559,23 @@ export function ViewportToolbar({
             setCharacterMenuOpen(false); setGeometryMenuOpen(false); setCrowdPanelOpen(false); setModelLibraryOpen(false); setAspectRatioPanelOpen(false);
           }
         }}>
-          <summary className="ui-icon-button viewport-toolbar-button" aria-label="更多工具"><Ellipsis size={17} /><span className="viewport-toolbar-label">更多工具</span></summary>
+          <summary className="ui-icon-button viewport-toolbar-button" aria-label={canvasTranslate("更多工具")}><Ellipsis size={17} /><span className="viewport-toolbar-label">{canvasTranslate("更多工具")}</span></summary>
           <div className="more-tools-list">{moreActions.map(({ label, icon: Icon, onClick }) => <button key={label} type="button" onClick={() => {
             moreRef.current!.open = false; moreRef.current!.querySelector("summary")?.focus(); onClick();
-          }}><Icon size={15} />{label}</button>)}</div>
+          }}><Icon size={15} />{canvasTranslate(label)}</button>)}</div>
         </details>
         <span className="tool-divider capture-divider" aria-hidden />
         <div className="capture-tools">
           {duration > 0 && recording === "idle" && <button type="button" className="record-action" aria-pressed={previewing}
             onClick={() => previewing ? stopMotion() : playMotion(duration)}>
-            {previewing ? <Square size={14} /> : <Play size={15} />}{previewing ? "停止预览" : "预览轨迹"}
+            {previewing ? <Square size={14} /> : <Play size={15} />}{previewing ? canvasTranslate("停止预览") : canvasTranslate("预览轨迹")}
           </button>}
-          <button className="shot-action" type="button" aria-label="当前视角截图" onClick={() => void handleCapture("current")}><Camera size={16} />拍照</button>
+          <button className="shot-action" type="button" aria-label={canvasTranslate("当前视角截图")} onClick={() => void handleCapture("current")}><Camera size={16} />{canvasTranslate("拍照")}</button>
           <button className="record-action" type="button" disabled={recording === "sending"} aria-pressed={recording === "recording"} aria-label={recordingLabel} onClick={() => void toggleRecording()}>
             {recording === "recording" ? <Square size={14} /> : <Video size={16} />}
-            {recording === "idle" ? "录制" : recording === "recording" ? "停止录制" : recordingLabel}
+            {recording === "idle" ? canvasTranslate("录制") : recording === "recording" ? canvasTranslate("停止录制") : recordingLabel}
           </button>
-          {recording === "retry" && <button type="button" className="record-action" onClick={discardRecording}>放弃录制</button>}
+          {recording === "retry" && <button type="button" className="record-action" onClick={discardRecording}>{canvasTranslate("放弃录制")}</button>}
         </div>
       </div>
       {characterMenuOpen ? (
@@ -581,7 +583,7 @@ export function ViewportToolbar({
           ref={characterMenuRef}
           className="viewport-toolbar-menu"
           role="menu"
-          aria-label="选择角色体型"
+          aria-label={canvasTranslate("选择角色体型")}
           style={characterMenuStyle}
         >
           {BODY_TYPE_OPTIONS.map((option) => (
@@ -595,7 +597,7 @@ export function ViewportToolbar({
                 setCrowdPanelOpen(false);
               }}
             >
-              {option.label}
+              {canvasTranslate(option.label)}
             </button>
           ))}
           <div
@@ -612,7 +614,7 @@ export function ViewportToolbar({
               onFocus={openCrowdPanel}
               onMouseEnter={openCrowdPanel}
             >
-              <span>群众 (3x3)</span>
+              <span>{canvasTranslate("群众 (3x3)")}</span>
               <ChevronRight aria-hidden="true" size={14} strokeWidth={1.8} />
             </button>
           </div>
@@ -635,7 +637,7 @@ export function ViewportToolbar({
                 setCrowdPanelOpen(false);
               }}
             >
-              <span>几何模型</span>
+              <span>{canvasTranslate("几何模型")}</span>
               <ChevronRight aria-hidden="true" size={14} strokeWidth={1.8} />
             </button>
           </div>
@@ -646,19 +648,19 @@ export function ViewportToolbar({
           ref={crowdPanelRef}
           className="viewport-toolbar-crowd-panel"
           role="dialog"
-          aria-label="添加群众阵列"
+          aria-label={canvasTranslate("添加群众阵列")}
           style={crowdPanelStyle}
         >
           <div className="viewport-toolbar-crowd-panel-header">
-            <h2 className="viewport-toolbar-crowd-panel-title">添加群众阵列</h2>
-            <span className="viewport-toolbar-crowd-panel-count">共{crowdTotalCount}人</span>
+            <h2 className="viewport-toolbar-crowd-panel-title">{canvasTranslate("添加群众阵列")}</h2>
+            <span className="viewport-toolbar-crowd-panel-count">{canvasTranslate("共")}{crowdTotalCount}{canvasTranslate("人")}</span>
           </div>
           <div className="viewport-toolbar-crowd-grid">
             <label className="viewport-toolbar-crowd-field">
-              <span>行数</span>
+              <span>{canvasTranslate("行数")}</span>
               <input
                 className="ui-field"
-                aria-label="群众行数"
+                aria-label={canvasTranslate("群众行数")}
                 inputMode="numeric"
                 type="number"
                 min={MIN_CROWD_GRID_SIZE}
@@ -671,10 +673,10 @@ export function ViewportToolbar({
               ×
             </span>
             <label className="viewport-toolbar-crowd-field">
-              <span>列数</span>
+              <span>{canvasTranslate("列数")}</span>
               <input
                 className="ui-field"
-                aria-label="群众列数"
+                aria-label={canvasTranslate("群众列数")}
                 inputMode="numeric"
                 type="number"
                 min={MIN_CROWD_GRID_SIZE}
@@ -684,10 +686,10 @@ export function ViewportToolbar({
               />
             </label>
             <label className="viewport-toolbar-crowd-field viewport-toolbar-crowd-field-spacing">
-              <span>间距</span>
+              <span>{canvasTranslate("间距")}</span>
               <input
                 className="ui-field"
-                aria-label="群众间距"
+                aria-label={canvasTranslate("群众间距")}
                 inputMode="decimal"
                 type="number"
                 min={MIN_CROWD_SPACING}
@@ -700,15 +702,15 @@ export function ViewportToolbar({
           </div>
           <div className="viewport-toolbar-crowd-actions">
             <button className="viewport-toolbar-crowd-cancel camera-capture-clear-all" type="button" onClick={closeCrowdPanel}>
-              取消
+              {canvasTranslate("取消")}
             </button>
             <button
-              aria-label="添加群众"
+              aria-label={canvasTranslate("添加群众")}
               className="viewport-toolbar-crowd-confirm camera-capture-send-all"
               type="button"
               onClick={addCrowd}
             >
-              添加
+              {canvasTranslate("添加")}
             </button>
           </div>
         </div>
@@ -718,7 +720,7 @@ export function ViewportToolbar({
           ref={geometryMenuRef}
           className="viewport-toolbar-submenu"
           role="menu"
-          aria-label="选择几何模型"
+          aria-label={canvasTranslate("选择几何模型")}
           style={geometryMenuStyle}
         >
           {GEOMETRY_PRIMITIVE_OPTIONS.map((option) => (
@@ -728,7 +730,7 @@ export function ViewportToolbar({
               type="button"
               onClick={() => addGeometryWithType(option.type)}
             >
-              {option.label}
+              {canvasTranslate(option.label)}
             </button>
           ))}
         </div>
@@ -738,13 +740,13 @@ export function ViewportToolbar({
           ref={modelLibraryPanelRef}
           className="model-library-panel"
           role="dialog"
-          aria-label="模型库"
+          aria-label={canvasTranslate("模型库")}
           style={modelLibraryPanelStyle}
         >
           <div className="model-library-header">
-            <h2 className="model-library-title">模型库</h2>
+            <h2 className="model-library-title">{canvasTranslate("模型库")}</h2>
             <button
-              aria-label="关闭模型库"
+              aria-label={canvasTranslate("关闭模型库")}
               className="top-bar-action-button model-library-close-button"
               type="button"
               onClick={() => setModelLibraryOpen(false)}
@@ -753,22 +755,22 @@ export function ViewportToolbar({
             </button>
           </div>
           {activeModelLibraryItems.length === 0 ? (
-            <div className="model-library-empty-state object-search-empty-state" role="status" aria-label="暂无任何模型">
+            <div className="model-library-empty-state object-search-empty-state" role="status" aria-label={canvasTranslate("暂无任何模型")}>
               <span className="object-search-empty-icon" data-testid="my-models-empty-icon">
                 <Boxes aria-hidden="true" size={16} strokeWidth={1.8} />
               </span>
-              <span>暂无任何模型</span>
+              <span>{canvasTranslate("暂无任何模型")}</span>
               <button className="top-bar-action-button model-library-empty-action" type="button" onClick={() => void handleMyModelsImport()}>
-                本地导入
+                {canvasTranslate("本地导入")}
               </button>
             </div>
           ) : (
-            <div className="model-library-grid" role="list" aria-label="模型列表">
+            <div className="model-library-grid" role="list" aria-label={canvasTranslate("模型列表")}>
               {activeModelLibraryItems.map((item) => (
 
                   <div key={item.id} className="model-library-card-wrap">
                     <button
-                      aria-label={`添加模型 ${item.name}`}
+                      aria-label={canvasTranslate("添加模型 {0}",[item.name])}
                       className="model-library-card"
                       type="button"
                       onClick={() => {
@@ -782,7 +784,7 @@ export function ViewportToolbar({
                       <span className="model-library-name">{item.name}</span>
                     </button>
                     <button
-                      aria-label={`删除模型 ${item.name}`}
+                      aria-label={canvasTranslate("删除模型 {0}",[item.name])}
                       className="model-library-card-delete"
                       type="button"
                       onClick={() => {
@@ -795,7 +797,7 @@ export function ViewportToolbar({
               ))}
 
                 <button
-                  aria-label="本地导入"
+                  aria-label={canvasTranslate("本地导入")}
                   className="model-library-card model-library-import-card"
                   type="button"
                   onClick={() => void handleMyModelsImport()}
@@ -803,7 +805,7 @@ export function ViewportToolbar({
                   <span className="model-library-thumb model-library-thumb-import" aria-hidden="true">
                     <Plus size={28} strokeWidth={1.8} />
                   </span>
-                  <span className="model-library-name">本地导入</span>
+                  <span className="model-library-name">{canvasTranslate("本地导入")}</span>
                 </button>
             </div>
           )}
@@ -814,11 +816,11 @@ export function ViewportToolbar({
           ref={aspectRatioPanelRef}
           className="viewport-aspect-panel"
           role="dialog"
-          aria-label="比例"
+          aria-label={canvasTranslate("比例")}
           style={aspectRatioPanelStyle}
         >
-          <h2 className="viewport-aspect-panel-title">比例</h2>
-          <div className="viewport-aspect-panel-grid" role="group" aria-label="画幅比例选项">
+          <h2 className="viewport-aspect-panel-title">{canvasTranslate("比例")}</h2>
+          <div className="viewport-aspect-panel-grid" role="group" aria-label={canvasTranslate("画幅比例选项")}>
             {VIEWPORT_ASPECT_RATIO_OPTIONS.map((option) => {
               const active = option.id === viewportAspectRatio;
               const frameClassName = `viewport-aspect-option-frame viewport-aspect-option-frame-${option.id.replace(":", "-")}`;
@@ -832,7 +834,7 @@ export function ViewportToolbar({
                   onClick={() => selectAspectRatio(option.id)}
                 >
                   <span className={frameClassName} aria-hidden="true" />
-                  <span className="viewport-aspect-option-label">{option.label}</span>
+                  <span className="viewport-aspect-option-label">{canvasTranslate(option.label)}</span>
                 </button>
               );
             })}

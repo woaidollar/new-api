@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
 import { X } from "lucide-react";
@@ -47,6 +48,7 @@ const shortcutGroups: readonly { title: string; items: readonly ShortcutEntry[] 
 ];
 
 export function CanvasChrome({ session, view }: { session: CanvasSession; view: CanvasViewController }) {
+    useCanvasLocale();
     const [open, setOpen] = useState(false);
     const opener = useRef<HTMLElement | null>(null);
     useLayoutEffect(() => bindHostActions(session, { canvasOpenShortcuts: () => setOpen(true) }), [session]);
@@ -63,37 +65,37 @@ export function CanvasChrome({ session, view }: { session: CanvasSession; view: 
                         event.preventDefault();
                         if (opener.current?.isConnected) opener.current.focus({ preventScroll: true });
                     }}
-                    className="workbench-dialog fixed left-1/2 top-1/2 z-[1000] flex max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_24px)] max-w-[780px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-(--workbench-elevated-panel) text-(--workbench-elevated-text) outline-none duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=open]:zoom-in-95 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95">
+                    className="workbench-dialog fixed left-1/2 top-1/2 z-[1000] flex max-h-[calc(100dvh_-_32px)] w-[calc(100%_-_24px)] max-w-[960px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-(--workbench-elevated-panel) text-(--workbench-elevated-text) outline-none duration-200 ease-out motion-safe:data-[state=open]:animate-in motion-safe:data-[state=open]:fade-in-0 motion-safe:data-[state=closed]:animate-out motion-safe:data-[state=closed]:fade-out-0 motion-safe:data-[state=closed]:zoom-out-95">
                     <header className="flex shrink-0 items-center justify-between border-b border-border px-6 py-4">
-                        <Dialog.Title className="text-base font-semibold">{"快捷键"}</Dialog.Title>
-                        <Dialog.Close aria-label={"关闭"} className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                        <Dialog.Title className="text-base font-semibold">{canvasTranslate("快捷键")}</Dialog.Title>
+                        <Dialog.Close aria-label={canvasTranslate("关闭")} className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
                             <X aria-hidden className="size-4" />
                         </Dialog.Close>
                     </header>
                     <div className="thin-scrollbar min-h-0 overflow-y-auto px-6 py-5">
-                        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+                        <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
                             {shortcutGroups.map((group, groupIndex) => (
                                 <FadeContent
-                                    key={group.title}
+                                    key={canvasTranslate(group.title)}
                                     y={6}
                                     duration={0.2}
                                     delay={groupIndex * 0.04}
-                                    className={groupIndex === 2 ? "md:col-span-2" : undefined}
+                                    className={groupIndex === 2 ? "lg:col-span-2" : undefined}
                                 >
-                                    <h3 className="mb-2 px-2 text-xs font-medium text-muted-foreground">{group.title}</h3>
-                                    <div className={groupIndex === 2 ? "grid gap-x-8 md:grid-cols-2" : undefined}>
+                                    <h3 className="mb-2 px-2 text-xs font-medium text-muted-foreground">{canvasTranslate(group.title)}</h3>
+                                    <div className={groupIndex === 2 ? "grid gap-x-8 lg:grid-cols-2" : undefined}>
                                         {group.items.map((item) => (
-                                            <div key={item.label} className="flex items-center justify-between gap-4 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-foreground/[0.04]">
-                                                <span className="min-w-0 text-sm text-foreground/85">{item.label}</span>
-                                                <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                                            <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-foreground/[0.04]">
+                                                <span className="min-w-0 flex-1 basis-48 text-sm text-foreground/85">{canvasTranslate(item.label)}</span>
+                                                <span className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5">
                                                     {item.combos.map((combo, comboIndex) => (
-                                                        <span key={combo.join("+")} className="inline-flex items-center gap-1">
+                                                        <span key={combo.join("+")} className="inline-flex items-center gap-1 whitespace-nowrap">
                                                             {comboIndex > 0 ? <span className="px-0.5 text-[11px] text-muted-foreground/60">/</span> : null}
                                                             {combo.map((key, keyIndex) => (
                                                                 <span key={key} className="inline-flex items-center gap-1">
                                                                     {keyIndex > 0 ? <span className="text-[11px] text-muted-foreground/55">+</span> : null}
                                                                     <kbd className="inline-flex min-w-6 items-center justify-center rounded-[6px] border border-foreground/12 bg-foreground/[0.045] px-1.5 py-1 font-mono text-[11px] font-medium leading-none text-foreground/90">
-                                                                        {key}
+                                                                        {canvasTranslate(key)}
                                                                     </kbd>
                                                                 </span>
                                                             ))}

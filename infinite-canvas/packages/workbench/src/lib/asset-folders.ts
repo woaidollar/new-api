@@ -1,6 +1,11 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { defaultAssetFolderId, type StoredAssetFolder } from "@infinite-canvas/shared/sync-records";
 
 export const allAssetsFolderId = "all";
+
+export function formatAssetCount(count: number) {
+    return count === 1 ? canvasTranslate("1 项") : canvasTranslate("{0} 项", [count]);
+}
 
 export const defaultAssetFolder: StoredAssetFolder = {
     id: defaultAssetFolderId,

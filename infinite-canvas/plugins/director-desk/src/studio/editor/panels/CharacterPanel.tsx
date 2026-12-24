@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { MotionPanel } from "./MotionPanel";
 import { useMemo, useState } from "react";
 import {
@@ -16,6 +17,7 @@ function replaceAxis(tuple: [number, number, number], axis: 0 | 1 | 2, value: nu
 }
 
 export function CharacterPanel() {
+    useCanvasLocale();
   const [activeTab, setActiveTab] = useState<"properties" | "pose" | "motion">("properties");
   const selectedCrowdId = useDirectorStore((state) => state.selectedCrowdId);
   const selectedObjectId = useDirectorStore((state) => state.selectedObjectId);
@@ -150,20 +152,20 @@ export function CharacterPanel() {
 
   return (
     <InspectorPanel
-      title="角色"
-      ariaLabel="角色右侧属性面板"
+      title={canvasTranslate("角色")}
+      ariaLabel={canvasTranslate("角色右侧属性面板")}
       className="character-inspector"
       tabs={[
-        { label: "属性", active: tab === "properties", onClick: () => setActiveTab("properties") },
-        ...(!isCrowd ? [{ label: "轨迹", active: tab === "motion", onClick: () => setActiveTab("motion") }] : []),
-        { label: "姿势", active: tab === "pose", onClick: () => setActiveTab("pose") },
+        { label: canvasTranslate("属性"), active: tab === "properties", onClick: () => setActiveTab("properties") },
+        ...(!isCrowd ? [{ label: canvasTranslate("轨迹"), active: tab === "motion", onClick: () => setActiveTab("motion") }] : []),
+        { label: canvasTranslate("姿势"), active: tab === "pose", onClick: () => setActiveTab("pose") },
       ]}
     >
       {tab === "motion" ? <MotionPanel key={role.id} object={role} /> : tab === "properties" ? (
         <>
           <InspectorTextField
-            label="名称"
-            ariaLabel="角色名称"
+            label={canvasTranslate("名称")}
+            ariaLabel={canvasTranslate("角色名称")}
             value={selection.name}
             onChange={(value) => {
               if (isCrowd && selection.crowdId) {
@@ -175,11 +177,11 @@ export function CharacterPanel() {
             }}
           />
           <InspectorAxisGroup
-            label="位置"
+            label={canvasTranslate("位置")}
             axes={[
               {
                 axis: "X",
-                ariaLabel: "角色位置 X",
+                ariaLabel: canvasTranslate("角色位置 X"),
                 value: transform.position[0],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -192,7 +194,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Y",
-                ariaLabel: "角色位置 Y",
+                ariaLabel: canvasTranslate("角色位置 Y"),
                 value: transform.position[1],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -205,7 +207,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Z",
-                ariaLabel: "角色位置 Z",
+                ariaLabel: canvasTranslate("角色位置 Z"),
                 value: transform.position[2],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -219,11 +221,11 @@ export function CharacterPanel() {
             ]}
           />
           <InspectorAxisGroup
-            label="旋转"
+            label={canvasTranslate("旋转")}
             axes={[
               {
                 axis: "X",
-                ariaLabel: "角色旋转 X",
+                ariaLabel: canvasTranslate("角色旋转 X"),
                 value: transform.rotation[0],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -236,7 +238,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Y",
-                ariaLabel: "角色旋转 Y",
+                ariaLabel: canvasTranslate("角色旋转 Y"),
                 value: transform.rotation[1],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -249,7 +251,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Z",
-                ariaLabel: "角色旋转 Z",
+                ariaLabel: canvasTranslate("角色旋转 Z"),
                 value: transform.rotation[2],
                 onChange: (value) =>
                   isCrowd && selection.crowdId
@@ -263,11 +265,11 @@ export function CharacterPanel() {
             ]}
           />
           <InspectorAxisGroup
-            label="缩放"
+            label={canvasTranslate("缩放")}
             axes={[
               {
                 axis: "X",
-                ariaLabel: "角色缩放 X",
+                ariaLabel: canvasTranslate("角色缩放 X"),
                 step: "0.01",
                 value: transform.scale[0],
                 onChange: (value) =>
@@ -281,7 +283,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Y",
-                ariaLabel: "角色缩放 Y",
+                ariaLabel: canvasTranslate("角色缩放 Y"),
                 step: "0.01",
                 value: transform.scale[1],
                 onChange: (value) =>
@@ -295,7 +297,7 @@ export function CharacterPanel() {
               },
               {
                 axis: "Z",
-                ariaLabel: "角色缩放 Z",
+                ariaLabel: canvasTranslate("角色缩放 Z"),
                 step: "0.01",
                 value: transform.scale[2],
                 onChange: (value) =>
@@ -310,9 +312,9 @@ export function CharacterPanel() {
             ]}
           />
           <InspectorRangeNumberField
-            label="统一缩放"
-            rangeAriaLabel="角色统一缩放滑杆"
-            numberAriaLabel="角色统一缩放"
+            label={canvasTranslate("统一缩放")}
+            rangeAriaLabel={canvasTranslate("角色统一缩放滑杆")}
+            numberAriaLabel={canvasTranslate("角色统一缩放")}
             max="3"
             min="0.2"
             step="0.01"
@@ -324,9 +326,9 @@ export function CharacterPanel() {
             }
           />
           <InspectorColorField
-            label="颜色"
-            colorAriaLabel="角色颜色"
-            hexAriaLabel="角色颜色 HEX"
+            label={canvasTranslate("颜色")}
+            colorAriaLabel={canvasTranslate("角色颜色")}
+            hexAriaLabel={canvasTranslate("角色颜色 HEX")}
             value={roleColor}
             onColorChange={(value) =>
               isCrowd && selection.crowdId ? updateCrowdColor(selection.crowdId, value) : updateObjectColor(role.id, value)
@@ -337,7 +339,7 @@ export function CharacterPanel() {
           />
         </>
       ) : (
-        <InspectorSection title="姿势预设" className="pose-preset-section">
+        <InspectorSection title={canvasTranslate("姿势预设")} className="pose-preset-section">
           {role.characterRig ? (
             <>
               <div className="preset-grid">
@@ -352,11 +354,11 @@ export function CharacterPanel() {
                         : applyPosePreset(role.id, preset.id)
                     }
                   >
-                    {preset.label}
+                    {canvasTranslate(preset.label)}
                   </button>
                 ))}
               </div>
-              <InspectorSection title="姿势调节" className="pose-adjust-section">
+              <InspectorSection title={canvasTranslate("姿势调节")} className="pose-adjust-section">
                 <div className="pose-groups">
                   {poseGroups.map((group) => (
                     <section key={group.title} className="pose-group">
@@ -364,7 +366,7 @@ export function CharacterPanel() {
                       {group.controls.map((control) => (
                         <InspectorRangeNumberField
                           key={control.key}
-                          label={control.label}
+                          label={canvasTranslate(control.label)}
                           rangeAriaLabel={`${group.title} · ${control.label} 滑杆`}
                           numberAriaLabel={`${group.title} · ${control.label}`}
                           max="90"
@@ -384,7 +386,7 @@ export function CharacterPanel() {
               </InspectorSection>
             </>
           ) : (
-            <p>该模型未识别到标准 humanoid 骨骼，暂不支持姿势编辑。</p>
+            <p>{canvasTranslate("该模型未识别到标准 humanoid 骨骼，暂不支持姿势编辑。")}</p>
           )}
         </InspectorSection>
       )}

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Puzzle } from "lucide-react";
 import { motion } from "motion/react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -66,19 +67,20 @@ export function CanvasSelectionToolbar({ nodes, viewport, showToolbar }: { nodes
 }
 
 function SelectionAction({ item, onClick }: { item: Extract<PluginMenuItem, { type: "action" }>; onClick: () => void }) {
+    useCanvasLocale();
     const label = item.tooltip ?? item.title;
-    const button = <button type="button" className="group relative flex h-12 items-center whitespace-nowrap px-1.5 disabled:pointer-events-none disabled:opacity-40" onClick={onClick} disabled={item.disabled} aria-label={label} aria-pressed={item.active} data-canvas-action={item.id} style={{ color: item.danger ? "var(--destructive)" : undefined }}>
+    const button = <button type="button" className="group relative flex h-12 items-center whitespace-nowrap px-1.5 disabled:pointer-events-none disabled:opacity-40" onClick={onClick} disabled={item.disabled} aria-label={canvasTranslate(label)} aria-pressed={item.active} data-canvas-action={item.id} style={{ color: item.danger ? "var(--destructive)" : undefined }}>
         <span className="flex h-9 items-center gap-2 rounded-lg px-2.5 transition group-hover:bg-black/5 group-aria-pressed:bg-black/5 dark:group-hover:bg-white/10 dark:group-aria-pressed:bg-white/10 [&>svg]:size-4">
             {item.icon ?? <Puzzle className="size-4" />}
-            {item.showLabel !== false ? <span>{item.title}</span> : null}
+            {item.showLabel !== false ? <span>{canvasTranslate(item.title)}</span> : null}
         </span>
     </button>;
     return (
         <Tooltip>
             <TooltipTrigger asChild data-canvas-no-zoom>
-                {item.disabled ? <span role="button" tabIndex={0} aria-disabled aria-label={label} aria-pressed={item.active} className="inline-flex cursor-not-allowed rounded-lg">{button}</span> : button}
+                {item.disabled ? <span role="button" tabIndex={0} aria-disabled aria-label={canvasTranslate(label)} aria-pressed={item.active} className="inline-flex cursor-not-allowed rounded-lg">{button}</span> : button}
             </TooltipTrigger>
-            <TooltipContent side="top" className="z-[1100] text-[13px] font-medium" data-canvas-no-zoom>{label}</TooltipContent>
+            <TooltipContent side="top" className="z-[1100] text-[13px] font-medium" data-canvas-no-zoom>{canvasTranslate(label)}</TooltipContent>
         </Tooltip>
     );
 }

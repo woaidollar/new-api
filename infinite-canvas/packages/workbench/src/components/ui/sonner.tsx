@@ -1,4 +1,6 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import type { CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Check, CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, X } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
@@ -11,15 +13,16 @@ export const workbenchMessageOptions = {
 };
 
 export function Toaster({ ...props }: ToasterProps) {
+    useCanvasLocale();
     const theme = useThemeStore((state) => state.theme);
 
-    return (
+    return createPortal(
         <Sonner
             theme={theme}
             className="toaster group"
             position="top-center"
             duration={3000}
-            containerAriaLabel="操作提示"
+            containerAriaLabel={canvasTranslate("操作提示")}
             icons={{
                 success: <CircleCheckIcon className="size-4" />,
                 info: <InfoIcon className="size-4" />,
@@ -28,6 +31,7 @@ export function Toaster({ ...props }: ToasterProps) {
                 loading: <Loader2Icon className="size-4 animate-spin" />,
             }}
             style={{
+                zIndex: 1300,
                 "--normal-bg": "var(--popover)",
                 "--normal-text": "var(--popover-foreground)",
                 "--normal-border": "var(--border)",
@@ -35,6 +39,7 @@ export function Toaster({ ...props }: ToasterProps) {
             } as CSSProperties}
             toastOptions={{ classNames: { toast: "cn-toast" } }}
             {...props}
-        />
+        />,
+        document.body,
     );
 }

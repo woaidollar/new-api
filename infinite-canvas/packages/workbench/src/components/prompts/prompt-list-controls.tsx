@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Search } from "lucide-react";
 import { LayoutGroup, motion } from "motion/react";
 import { useId, type Dispatch, type SetStateAction } from "react";
@@ -18,17 +19,18 @@ type PromptFiltersProps = {
 };
 
 export function FilterGroup({ label, options, selected, onChange }: { label: string; options: string[]; selected: string[]; onChange: (value: string) => void }) {
+    useCanvasLocale();
     const id = useId();
     const single = selected.length === 1;
-    return <div role="group" aria-label={label}>
-        <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-stone-400 dark:text-stone-500">{label}</div>
+    return <div role="group" aria-label={canvasTranslate(label)}>
+        <div className="mb-2 text-xs font-semibold uppercase tracking-widest text-stone-400 dark:text-stone-500">{canvasTranslate(label)}</div>
         <LayoutGroup id={`prompt-filter-${id}`}>
             <div className="flex flex-wrap gap-1.5">
                 {options.map((option) => {
                     const pressed = selected.includes(option);
                     return <Toggle.Root key={option} pressed={pressed} onPressedChange={() => onChange(option)} className={cn("prompt-filter-tag relative transition-all duration-150 active:scale-95 motion-reduce:active:scale-100", pressed && (single ? "text-background! bg-transparent! border-transparent!" : "is-active"))}>
                         {pressed && single ? <motion.span layoutId={`prompt-filter-active-${id}`} transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full bg-foreground" /> : null}
-                        <span className="relative z-10">{option === ALL_PROMPTS_OPTION ? "全部" : option}</span>
+                        <span className="relative z-10">{option === ALL_PROMPTS_OPTION ? canvasTranslate("全部") : option}</span>
                     </Toggle.Root>;
                 })}
             </div>
@@ -37,13 +39,14 @@ export function FilterGroup({ label, options, selected, onChange }: { label: str
 }
 
 export function PromptFilters({ categories, tags, selectedCategory, selectedTags, onCategoryChange, onTagsChange, className }: PromptFiltersProps) {
+    useCanvasLocale();
     const toggleTag = (tag: string) => {
         if (tag === ALL_PROMPTS_OPTION) onTagsChange([]);
         else onTagsChange((items) => items.includes(tag) ? items.filter((item) => item !== tag) : [...items, tag]);
     };
     return <div className={className}>
-        <FilterGroup label="分类" options={categories} selected={[selectedCategory]} onChange={onCategoryChange} />
-        <FilterGroup label="标签" options={tags} selected={selectedTags.length ? selectedTags : [ALL_PROMPTS_OPTION]} onChange={toggleTag} />
+        <FilterGroup label={canvasTranslate("分类")} options={categories} selected={[selectedCategory]} onChange={onCategoryChange} />
+        <FilterGroup label={canvasTranslate("标签")} options={tags} selected={selectedTags.length ? selectedTags : [ALL_PROMPTS_OPTION]} onChange={toggleTag} />
     </div>;
 }
 
@@ -55,7 +58,8 @@ export function PromptSearch({ value, onChange, placeholder }: { value: string; 
 }
 
 export function PromptLoading({ className, small = false }: { className: string; small?: boolean }) {
-    return <div role="status" aria-label={"加载中"} className={cn("flex items-center justify-center", className)}>
+    useCanvasLocale();
+    return <div role="status" aria-label={canvasTranslate("加载中")} className={cn("flex items-center justify-center", className)}>
         <svg aria-hidden viewBox="0 0 20 20" className={cn("fill-current text-primary", small ? "size-3.5" : "size-5")}>
             <g className="origin-center animate-spin [animation-duration:1.2s] motion-reduce:animate-none">
                 <circle cx="5" cy="5" r="4" opacity=".3" /><circle cx="15" cy="5" r="4" opacity=".5" />

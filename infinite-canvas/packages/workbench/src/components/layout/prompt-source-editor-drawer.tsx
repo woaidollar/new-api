@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { X } from "lucide-react";
@@ -16,6 +17,7 @@ const fields = [
 ] as const;
 
 export function PromptSourceEditorDrawer({ open, source, trigger, signal, onSave, onClose }: { open: boolean; source: PromptSource; trigger: HTMLButtonElement; signal: AbortSignal; onSave: (source: PromptSource) => boolean; onClose: () => void }) {
+    useCanvasLocale();
     const [draft, setDraft] = useState(source);
     useLayoutEffect(() => {
         if (open) setDraft(source);
@@ -24,9 +26,9 @@ export function PromptSourceEditorDrawer({ open, source, trigger, signal, onSave
     const save = () => {
         const name = draft.name.trim();
         const url = draft.url.trim();
-        if (!name) return toast.warning("请输入来源名称", workbenchMessageOptions.warning);
-        if (!isHttpUrl(url)) return toast.warning("请输入有效的 JSON URL", workbenchMessageOptions.warning);
-        if (draft.homepage.trim() && !isHttpUrl(draft.homepage.trim())) return toast.warning("请输入有效的主页地址", workbenchMessageOptions.warning);
+        if (!name) return toast.warning(canvasTranslate("请输入来源名称"), workbenchMessageOptions.warning);
+        if (!isHttpUrl(url)) return toast.warning(canvasTranslate("请输入有效的 JSON URL"), workbenchMessageOptions.warning);
+        if (draft.homepage.trim() && !isHttpUrl(draft.homepage.trim())) return toast.warning(canvasTranslate("请输入有效的主页地址"), workbenchMessageOptions.warning);
         if (onSave({ ...draft, name, url, homepage: draft.homepage.trim(), builtIn: false })) onClose();
     };
 
@@ -40,22 +42,22 @@ export function PromptSourceEditorDrawer({ open, source, trigger, signal, onSave
                     if (!signal.aborted && trigger.isConnected && (document.activeElement === document.body || event.currentTarget instanceof HTMLElement && event.currentTarget.contains(document.activeElement))) trigger.focus({ preventScroll: true });
                 }}>
                 <SheetHeader className="min-h-16 shrink-0 flex-row items-center gap-2 border-b px-6 py-4">
-                    <SheetClose aria-label={"关闭"} className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></SheetClose>
-                    <SheetTitle className="mr-auto min-w-0 text-base font-semibold text-inherit">{source.name ? "编辑提示词来源" : "新增提示词来源"}</SheetTitle>
-                    <SheetClose asChild><Button type="button" variant="outline" aria-label={"取消"}>{"取 消"}</Button></SheetClose>
-                    <Button type="button" aria-label={"保存"} onClick={save}>{"保 存"}</Button>
+                    <SheetClose aria-label={canvasTranslate("关闭")} className="grid size-6 shrink-0 place-items-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></SheetClose>
+                    <SheetTitle className="mr-auto min-w-0 text-base font-semibold text-inherit">{source.name ? canvasTranslate("编辑提示词来源") : canvasTranslate("新增提示词来源")}</SheetTitle>
+                    <SheetClose asChild><Button type="button" variant="outline" aria-label={canvasTranslate("取消")}>{canvasTranslate("取 消")}</Button></SheetClose>
+                    <Button type="button" aria-label={canvasTranslate("保存")} onClick={save}>{canvasTranslate("保 存")}</Button>
                 </SheetHeader>
                 <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 pt-4 pb-6">
                     {fields.map(([key, label, placeholder]) => <label key={key} className="block">
-                        <span className="mb-1.5 block text-sm font-medium">{label}</span>
+                        <span className="mb-1.5 block text-sm font-medium">{canvasTranslate(label)}</span>
                         <Input className="settings-network-field" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} placeholder={placeholder} />
                     </label>)}
                     <div className="flex items-center justify-between border-y border-border py-3">
-                        <label htmlFor="prompt-editor-enabled" className="text-sm font-medium">{"启用来源"}</label>
+                        <label htmlFor="prompt-editor-enabled" className="text-sm font-medium">{canvasTranslate("启用来源")}</label>
                         <SettingsNetworkSwitch id="prompt-editor-enabled" checked={draft.enabled} onCheckedChange={(enabled) => setDraft({ ...draft, enabled })} />
                     </div>
                     <div>
-                        <div className="mb-2 text-sm font-medium">{"JSON 格式"}</div>
+                        <div className="mb-2 text-sm font-medium">{canvasTranslate("JSON 格式")}</div>
                         <pre className="overflow-x-auto rounded-md bg-muted p-3 text-xs leading-5 text-muted-foreground">{`[
   {
     "id": "product-photo-1",

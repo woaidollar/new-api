@@ -1,3 +1,4 @@
+import { useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { appearanceVariables } from "@workbench/lib/plugin-appearance";
 import { type ReactNode, useLayoutEffect } from "react";
 import { MotionConfig } from "motion/react";
@@ -5,12 +6,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@infinite-canvas/plugin-sdk/ui/tooltip";
 import dayjs from "dayjs";
 import "dayjs/locale/zh-cn";
+import "dayjs/locale/zh-tw";
 
 import { ClientRootInit } from "@workbench/components/layout/client-root-init";
 import { Toaster } from "@workbench/components/ui/sonner";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 
-dayjs.locale("zh-cn");
+
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -23,6 +25,8 @@ const queryClient = new QueryClient({
 });
 
 export function AppProviders({ children }: { children: ReactNode }) {
+    const language = useCanvasLocale();
+    useLayoutEffect(() => { dayjs.locale(language === "zh-TW" ? "zh-tw" : language === "zh-CN" ? "zh-cn" : "en"); }, [language]);
     const theme = useThemeStore((state) => state.theme);
     const appearance = useThemeStore((state) => state.appearance);
     useLayoutEffect(() => {

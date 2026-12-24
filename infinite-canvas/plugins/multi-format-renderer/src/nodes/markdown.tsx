@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { saveSource } from "./save-source";
 // Markdown 格式:编辑与渲染 Markdown。marked 随 npm 包一起构建。
 // 防闪烁:解析结果按源码模块级缓存,且只在 HTML 真正变化时写入 DOM——
@@ -66,12 +67,13 @@ export function MarkdownPreview({ ctx }: CanvasNodeContentProps) {
 }
 
 export function MarkdownEditor({ ctx }: CanvasNodeContentProps) {
+    useCanvasLocale();
     const value = (ctx.node.metadata?.content as string | undefined) || "";
     return (
         <textarea
             autoFocus
             value={value}
-            placeholder="# 输入 Markdown"
+            placeholder={canvasTranslate("# 输入 Markdown")}
             onChange={(event) => saveSource(ctx, event.currentTarget)}
             onMouseDown={(e) => e.stopPropagation()}
             onPointerDown={(e) => e.stopPropagation()}

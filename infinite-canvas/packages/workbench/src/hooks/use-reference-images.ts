@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useRef, useState, type SetStateAction } from "react";
 import { toast } from "sonner";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
@@ -56,11 +57,11 @@ export function useReferenceImages(limit?: number, options?: { registerAssets?: 
                 }
                 if (!valid) return false;
             }
-            toast.warning("参考图数量已达上限，请先移除参考图。", workbenchMessageOptions.warning);
+            toast.warning(canvasTranslate("参考图数量已达上限，请先移除参考图。"), workbenchMessageOptions.warning);
         } catch (error) {
             if (!signal.aborted) {
                 console.error("[references] accept images", error);
-                toast.error("参考图片暂时无法添加，请检查原图后重试。", workbenchMessageOptions.error);
+                toast.error(canvasTranslate("参考图片暂时无法添加，请检查原图后重试。"), workbenchMessageOptions.error);
             }
         }
         return false;
@@ -78,7 +79,7 @@ export function useReferenceImages(limit?: number, options?: { registerAssets?: 
         try {
             const count = await add(files.map(normalizeMediaFile).filter((file) => file.type.startsWith("image/")), signal);
             if (count && options?.registerAssets && !signal.aborted) toast.success(`已添加 ${count} 张参考图，可在「我的资产 / 默认素材」查看`, workbenchMessageOptions.success);
-        } catch (error) { if (!signal.aborted) toast.error("参考图片未能添加，请确认可以读取并保存文件。", workbenchMessageOptions.error); }
+        } catch (error) { if (!signal.aborted) toast.error(canvasTranslate("参考图片未能添加，请确认可以读取并保存文件。"), workbenchMessageOptions.error); }
     }
 
     async function pasteReferenceImages(signal: AbortSignal) {
@@ -86,11 +87,11 @@ export function useReferenceImages(limit?: number, options?: { registerAssets?: 
             const items = await navigator.clipboard.read();
             const blobs = await Promise.all(items.flatMap((item) => item.types.filter((type) => type.startsWith("image/")).map((type) => item.getType(type))));
             signal.throwIfAborted();
-            if (!blobs.length) { toast.error("剪切板里的图片无法读取，请点击 + 添加图片", workbenchMessageOptions.error); return; }
+            if (!blobs.length) { toast.error(canvasTranslate("剪切板里的图片无法读取，请点击 + 添加图片"), workbenchMessageOptions.error); return; }
             const files = blobs.map((blob, index) => new File([blob], `clipboard-${index + 1}.png`, { type: blob.type }));
             const count = await add(files, signal);
             if (!signal.aborted) toast.success(options?.registerAssets ? `已读取 ${count} 张参考图，可在「我的资产 / 默认素材」查看` : `已读取 ${count} 张参考图`, workbenchMessageOptions.success);
-        } catch (error) { if (!signal.aborted) toast.error("剪切板图片未能添加，请确认可以读取并保存文件。", workbenchMessageOptions.error); }
+        } catch (error) { if (!signal.aborted) toast.error(canvasTranslate("剪切板图片未能添加，请确认可以读取并保存文件。"), workbenchMessageOptions.error); }
     }
     return { references, setReferences, acceptReferences, addReferenceFiles, pasteReferenceImages, readReference };
 }

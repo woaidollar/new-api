@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, KeyboardEvent, MouseEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -35,6 +36,7 @@ type Token =
 // Prompt-panel contentEditable input: @ references embed thumbnail chips instead of plain label text.
 // Serialization converts chips back to reference labels so the generated value matches the former textarea semantics.
 export function CanvasPromptChipInput({ value, references, onChange, onSubmit, className, style, placeholder }: Props) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const editorRef = useRef<HTMLDivElement>(null);
     const composingRef = useRef(false);
@@ -207,12 +209,13 @@ export function CanvasPromptChipInput({ value, references, onChange, onSubmit, c
             {mention && candidates.length ? (
                 <MentionMenu container={editorRef.current?.closest<HTMLElement>('[role="dialog"]') ?? document.body} rect={mention.rect} references={candidates} activeIndex={Math.min(activeIndex, candidates.length - 1)} theme={theme} onSelect={insertReference} />
             ) : null}
-            {imagePreview?.url ? <ImagePreview key={imagePreview.url} src={imagePreview.url} alt={"引用图片预览"} container={editorRef.current?.closest<HTMLElement>('[role="dialog"]') ?? undefined} onClose={imagePreview.close} /> : null}
+            {imagePreview?.url ? <ImagePreview key={imagePreview.url} src={imagePreview.url} alt={canvasTranslate("引用图片预览")} container={editorRef.current?.closest<HTMLElement>('[role="dialog"]') ?? undefined} onClose={imagePreview.close} /> : null}
         </div>
     );
 }
 
 function MentionMenu({ container, rect, references, activeIndex, theme, onSelect }: { container: HTMLElement; rect: DOMRect | null; references: CanvasResourceReference[]; activeIndex: number; theme: (typeof canvasThemes)[keyof typeof canvasThemes]; onSelect: (reference: CanvasResourceReference) => void }) {
+    useCanvasLocale();
     const selectedRef = useRef(false);
     const activeItemRef = useRef<HTMLButtonElement | null>(null);
     const menuRef = useRef<HTMLDivElement>(null);
@@ -281,7 +284,7 @@ function MentionMenu({ container, rect, references, activeIndex, theme, onSelect
                             {active ? <motion.span layoutId="canvas-mention-active" transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg" style={{ background: theme.toolbar.activeBg }} /> : null}
                             <span className="relative z-10 flex shrink-0 items-center"><ReferencePreview reference={reference} /></span>
                             <span className="relative z-10 min-w-0 flex-1">
-                                <span className="block font-medium">{reference.label}</span>
+                                <span className="block font-medium">{canvasTranslate(reference.label)}</span>
                                 <span className="block truncate opacity-65">{reference.text || reference.title}</span>
                             </span>
                         </button>
@@ -323,17 +326,20 @@ function createReferenceChip(reference: CanvasResourceReference, theme: (typeof 
             wrapper.appendChild(image);
         } else wrapper.textContent = reference.label;
         wrapper.addEventListener("pointerdown", (event) => {
-            if (event.button !== 0) return;
-            event.preventDefault();
-            event.stopPropagation();
+            const pointerEvent = event as globalThis.PointerEvent;
+            if (pointerEvent.button !== 0) return;
+            pointerEvent.preventDefault();
+            pointerEvent.stopPropagation();
             wrapper.closest<HTMLElement>('[contenteditable="true"]')?.focus({ preventScroll: true });
         });
         wrapper.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+            const keyboardEvent = event as globalThis.KeyboardEvent;
+            if (keyboardEvent.key === "Enter" || keyboardEvent.key === " ") keyboardEvent.stopPropagation();
         });
         wrapper.addEventListener("click", (event) => {
-            event.preventDefault();
-            event.stopPropagation();
+            const mouseEvent = event as globalThis.MouseEvent;
+            mouseEvent.preventDefault();
+            mouseEvent.stopPropagation();
             onImagePreview(reference);
         });
     } else {

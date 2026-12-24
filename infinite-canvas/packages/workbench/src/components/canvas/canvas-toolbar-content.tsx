@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useId, useState } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -7,6 +8,7 @@ import { MOTION_TAB_SPRING } from "@workbench/components/ui/react-bits";
 import { usePluginMenu } from "@workbench/hooks/use-plugin-menu";
 
 export function CanvasToolbarContent({ target, items: defaults, showLabels }: { target: PluginMenuTarget; items: PluginMenuItem[]; showLabels: boolean }) {
+    useCanvasLocale();
     const toolbarId = useId();
     const [hoveredId, setHoveredId] = useState<string | null>(null);
     const { items, theme, execute, renderItemContent } = usePluginMenu(target, defaults);
@@ -17,7 +19,7 @@ export function CanvasToolbarContent({ target, items: defaults, showLabels }: { 
         const button = <button
             type="button"
             data-canvas-action={item.id}
-            aria-label={item.tooltip ?? item.title}
+            aria-label={canvasTranslate(item.tooltip) ?? canvasTranslate(item.title)}
             aria-pressed={item.active}
             disabled={item.disabled}
             className={`relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg transition-[color,transform] duration-150 active:scale-[0.95] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4 ${nodeToolbar ? "mx-1 h-9 px-2.5 text-[15px]" : "h-8 min-w-8 px-2 text-xs"}`}
@@ -54,14 +56,14 @@ export function CanvasToolbarContent({ target, items: defaults, showLabels }: { 
             </AnimatePresence>
             <span className="relative z-10 inline-flex items-center gap-2">
                 {item.icon ?? <Puzzle />}
-                {(item.showLabel ?? showLabels) ? <span>{item.title}</span> : null}
+                {(item.showLabel ?? showLabels) ? <span>{canvasTranslate(item.title)}</span> : null}
             </span>
         </button>;
         return <Tooltip key={item.id}>
             <TooltipTrigger asChild data-canvas-no-zoom>
-                {item.disabled ? <span role="button" tabIndex={0} aria-disabled aria-label={item.tooltip ?? item.title} aria-pressed={item.active} className="inline-flex shrink-0 cursor-not-allowed rounded-lg">{button}</span> : button}
+                {item.disabled ? <span role="button" tabIndex={0} aria-disabled aria-label={canvasTranslate(item.tooltip) ?? canvasTranslate(item.title)} aria-pressed={item.active} className="inline-flex shrink-0 cursor-not-allowed rounded-lg">{button}</span> : button}
             </TooltipTrigger>
-            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>{item.tooltip ?? item.title}</TooltipContent>
+            <TooltipContent side="top" className="z-[1100]" data-canvas-no-zoom>{canvasTranslate(item.tooltip) ?? canvasTranslate(item.title)}</TooltipContent>
         </Tooltip>;
     })}</div></TooltipProvider></LayoutGroup>;
 }

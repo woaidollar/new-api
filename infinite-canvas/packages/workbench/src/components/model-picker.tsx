@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { modelCapabilityLabels } from "@workbench/constant/labels";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { motion } from "motion/react";
@@ -24,6 +25,7 @@ type ModelPickerProps = {
 };
 
 export function ModelPicker({ id, config, value, onChange, capability, className, fullWidth = false, placeholder, onMissingConfig }: ModelPickerProps) {
+    useCanvasLocale();
     const pickerId = useId();
     const triggerRef = useRef<HTMLButtonElement>(null);
     const searchInput = useRef<HTMLInputElement>(null);
@@ -112,7 +114,7 @@ export function ModelPicker({ id, config, value, onChange, capability, className
                     title={selected ? modelOptionLabel(config, selected) : pickerPlaceholder}
                 >
                     <ModelIcon model={selected} />
-                    <span className="min-w-0 flex-1 truncate text-left">{selected ? modelOptionName(selected) : current ? "请先选择模型" : pickerPlaceholder}</span>
+                    <span className="min-w-0 flex-1 truncate text-left">{selected ? modelOptionName(selected) : current ? canvasTranslate("请先选择模型") : pickerPlaceholder}</span>
                     <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground transition-transform duration-200 ease-out group-data-[state=open]:rotate-180" />
                 </button>
             </PopoverTrigger>
@@ -152,13 +154,13 @@ export function ModelPicker({ id, config, value, onChange, capability, className
                                 choose(visibleOptions[activeIndex]);
                             }
                         }}
-                        aria-label={"搜索模型或渠道"}
-                        placeholder={"搜索模型或渠道"}
+                        aria-label={canvasTranslate("搜索模型或渠道")}
+                        placeholder={canvasTranslate("搜索模型或渠道")}
                         className="h-8 border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent"
                     />
                 </div>
                 <div className="relative">
-                    <div ref={list} role="listbox" aria-label={"模型列表"} onScroll={syncScrollGradients} className="thin-scrollbar max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_3rem))] overflow-y-auto overscroll-contain p-1">
+                    <div ref={list} role="listbox" aria-label={canvasTranslate("模型列表")} onScroll={syncScrollGradients} className="thin-scrollbar max-h-[min(18rem,calc(var(--radix-popover-content-available-height)_-_3rem))] overflow-y-auto overscroll-contain p-1">
                         {visibleOptions.map((model, index) => {
                             const highlighted = index === activeIndex;
                             const isSelected = model === current;
@@ -185,7 +187,7 @@ export function ModelPicker({ id, config, value, onChange, capability, className
                                 </motion.button>
                             );
                         })}
-                        {visibleOptions.length ? null : <div className="px-2 py-3 text-sm text-muted-foreground">{options.length ? "没有匹配的模型" : emptyModelLabel(config, capability)}</div>}
+                        {visibleOptions.length ? null : <div className="px-2 py-3 text-sm text-muted-foreground">{options.length ? canvasTranslate("没有匹配的模型") : emptyModelLabel(config, capability)}</div>}
                     </div>
                     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-20 h-6 bg-gradient-to-b from-popover to-transparent transition-opacity duration-200" style={{ opacity: topGradientOpacity }} />
                     <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-7 bg-gradient-to-t from-popover to-transparent transition-opacity duration-200" style={{ opacity: bottomGradientOpacity }} />

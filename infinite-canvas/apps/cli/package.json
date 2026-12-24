@@ -32,6 +32,7 @@
     "zod": "^3.25.0"
   },
   "devDependencies": {
+    "@infinite-canvas/plugin-sdk": "workspace:*",
     "@infinite-canvas/server": "workspace:*",
     "@infinite-canvas/shared": "workspace:*",
     "@infinite-canvas/workbench": "workspace:*",

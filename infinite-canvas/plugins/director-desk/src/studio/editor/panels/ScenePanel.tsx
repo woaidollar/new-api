@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { importBackground } from "../io/session";
 import { useEffect, useState } from "react";
 import { ImagePlus, Trash2 } from "lucide-react";
@@ -28,6 +29,7 @@ function clampNumber(value: number, min: number, max: number) {
 }
 
 export function ScenePanel() {
+    useCanvasLocale();
   const scene = useDirectorStore((state) => state.project.scene);
   const assets = useDirectorStore((state) => state.project.assets);
   const panoramaAssetId = useDirectorStore((state) => state.project.panoramaAssetId);
@@ -87,11 +89,11 @@ export function ScenePanel() {
   }
 
   return (
-    <InspectorPanel title="场景属性" ariaLabel="3D场景右侧属性面板" className="scene-inspector">
+    <InspectorPanel title={canvasTranslate("场景属性")} ariaLabel={canvasTranslate("3D场景右侧属性面板")} className="scene-inspector">
       <InspectorRangeNumberField
-        label="场景缩放"
-        rangeAriaLabel="场景缩放滑杆"
-        numberAriaLabel="场景缩放"
+        label={canvasTranslate("场景缩放")}
+        rangeAriaLabel={canvasTranslate("场景缩放滑杆")}
+        numberAriaLabel={canvasTranslate("场景缩放")}
         max={SCENE_SCALE_MAX}
         min={SCENE_SCALE_MIN}
         step="0.01"
@@ -110,25 +112,25 @@ export function ScenePanel() {
         }}
       />
       <InspectorAxisGroup
-        label="场景平移"
+        label={canvasTranslate("场景平移")}
         axes={[
           {
             axis: "X",
-            ariaLabel: "场景平移 X",
+            ariaLabel: canvasTranslate("场景平移 X"),
             step: "0.1",
             value: scene.position[0],
             onChange: (value) => updateScene({ position: replaceAxis(scene.position, 0, Number(value)) }),
           },
           {
             axis: "Y",
-            ariaLabel: "场景平移 Y",
+            ariaLabel: canvasTranslate("场景平移 Y"),
             step: "0.1",
             value: scene.position[1],
             onChange: (value) => updateScene({ position: replaceAxis(scene.position, 1, Number(value)) }),
           },
           {
             axis: "Z",
-            ariaLabel: "场景平移 Z",
+            ariaLabel: canvasTranslate("场景平移 Z"),
             step: "0.1",
             value: scene.position[2],
             onChange: (value) => updateScene({ position: replaceAxis(scene.position, 2, Number(value)) }),
@@ -136,63 +138,63 @@ export function ScenePanel() {
         ]}
       />
       <InspectorAxisGroup
-        label="场景旋转"
+        label={canvasTranslate("场景旋转")}
         axes={[
           {
             axis: "X",
-            ariaLabel: "场景旋转 X",
+            ariaLabel: canvasTranslate("场景旋转 X"),
             step: "1",
             value: scene.rotation[0],
             onChange: (value) => updateScene({ rotation: replaceAxis(scene.rotation, 0, Number(value)) }),
           },
           {
             axis: "Y",
-            ariaLabel: "场景旋转 Y",
+            ariaLabel: canvasTranslate("场景旋转 Y"),
             step: "1",
             value: scene.rotation[1],
             onChange: (value) => updateScene({ rotation: replaceAxis(scene.rotation, 1, Number(value)) }),
           },
           {
             axis: "Z",
-            ariaLabel: "场景旋转 Z",
+            ariaLabel: canvasTranslate("场景旋转 Z"),
             step: "1",
             value: scene.rotation[2],
             onChange: (value) => updateScene({ rotation: replaceAxis(scene.rotation, 2, Number(value)) }),
           },
         ]}
       />
-      <InspectorSection title="全景背景">
+      <InspectorSection title={canvasTranslate("全景背景")}>
         {panoramaAsset ? (
-          <div className="panorama-thumbnail-card" aria-label="全景图缩略图卡片">
+          <div className="panorama-thumbnail-card" aria-label={canvasTranslate("全景图缩略图卡片")}>
             <button
-              aria-label="删除全景图"
+              aria-label={canvasTranslate("删除全景图")}
               className="panorama-thumbnail-delete"
               type="button"
               onClick={() => removePanoramaAsset()}
             >
               <Trash2 aria-hidden="true" size={14} strokeWidth={1.9} />
             </button>
-            <img className="panorama-thumbnail-image" alt={`${panoramaAsset.fileName} 全景图缩略图`} src={panoramaAsset.url} />
+            <img className="panorama-thumbnail-image" alt={canvasTranslate("{0} 全景图缩略图",[panoramaAsset.fileName])} src={panoramaAsset.url} />
             <span className="panorama-thumbnail-name">{panoramaAsset.fileName}</span>
           </div>
         ) : (
-          <button type="button" className="panorama-connect" onClick={() => void importBackground()}><ImagePlus size={17} />使用连接图片</button>
+          <button type="button" className="panorama-connect" onClick={() => void importBackground()}><ImagePlus size={17} />{canvasTranslate("使用连接图片")}</button>
         )}
-        {panoramaAsset && <button type="button" className="panorama-connect" onClick={() => void importBackground()}><ImagePlus size={16} />替换为连接图片</button>}
+        {panoramaAsset && <button type="button" className="panorama-connect" onClick={() => void importBackground()}><ImagePlus size={16} />{canvasTranslate("替换为连接图片")}</button>}
         <InspectorColorField
-          label="天空颜色"
-          colorAriaLabel="天空颜色"
-          hexAriaLabel="天空颜色 HEX"
+          label={canvasTranslate("天空颜色")}
+          colorAriaLabel={canvasTranslate("天空颜色")}
+          hexAriaLabel={canvasTranslate("天空颜色 HEX")}
           value={scene.backgroundColor}
           onColorChange={(value) => updateScene({ backgroundColor: value })}
           onHexChange={(value) => updateScene({ backgroundColor: value })}
         />
       </InspectorSection>
-      <InspectorSection title="全景球">
+      <InspectorSection title={canvasTranslate("全景球")}>
         <InspectorRangeNumberField
-          label="水平旋转"
-          rangeAriaLabel="全景球水平旋转滑杆"
-          numberAriaLabel="全景球水平旋转"
+          label={canvasTranslate("水平旋转")}
+          rangeAriaLabel={canvasTranslate("全景球水平旋转滑杆")}
+          numberAriaLabel={canvasTranslate("全景球水平旋转")}
           max={PANORAMA_YAW_MAX}
           min={PANORAMA_YAW_MIN}
           step="1"
@@ -211,9 +213,9 @@ export function ScenePanel() {
           }}
         />
         <InspectorRangeNumberField
-          label="球形半径"
-          rangeAriaLabel="全景球半径滑杆"
-          numberAriaLabel="全景球半径"
+          label={canvasTranslate("球形半径")}
+          rangeAriaLabel={canvasTranslate("全景球半径滑杆")}
+          numberAriaLabel={canvasTranslate("全景球半径")}
           max={PANORAMA_RADIUS_MAX}
           min={PANORAMA_RADIUS_MIN}
           step="1"
@@ -232,43 +234,43 @@ export function ScenePanel() {
           }}
         />
       </InspectorSection>
-      <InspectorSection title="开关项">
-        <div className="scene-switch-row" role="group" aria-label="开关项设置">
+      <InspectorSection title={canvasTranslate("开关项")}>
+        <div className="scene-switch-row" role="group" aria-label={canvasTranslate("开关项设置")}>
           <div className="inspector-toggle-row">
             <input
-              aria-label="角色标签"
+              aria-label={canvasTranslate("角色标签")}
               checked={scene.showLabels}
               type="checkbox"
               onChange={(event) => updateScene({ showLabels: event.target.checked })}
             />
-            <span>角色标签</span>
+            <span>{canvasTranslate("角色标签")}</span>
           </div>
           <div className="inspector-toggle-row">
             <input
-              aria-label="网格吸附"
+              aria-label={canvasTranslate("网格吸附")}
               checked={scene.snapToGrid}
               type="checkbox"
               onChange={(event) => updateScene({ snapToGrid: event.target.checked })}
             />
-            <span>网格吸附</span>
+            <span>{canvasTranslate("网格吸附")}</span>
           </div>
           <div className="inspector-toggle-row">
             <input
-              aria-label="地面"
+              aria-label={canvasTranslate("地面")}
               checked={scene.showGround}
               type="checkbox"
               onChange={(event) => updateScene({ showGround: event.target.checked })}
             />
-            <span>地面</span>
+            <span>{canvasTranslate("地面")}</span>
           </div>
         </div>
       </InspectorSection>
       {scene.showGround ? (
-        <InspectorSection title="地面">
+        <InspectorSection title={canvasTranslate("地面")}>
           <InspectorRangeNumberField
-            label="透明度"
-            rangeAriaLabel="地面透明度滑杆"
-            numberAriaLabel="地面透明度"
+            label={canvasTranslate("透明度")}
+            rangeAriaLabel={canvasTranslate("地面透明度滑杆")}
+            numberAriaLabel={canvasTranslate("地面透明度")}
             max="1"
             min="0"
             step="0.01"
@@ -276,9 +278,9 @@ export function ScenePanel() {
             onValueChange={(value) => updateScene({ groundOpacity: Number(value) })}
           />
           <InspectorRangeNumberField
-            label="高度"
-            rangeAriaLabel="地面高度滑杆"
-            numberAriaLabel="地面高度"
+            label={canvasTranslate("高度")}
+            rangeAriaLabel={canvasTranslate("地面高度滑杆")}
+            numberAriaLabel={canvasTranslate("地面高度")}
             max={GROUND_HEIGHT_MAX}
             min={GROUND_HEIGHT_MIN}
             step="0.1"

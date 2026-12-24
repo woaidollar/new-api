@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { Image as ImageIcon, Video } from "lucide-react";
 import type { ReadonlyCanvasNode } from "@infinite-canvas/plugin-sdk";
@@ -9,6 +10,7 @@ import { getImagePreviewRevision, previewUrlFor, subscribeImagePreviews } from "
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 
 export function CanvasHoverPreview({ node, size }: { node: ReadonlyCanvasNode | null; size: { width: number; height: number } }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     useSyncExternalStore(subscribeImagePreviews, getImagePreviewRevision);
     const [failedUrl, setFailedUrl] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export function CanvasHoverPreview({ node, size }: { node: ReadonlyCanvasNode | 
                 {retained ? (
                     <>
                         <div className="max-w-full truncate px-3.5 py-2 text-sm font-medium" style={{ color: theme.node.text }}>
-                            {retained.title || (retained.video ? "视频" : "图片")}
+                            {retained.title || (retained.video ? canvasTranslate("视频") : canvasTranslate("图片"))}
                         </div>
                         <div className="overflow-hidden" style={{ width: retained.width, height: retained.height }}>
                             {retained.src && retained.src !== failedUrl ? (
@@ -41,7 +43,7 @@ export function CanvasHoverPreview({ node, size }: { node: ReadonlyCanvasNode | 
                             ) : (
                                 <div className="flex size-full flex-col items-center justify-center gap-2 opacity-50" style={{ color: theme.node.text }}>
                                     <Placeholder className="size-8" />
-                                    <span className="text-sm">{"暂无预览"}</span>
+                                    <span className="text-sm">{canvasTranslate("暂无预览")}</span>
                                 </div>
                             )}
                         </div>

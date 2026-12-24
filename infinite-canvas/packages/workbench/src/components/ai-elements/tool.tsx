@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 "use client";
 
 import { Badge } from "@infinite-canvas/plugin-sdk/ui/badge";
@@ -68,7 +69,7 @@ export const StatusBadge = ({ status }: { status: ToolPart["state"] }) => {
   return (
   <Badge className="gap-1.5 rounded-full text-xs" variant="secondary">
     {statusIcons[status]}
-    {statusLabels[status]}
+    {canvasTranslate(statusLabels[status])}
   </Badge>
   );
 };
@@ -118,16 +119,16 @@ export type ToolInputProps = ComponentProps<"div"> & {
   input: ToolPart["input"];
 };
 
-export const ToolInput = ({ className, input, ...props }: ToolInputProps) => (
+export const ToolInput = ({ className, input, ...props }: ToolInputProps) =>  { useCanvasLocale(); return ((
   <div className={cn("space-y-2 overflow-hidden", className)} {...props}>
     <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-      参数
+      {canvasTranslate("参数")}
     </h4>
     <div className="rounded-md bg-muted/50">
       <CodeBlock code={JSON.stringify(input, null, 2)} language="json" />
     </div>
   </div>
-);
+)); };
 
 export type ToolOutputProps = ComponentProps<"div"> & {
   output: ToolPart["output"];
@@ -140,6 +141,7 @@ export const ToolOutput = ({
   errorText,
   ...props
 }: ToolOutputProps) => {
+    useCanvasLocale();
   if (!(output || errorText)) {
     return null;
   }
@@ -157,7 +159,7 @@ export const ToolOutput = ({
   return (
     <div className={cn("space-y-2", className)} {...props}>
       <h4 className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
-        {errorText ? "错误" : "结果"}
+        {errorText ? canvasTranslate("错误") : canvasTranslate("结果")}
       </h4>
       <div
         className={cn(

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Copy, FileText, FolderPlus } from "lucide-react";
 import { useState } from "react";
 
@@ -15,6 +16,7 @@ type PromptCardProps = {
 };
 
 export function PromptCard({ item, onOpen, onCopy, onSave, compact = false }: PromptCardProps) {
+    useCanvasLocale();
     const [imageState, setImageState] = useState<"loading" | "loaded" | "failed">("loading");
     if (!compact) return imageState === "failed" ? null : (
         <article className="prompt-card group relative overflow-hidden rounded-lg">
@@ -26,8 +28,8 @@ export function PromptCard({ item, onOpen, onCopy, onSave, compact = false }: Pr
             <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-gradient-to-t from-black/75 via-black/40 to-transparent p-3 pt-10 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
                 <h2 className="line-clamp-2 text-sm font-semibold text-white">{item.title}</h2>
                 <div className="pointer-events-auto flex gap-1.5">
-                    <button type="button" className="inline-flex h-7 items-center gap-1 rounded bg-white/15 px-2 text-xs text-white backdrop-blur transition hover:bg-white/30" onClick={onCopy}><Copy className="size-3.5" />{"复制"}</button>
-                    {onSave ? <button type="button" className="inline-flex h-7 items-center gap-1 rounded bg-white/15 px-2 text-xs text-white backdrop-blur transition hover:bg-white/30" onClick={onSave}><FolderPlus className="size-3.5" />{"加入资产"}</button> : null}
+                    <button type="button" className="inline-flex h-7 items-center gap-1 rounded bg-white/15 px-2 text-xs text-white backdrop-blur transition hover:bg-white/30" onClick={onCopy}><Copy className="size-3.5" />{canvasTranslate("复制")}</button>
+                    {onSave ? <button type="button" className="inline-flex h-7 items-center gap-1 rounded bg-white/15 px-2 text-xs text-white backdrop-blur transition hover:bg-white/30" onClick={onSave}><FolderPlus className="size-3.5" />{canvasTranslate("加入资产")}</button> : null}
                 </div>
             </div>
         </article>

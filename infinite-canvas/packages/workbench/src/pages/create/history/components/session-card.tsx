@@ -1,3 +1,4 @@
+import { canvasTranslate, getCanvasLanguage, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check, Pencil, Trash2, X } from "lucide-react";
@@ -13,6 +14,7 @@ export function SessionCard({ session, selected, onToggle, onRename, onDelete }:
     onRename: (id: string, title: string) => Promise<boolean>;
     onDelete: (session: CreateSession) => void;
 }) {
+    useCanvasLocale();
     const navigate = useNavigate();
     const [editing, setEditing] = useState(false);
     const [title, setTitle] = useState(session.title);
@@ -40,26 +42,26 @@ export function SessionCard({ session, selected, onToggle, onRename, onDelete }:
                 onClick={(event) => event.stopPropagation()}
                 onChange={(event) => onToggle(session.id, event.target.checked)}
                 className="mt-2 size-4 accent-stone-950 dark:accent-stone-100"
-                aria-label={`选择${session.title || "新对话"}`}
+                aria-label={canvasTranslate("选择{0}",[session.title || "新对话"])}
             />
             <div className="min-w-0 flex-1">
-                {editing ? <Input aria-label={"对话名称"} value={title} autoFocus onClick={(event) => event.stopPropagation()} onChange={(event) => setTitle(event.target.value)}
+                {editing ? <Input aria-label={canvasTranslate("对话名称")} value={title} autoFocus onClick={(event) => event.stopPropagation()} onChange={(event) => setTitle(event.target.value)}
                     onKeyDown={(event) => {
                         if (event.key === "Enter" && !event.nativeEvent.isComposing) void save();
                         if (event.key === "Escape") cancel();
-                    }} /> : <h2 className="truncate text-xl font-semibold">{session.title || "新对话"}</h2>}
-                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-400">{session.count} {"条记录"}</p>
+                    }} /> : <h2 className="truncate text-xl font-semibold">{session.title || canvasTranslate("新对话")}</h2>}
+                <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-400">{session.count} {canvasTranslate("条记录")}</p>
             </div>
         </div>
         <div className="mt-8 flex items-end justify-between gap-3">
-            <p className="text-xs text-stone-500">{`更新于 ${formatTime(session.updatedAt)}`}</p>
+            <p className="text-xs text-stone-500">{canvasTranslate("更新于 {0}",[formatTime(session.updatedAt)])}</p>
             <div className="flex items-center gap-1" onClick={(event) => event.stopPropagation()}>
                 {editing ? <>
-                    <Button variant="ghost" size="icon-xs" disabled={saving || !title.trim()} onClick={() => void save()} aria-label={"保存名称"}><Check className="size-4" /></Button>
-                    <Button variant="ghost" size="icon-xs" disabled={saving} onClick={cancel} aria-label={"取消重命名"}><X className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" disabled={saving || !title.trim()} onClick={() => void save()} aria-label={canvasTranslate("保存名称")}><Check className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" disabled={saving} onClick={cancel} aria-label={canvasTranslate("取消重命名")}><X className="size-4" /></Button>
                 </> : <>
-                    <Button variant="ghost" size="icon-xs" onClick={startEditing} aria-label={"重命名"}><Pencil className="size-4" /></Button>
-                    <Button variant="ghost" size="icon-xs" onClick={() => onDelete(session)} aria-label={"删除"}><Trash2 className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" onClick={startEditing} aria-label={canvasTranslate("重命名")}><Pencil className="size-4" /></Button>
+                    <Button variant="ghost" size="icon-xs" onClick={() => onDelete(session)} aria-label={canvasTranslate("删除")}><Trash2 className="size-4" /></Button>
                 </>}
             </div>
         </div>
@@ -68,5 +70,5 @@ export function SessionCard({ session, selected, onToggle, onRename, onDelete }:
 
 function formatTime(value: number) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+    return Number.isNaN(date.getTime()) ? "" : date.toLocaleString(getCanvasLanguage(), { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
 }

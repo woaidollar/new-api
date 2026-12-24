@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -18,7 +19,16 @@ import type { ScopeBinding } from "@infinite-canvas/plugin-sdk/runtime";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import "./canvas-library.css";
 
+function nextCanvasTitle() {
+    const number = useCanvasStore.getState().projects.reduce((latest, project) => {
+        const match = /^NO\.(\d+)$/i.exec(project.title.trim());
+        return match ? Math.max(latest, Number(match[1])) : latest;
+    }, 0) + 1;
+    return `NO.${number}`;
+}
+
 export default function CanvasPage() {
+    useCanvasLocale();
     const embedded = useThemeStore((state) => state.hostTheme !== null);
     const exportProjects = useProjectExport();
     const openConfigDialog = useConfigStore((state) => state.openConfigDialog);
@@ -40,16 +50,16 @@ export default function CanvasPage() {
     const createAndEnter = useCallback(async () => {
         if (!scope || scope.signal.aborted) return;
         const query = agentQuery;
-        const id = await createProject(`无限画布 ${useCanvasStore.getState().projects.length + 1}`);
+        const id = await createProject(nextCanvasTitle());
         if (id && !scope.signal.aborted) navigate(`/canvas/${id}${query}`);
     }, [agentQuery, createProject, navigate, scope]);
     const importCanvas = async (file?: File) => {
         if (!file || !scope || scope.signal.aborted) return;
         try {
             const ids = await importProjectArchive(file, scope.signal);
-            if (!scope.signal.aborted) toast.success(`已导入 ${ids.length} 个画布`, workbenchMessageOptions.success);
+            if (!scope.signal.aborted) toast.success(canvasTranslate("已导入 {0} 个画布",[ids.length]), workbenchMessageOptions.success);
         } catch (error) {
-            if (!scope.signal.aborted) toast.error(error instanceof ArchivePublishError ? error.message : "导入失败，请选择包含完整文件的画布作品包。", workbenchMessageOptions.error);
+            if (!scope.signal.aborted) toast.error(error instanceof ArchivePublishError ? error.message : canvasTranslate("导入失败，请选择包含完整文件的画布作品包。"), workbenchMessageOptions.error);
         } finally {
             if (inputRef.current) inputRef.current.value = "";
         }
@@ -62,14 +72,14 @@ export default function CanvasPage() {
         const query = agentQuery;
         void Promise.resolve().then(async () => {
             if (scope.signal.aborted) return;
-            const id = recent ?? await createProject(`无限画布 ${useCanvasStore.getState().projects.length + 1}`);
+            const id = recent ?? await createProject(nextCanvasTitle());
             if (scope.signal.aborted) return;
             if (id) navigate(`/canvas/${id}${query}`);
             else setFailedAutoScope(scope);
         });
     }, [agentQuery, createProject, hydrated, mode, navigate, projects, scope]);
 
-    if (hydrated && (mode === "new" || mode === "recent") && (!scope || failedAutoScope !== scope)) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">{"正在打开画布..."}</main>;
+    if (hydrated && (mode === "new" || mode === "recent") && (!scope || failedAutoScope !== scope)) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">{canvasTranslate("正在打开画布...")}</main>;
 
     return (
         <main data-embedded={embedded || undefined} className={`canvas-library generation-workspace-controls h-full overflow-auto text-stone-950 dark:text-stone-100 ${embedded ? "flex flex-col bg-background" : "bg-background"}`}>
@@ -81,34 +91,34 @@ export default function CanvasPage() {
                         <div className={embedded ? "max-w-full shrink-0 space-y-1" : "min-w-0 flex-1 space-y-1"} style={embedded ? { fontFamily: window.parent.getComputedStyle(window.parent.document.body).fontFamily } : undefined}>
                             <h1
                             className={embedded ? "text-base font-semibold tracking-tight text-foreground sm:text-lg" : "text-3xl font-semibold"}
-                            >{"无限画布"}</h1>
-                            {embedded && <p className="text-xs text-muted-foreground">{"画布创建与管理列表"}</p>}
+                            >{canvasTranslate("无限画布")}</h1>
+                            {embedded && <p className="text-xs text-muted-foreground">{canvasTranslate("画布创建与管理列表")}</p>}
                         </div>
                         <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
                             <Button variant="outline" onClick={() => openConfigDialog()}>
-                                <Settings className="size-4" />{"设置"}
+                                <Settings className="size-4" />{canvasTranslate("设置")}
                             </Button>
                             {selectedIds.length ? (
                                 <>
                                     <Button variant="outline" disabled={!hydrated} onClick={() => void exportProjects(projects.filter((project) => selectedIds.includes(project.id)), `无限画布-${selectedIds.length}`)}>
-                                        <Download className="size-4" />{"导出选中"}
+                                        <Download className="size-4" />{canvasTranslate("导出选中")}
                                     </Button>
                                     <Button variant="outline" disabled={!hydrated} onClick={() => setDeleteIds(selectedIds)}>
-                                        {"删除选中"}
+                                        {canvasTranslate("删除选中")}
                                     </Button>
                                 </>
                             ) : null}
                             {projects.length ? (
                                 <Button variant="outline" disabled={!hydrated} onClick={() => setDeleteIds(projects.map((project) => project.id))}>
-                                    {"删除全部"}
+                                    {canvasTranslate("删除全部")}
                                 </Button>
                             ) : null}
                             <Button variant="outline" disabled={!hydrated} onClick={() => inputRef.current?.click()}>
-                                <FileUp className="size-4" />{"导入画布"}
+                                <FileUp className="size-4" />{canvasTranslate("导入画布")}
                             </Button>
                             <ClickSpark>
                                 <Button disabled={!hydrated || creating} aria-busy={creating} onClick={createAndEnter}>
-                                    {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{"新建画布"}
+                                    {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{canvasTranslate("新建画布")}
                                 </Button>
                             </ClickSpark>
                         </div>
@@ -117,7 +127,7 @@ export default function CanvasPage() {
 
                 <div className={embedded ? "px-4 pt-3 pb-4" : "contents"}>
                 {!hydrated ? (
-                    <section role="status" aria-label={"正在加载画布"} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    <section role="status" aria-label={canvasTranslate("正在加载画布")} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {Array.from({ length: 6 }, (_, index) => (
                             <div key={index} className="flex min-h-44 flex-col justify-between rounded-2xl bg-[#f1eee8] p-5 dark:bg-white/5">
                                 <div className="space-y-3">
@@ -144,10 +154,10 @@ export default function CanvasPage() {
                     </div>
                 ) : (
                     <section className="flex min-h-[360px] flex-col items-center justify-center text-center">
-                        <h2 className="text-xl font-medium">{"还没有画布"}</h2>
-                        <p className="mt-3 text-sm text-stone-500">{"新建一个画布后，就可以独立保存节点、连线和画布外观。"}</p>
+                        <h2 className="text-xl font-medium">{canvasTranslate("还没有画布")}</h2>
+                        <p className="mt-3 text-sm text-stone-500">{canvasTranslate("新建一个画布后，就可以独立保存节点、连线和画布外观。")}</p>
                         <Button disabled={creating} aria-busy={creating} className="mt-6" onClick={createAndEnter}>
-                            {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{"新建画布"}
+                            {creating ? <LoaderCircle className="size-4 animate-spin" /> : <Plus className="size-4" />}{canvasTranslate("新建画布")}
                         </Button>
                     </section>
                 )}

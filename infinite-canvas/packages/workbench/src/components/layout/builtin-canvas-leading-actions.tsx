@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@infinite-canvas/plugin-sdk/ui/popover";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
@@ -37,6 +38,7 @@ export function registerBuiltinCanvasLeadingActions() {
 }
 
 function CanvasSidePanelAction({ ctx, canvasScope }: CanvasActionProps) {
+    useCanvasLocale();
     const open = useCanvasSidePanelStore((state) => state.panelOpen);
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     return <TooltipProvider delayDuration={200} skipDelayDuration={0}><Tooltip><TooltipTrigger asChild>
@@ -47,16 +49,17 @@ function CanvasSidePanelAction({ ctx, canvasScope }: CanvasActionProps) {
                 if (panel.panelOpen) panel.closePanel();
                 else panel.openPanel();
             }}
-            aria-label={open ? "收起面板" : "展开面板"}
+            aria-label={open ? canvasTranslate("收起面板") : canvasTranslate("展开面板")}
             className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10"
             style={{ color: theme.node.text }}
         >
             {open ? <PanelLeftClose className="size-4" /> : <PanelLeftOpen className="size-4" />}
         </button>
-    </TooltipTrigger><TooltipContent side="bottom">{open ? "收起面板" : "展开面板"}</TooltipContent></Tooltip></TooltipProvider>;
+    </TooltipTrigger><TooltipContent side="bottom">{open ? canvasTranslate("收起面板") : canvasTranslate("展开面板")}</TooltipContent></Tooltip></TooltipProvider>;
 }
 
 function CanvasProjectMenu({ ctx, canvasScope }: CanvasActionProps) {
+    useCanvasLocale();
     const [menuOpen, setMenuOpen] = useState(false);
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     useLayoutEffect(() => {
@@ -68,17 +71,18 @@ function CanvasProjectMenu({ ctx, canvasScope }: CanvasActionProps) {
         open={menuOpen}
         onOpenChange={(open) => { if (!open || !ctx.signal.aborted && !canvasScope.signal.aborted) setMenuOpen(open); }}>
         <PopoverTrigger asChild>
-            <button type="button" className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={"打开画布菜单"}>
+            <button type="button" className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-black/5 dark:hover:bg-white/10" style={{ color: theme.node.text }} aria-label={canvasTranslate("打开画布菜单")}>
                 <Menu className="size-4" />
             </button>
         </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={4} aria-label={"画布菜单"} data-canvas-shortcuts-ignore className="z-[1000] w-auto max-w-[calc(100vw_-_16px)] rounded-xl border p-1.5 shadow-lg" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
+        <PopoverContent align="start" sideOffset={4} aria-label={canvasTranslate("画布菜单")} data-canvas-shortcuts-ignore className="z-[1000] w-auto max-w-[calc(100vw_-_16px)] rounded-xl border p-1.5 shadow-lg" style={{ background: theme.toolbar.panel, borderColor: theme.toolbar.border }}>
             <CanvasMenuContent target={{ location: "canvas.projectMenu" }} items={[]} onClose={() => setMenuOpen(false)} />
         </PopoverContent>
     </Popover>;
 }
 
 function CanvasProjectTitle({ ctx, canvasScope }: CanvasActionProps) {
+    useCanvasLocale();
     const projectId = canvasScope.projectId!;
     const project = useCanvasStore((state) => state.projects.find((item) => item.id === projectId));
     const saveStatus = useCanvasStore((state) => state.saveStatus[projectId]);
@@ -135,10 +139,10 @@ function CanvasProjectTitle({ ctx, canvasScope }: CanvasActionProps) {
                 setDraft(project.title);
                 setEditing(true);
             }}
-            title={"双击修改画布名称"}
+            title={canvasTranslate("双击修改画布名称")}
         >
-            {project.title || "未命名画布"}
+            {project.title || canvasTranslate("未命名画布")}
         </button>}
-        {saveStatus ? <span role="status" className="shrink-0 text-xs opacity-60">{{ saved: "已保存", pending: "待保存", saving: "保存中", error: "未保存" }[saveStatus]}</span> : null}
+        {saveStatus ? <span role="status" className="shrink-0 text-xs opacity-60">{{ saved: canvasTranslate("已保存"), pending: canvasTranslate("待保存"), saving: canvasTranslate("保存中"), error: canvasTranslate("未保存") }[saveStatus]}</span> : null}
     </div>;
 }

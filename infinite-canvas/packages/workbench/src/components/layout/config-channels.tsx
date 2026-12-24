@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
@@ -6,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { ModelChannel } from "@infinite-canvas/shared/channels";
-import { createModelChannel, createModelGroup, normalizeChannelModels, siteApiOnly, updateChannels, useConfigStore } from "@workbench/stores/use-config-store";
+import { createModelChannel, createModelGroup, nextModelGroupName, normalizeChannelModels, siteApiOnly, updateChannels, useConfigStore } from "@workbench/stores/use-config-store";
 import { FadeContent, MOTION_TAB_SPRING } from "@workbench/components/ui/react-bits";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { ChannelEditorPanel } from "./channel-editor-panel";
@@ -15,6 +16,7 @@ import styles from "./app-config-modal.module.css";
 import "./config-network.css";
 
 export function ConfigChannels({ signal }: { signal: AbortSignal }) {
+    useCanvasLocale();
     const config = useConfigStore((state) => state.config);
     const requestedSelection = useConfigStore((state) => state.configSelection);
     const channels = config.channels;
@@ -25,7 +27,7 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
     const saveChannels = (next: ModelChannel[]) => {
         if (signal.aborted) return;
         void updateChannels(next).catch(() => {
-            if (!signal.aborted) toast.error("渠道尚未保存，请检查连接后重新修改，或刷新后重试。", { ...workbenchMessageOptions.error, id: "channel-save" });
+            if (!signal.aborted) toast.error(canvasTranslate("渠道尚未保存，请检查连接后重新修改，或刷新后重试。"), { ...workbenchMessageOptions.error, id: "channel-save" });
         });
     };
     const updateChannel = (channel: ModelChannel) => {
@@ -38,13 +40,13 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
         useConfigStore.setState({ configSelection: { tab: "builtin:channels", channelId: channel.id, groupId: channel.groups[0]?.id } });
     };
     const addGroup = (channel: ModelChannel) => {
-        const group = createModelGroup({ name: `分组 ${channel.groups.length + 1}` });
+        const group = createModelGroup({ name: nextModelGroupName(channel.groups) });
         updateChannel({ ...channel, groups: [...channel.groups, group] });
         useConfigStore.setState({ configSelection: { tab: "builtin:channels", channelId: channel.id, groupId: group.id } });
     };
     const deleteChannel = (id: string) => {
         if (channels.length <= 1 && channels.some((channel) => channel.id === id)) {
-            toast.warning("至少保留一个渠道", workbenchMessageOptions.warning);
+            toast.warning(canvasTranslate("至少保留一个渠道"), workbenchMessageOptions.warning);
             return;
         }
         saveChannels(channels.filter((channel) => channel.id !== id));
@@ -62,18 +64,18 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
     const [hoveredGroupId, setHoveredGroupId] = useState<string | null>(null);
     return <div className={`${styles.channels} flex min-h-0 flex-1 flex-col`}>
         {!siteApiOnly && <div data-channel-navigation className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-3 lg:hidden">
-            <div className="mb-2 flex items-center justify-between text-xs"><span>{"渠道"}</span><Button type="button" variant="ghost" size="xs" aria-label={"新增渠道"} className="w-6 px-0!" onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-3.5" /></Button></div>
+            <div className="mb-2 flex items-center justify-between text-xs"><span>{canvasTranslate("渠道")}</span><Button type="button" variant="ghost" size="xs" aria-label={canvasTranslate("新增渠道")} className="w-6 px-0!" onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-3.5" /></Button></div>
             <div className="flex items-center gap-2">
                 <Select value={selectedChannel?.id} onValueChange={chooseChannel}>
-                    <SelectTrigger aria-label={"选择渠道"} className={styles.channelSelect}><SelectValue placeholder={"选择渠道"} /></SelectTrigger>
+                    <SelectTrigger aria-label={canvasTranslate("选择渠道")} className={styles.channelSelect}><SelectValue placeholder={canvasTranslate("选择渠道")} /></SelectTrigger>
                     <SelectContent>{channels.map((channel) => <SelectItem key={channel.id} value={channel.id}>{channel.name}</SelectItem>)}</SelectContent>
                 </Select>
-                {selectedChannel && <RemoveNavigationItem key={selectedChannel.id} title={"删除渠道"} label={`删除渠道 ${selectedChannel.name}`} question={"删除渠道「{{name}}」及全部分组？".replace("{{name}}", selectedChannel.name)} onConfirm={() => deleteChannel(selectedChannel.id)} />}
+                {selectedChannel && <RemoveNavigationItem key={selectedChannel.id} title={canvasTranslate("删除渠道")} label={canvasTranslate("删除渠道 {0}",[selectedChannel.name])} question={canvasTranslate("删除渠道「{{name}}」及全部分组？").replace("{{name}}", selectedChannel.name)} onConfirm={() => deleteChannel(selectedChannel.id)} />}
             </div>
         </div>}
         <div className="flex min-h-0 flex-1">
             {!siteApiOnly && <div data-channel-navigation className="settings-network generation-workspace-controls hidden w-44 shrink-0 flex-col border-r border-(--channel-line) lg:flex">
-                <div className="flex h-14 shrink-0 items-center justify-between px-4"><h2 className="m-0 text-sm font-semibold">{"渠道"}</h2><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={"新增渠道"} title={"新增渠道"} onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-4" /></Button></div>
+                <div className="flex h-14 shrink-0 items-center justify-between px-4"><h2 className="m-0 text-sm font-semibold">{canvasTranslate("渠道")}</h2><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={canvasTranslate("新增渠道")} title={canvasTranslate("新增渠道")} onClick={addChannel} disabled={siteApiOnly}><Plus aria-hidden className="size-4" /></Button></div>
                 <LayoutGroup id="config-channels-list">
                     <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-3" onMouseLeave={() => setHoveredChannelId(null)}>
                         {channels.map((channel) => {
@@ -86,7 +88,7 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                                 </AnimatePresence>
                                 {active ? <motion.span layoutId="config-channel-active" transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg bg-(--settings-hover)" /> : null}
                                 <button type="button" className={`${styles.channelName} relative z-10 cursor-pointer py-2 text-left text-sm font-medium`} aria-current={active} title={channel.name} onClick={() => chooseChannel(channel.id)}>{channel.name}</button>
-                                <span className="relative z-10"><RemoveNavigationItem compact title={"删除渠道"} label={`删除渠道 ${channel.name}`} question={"删除渠道「{{name}}」及全部分组？".replace("{{name}}", channel.name)} onConfirm={() => deleteChannel(channel.id)} /></span>
+                                <span className="relative z-10"><RemoveNavigationItem compact title={canvasTranslate("删除渠道")} label={canvasTranslate("删除渠道 {0}",[channel.name])} question={canvasTranslate("删除渠道「{{name}}」及全部分组？").replace("{{name}}", channel.name)} onConfirm={() => deleteChannel(channel.id)} /></span>
                             </div>;
                         })}
                     </div>
@@ -95,23 +97,23 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                 {selectedChannel && !siteApiOnly ? <div className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-4">
                     <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">{"渠道名称"}<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.name} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, name: event.target.value })} /></label>
-                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">{"服务地址"}<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.baseUrl} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, baseUrl: event.target.value })} placeholder="https://api.example.com" /></label>
+                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">{canvasTranslate("渠道名称")}<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.name} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, name: event.target.value })} /></label>
+                        <label className="grid min-w-0 gap-1.5 text-xs font-medium">{canvasTranslate("服务地址")}<Input className="settings-network-field text-sm! font-normal!" value={selectedChannel.baseUrl} readOnly={siteApiOnly} onChange={(event) => updateChannel({ ...selectedChannel, baseUrl: event.target.value })} placeholder="https://api.example.com" /></label>
                     </div>
                 </div> : null}
                 {!newChannel ? <div data-channel-navigation className="settings-network generation-workspace-controls shrink-0 border-b border-(--channel-line) p-3 lg:hidden">
-                    <div className="mb-2 flex items-center justify-between text-xs"><span>{"Key 分组"}</span><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={"新增分组"} disabled={!selectedChannel} onClick={() => addGroup(selectedChannel!)}><Plus aria-hidden className="size-3.5" /></Button></div>
+                    <div className="mb-2 flex items-center justify-between text-xs"><span>{canvasTranslate("Key 分组")}</span><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={canvasTranslate("新增分组")} disabled={!selectedChannel} onClick={() => addGroup(selectedChannel!)}><Plus aria-hidden className="size-3.5" /></Button></div>
                     <div className="flex items-center gap-2">
                         <Select value={groupId} onValueChange={chooseGroup} disabled={!selectedChannel}>
-                            <SelectTrigger aria-label={"选择 Key 分组"} className={styles.channelSelect}><SelectValue placeholder={"选择分组"} /></SelectTrigger>
+                            <SelectTrigger aria-label={canvasTranslate("选择 Key 分组")} className={styles.channelSelect}><SelectValue placeholder={canvasTranslate("选择分组")} /></SelectTrigger>
                             <SelectContent>{(selectedChannel?.groups ?? []).map((group) => <SelectItem key={group.id} value={group.id}>{group.name}</SelectItem>)}</SelectContent>
                         </Select>
-                        {selectedChannel && groupId && <RemoveNavigationItem key={groupId} title={"删除分组"} label={"删除当前分组"} question={"删除此分组及其中的模型？"} onConfirm={() => deleteGroup(selectedChannel, groupId)} />}
+                        {selectedChannel && groupId && <RemoveNavigationItem key={groupId} title={canvasTranslate("删除分组")} label={canvasTranslate("删除当前分组")} question={canvasTranslate("删除此分组及其中的模型？")} onConfirm={() => deleteGroup(selectedChannel, groupId)} />}
                     </div>
                 </div> : null}
                 <div className="flex min-h-0 flex-1">
                     {!newChannel ? <div data-channel-navigation className="settings-network generation-workspace-controls hidden w-40 shrink-0 flex-col border-r border-(--channel-line) lg:flex">
-                        <div className="flex h-14 shrink-0 items-center justify-between px-4"><h2 className="m-0 text-sm font-semibold">{"Key 分组"}</h2><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={"新增分组"} title={"新增分组"} disabled={!selectedChannel} onClick={() => addGroup(selectedChannel!)}><Plus aria-hidden className="size-4" /></Button></div>
+                        <div className="flex h-14 shrink-0 items-center justify-between px-4"><h2 className="m-0 text-sm font-semibold">{canvasTranslate("Key 分组")}</h2><Button type="button" variant="ghost" size="xs" className="w-6 px-0!" aria-label={canvasTranslate("新增分组")} title={canvasTranslate("新增分组")} disabled={!selectedChannel} onClick={() => addGroup(selectedChannel!)}><Plus aria-hidden className="size-4" /></Button></div>
                         <LayoutGroup id={`config-groups-list-${selectedChannel?.id ?? "none"}`}>
                             <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain px-2 pb-3" onMouseLeave={() => setHoveredGroupId(null)}>
                                 {selectedChannel ? <>
@@ -125,11 +127,11 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                                             </AnimatePresence>
                                             {active ? <motion.span layoutId="config-group-active" transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg bg-(--settings-hover)" /> : null}
                                             <button type="button" className={`${styles.channelName} relative z-10 cursor-pointer py-2 text-left text-sm`} aria-current={active} title={group.name} onClick={() => chooseGroup(group.id)}>{group.name}</button>
-                                            <span className="relative z-10"><RemoveNavigationItem compact title={"删除分组"} label={`删除分组 ${group.name}`} question={"删除分组「{{name}}」及其中的模型？".replace("{{name}}", group.name)} onConfirm={() => deleteGroup(selectedChannel, group.id)} /></span>
+                                            <span className="relative z-10"><RemoveNavigationItem compact title={canvasTranslate("删除分组")} label={canvasTranslate("删除分组 {0}",[group.name])} question={canvasTranslate("删除分组「{{name}}」及其中的模型？").replace("{{name}}", group.name)} onConfirm={() => deleteGroup(selectedChannel, group.id)} /></span>
                                         </div>;
                                     })}
-                                    {!selectedChannel.groups.length ? <p className="px-2 text-xs text-muted-foreground">{"点击 + 新增分组"}</p> : null}
-                                </> : <p className="px-2 text-xs text-muted-foreground">{"请先选择渠道"}</p>}
+                                    {!selectedChannel.groups.length ? <p className="px-2 text-xs text-muted-foreground">{canvasTranslate("点击 + 新增分组")}</p> : null}
+                                </> : <p className="px-2 text-xs text-muted-foreground">{canvasTranslate("请先选择渠道")}</p>}
                             </div>
                         </LayoutGroup>
                     </div> : null}
@@ -137,8 +139,8 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
                         {selectedChannel ? <FadeContent key={`${selectedChannel.id}:${groupId ?? ""}`} y={5} duration={0.18} className="h-full min-h-0">
                             <ChannelEditorPanel channel={selectedChannel} groupId={groupId} onChange={updateChannel} newChannel={newChannel} />
                         </FadeContent> : <div className="flex h-full flex-col">
-                            <h2 className="m-0 flex h-14 shrink-0 items-center border-b border-(--channel-line) px-4 text-sm font-semibold">{"模型"}</h2>
-                            <div className="flex flex-1 items-center justify-center px-6 text-sm text-muted-foreground">{"选择渠道和分组，管理模型及调用方式。"}</div>
+                            <h2 className="m-0 flex h-14 shrink-0 items-center border-b border-(--channel-line) px-4 text-sm font-semibold">{canvasTranslate("模型")}</h2>
+                            <div className="flex flex-1 items-center justify-center px-6 text-sm text-muted-foreground">{canvasTranslate("选择渠道和分组，管理模型及调用方式。")}</div>
                         </div>}
                     </div>
                 </div>
@@ -148,8 +150,9 @@ export function ConfigChannels({ signal }: { signal: AbortSignal }) {
 }
 
 function RemoveNavigationItem({ title, label, question, compact, onConfirm }: { title: string; label: string; question: string; compact?: boolean; onConfirm: () => void }) {
+    useCanvasLocale();
     return <ChannelRemoveConfirmation question={question} onConfirm={onConfirm}>
-        <Button type="button" variant="ghost" size={compact ? "xs" : "default"} aria-label={label} title={title}
+        <Button type="button" variant="ghost" size={compact ? "xs" : "default"} aria-label={canvasTranslate(label)} title={title}
             className={`${styles.channelDelete} ${compact ? "w-6" : "w-8"} px-0!`}><Trash2 aria-hidden className={compact ? "size-3.5" : "size-4"} /></Button>
     </ChannelRemoveConfirmation>;
 }

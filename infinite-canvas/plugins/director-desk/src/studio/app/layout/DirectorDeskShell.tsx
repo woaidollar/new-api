@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Layers, SlidersHorizontal } from "lucide-react";
 import { ObjectTreePanel } from "../../editor/panels/ObjectTreePanel";
@@ -6,6 +7,7 @@ import { useMotionClock } from "../../editor/store/motionPlayback";
 import { useDirectorStore } from "../../editor/store/directorStore";
 
 export function DirectorDeskShell({ children }: { children: ReactNode }) {
+    useCanvasLocale();
   const viewportPanelsCollapsed = useDirectorStore((state) => state.viewportPanelsCollapsed);
 
   const drawing = useMotionClock(state => state.drawingId !== null);
@@ -36,22 +38,22 @@ export function DirectorDeskShell({ children }: { children: ReactNode }) {
           <button key={id} type="button" aria-expanded={drawer === id} aria-controls={`director-${id}`} onClick={event => {
             opener.current = event.currentTarget;
             setDrawer(current => current === id ? null : id);
-          }}><Icon size={15} />{title}</button>
+          }}><Icon size={15} />{canvasTranslate(title)}</button>
         ))}
       </div>}
-      {!drawing && drawer && <button type="button" className="drawer-backdrop" aria-label="收起侧栏" onClick={closeDrawer} />}
-      <section className="viewport-column" aria-label="3D视口">
+      {!drawing && drawer && <button type="button" className="drawer-backdrop" aria-label={canvasTranslate("收起侧栏")} onClick={closeDrawer} />}
+      <section className="viewport-column" aria-label={canvasTranslate("3D视口")}>
         {children}
       </section>
       <aside
         id="director-scene" className="left-sidebar director-sidebar"
-        aria-label="场景"
+        aria-label={canvasTranslate("场景")}
       >
         <ObjectTreePanel />
       </aside>
       <aside
         id="director-properties" className="right-sidebar director-sidebar"
-        aria-label="属性"
+        aria-label={canvasTranslate("属性")}
       >
         <RightPanel />
       </aside>

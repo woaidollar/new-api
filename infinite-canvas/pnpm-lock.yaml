@@ -231,6 +231,9 @@ importers:
         specifier: ^3.25.0
         version: 3.25.76
     devDependencies:
+      '@infinite-canvas/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
       '@infinite-canvas/server':
         specifier: workspace:*
         version: link:../../packages/server

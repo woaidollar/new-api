@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { assetKindLabels } from "@workbench/constant/labels";
 import { motion } from "motion/react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
@@ -113,6 +114,7 @@ export function CanvasNodeHoverToolbar({ node, viewport, onKeep, onLeave, extraT
 }
 
 export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeData | null; open: boolean; onClose: () => void }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     const [view, setView] = useState<"info" | "json">("info");
@@ -137,26 +139,26 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
     }, [node?.id, open]);
 
     return (
-        <CanvasDialog title={"节点信息"} hideTitle width={520} open={open && Boolean(node)} onClose={onClose}>
+        <CanvasDialog title={canvasTranslate("节点信息")} hideTitle width={520} open={open && Boolean(node)} onClose={onClose}>
             <div className="mb-2 flex items-center justify-between gap-4 pr-12">
-                <h2 className="text-base font-semibold">{"节点信息"}</h2>
-                <CanvasSegments<"info" | "json"> label="信息视图" compact value={view} onChange={setView}
-                    options={[{ label: "信息", value: "info" }, { label: "JSON", value: "json" }]} />
+                <h2 className="text-base font-semibold">{canvasTranslate("节点信息")}</h2>
+                <CanvasSegments<"info" | "json"> label={canvasTranslate("信息视图")} compact value={view} onChange={setView}
+                    options={[{ label: canvasTranslate("信息"), value: "info" }, { label: "JSON", value: "json" }]} />
             </div>
             {node ? (
                 <div className="h-[56vh] min-h-[360px] select-text text-sm" data-canvas-shortcuts-ignore>
                     {view === "info" ? (
                         <div className="thin-scrollbar h-full space-y-3 overflow-auto pr-1">
                             <InfoRow label="ID" value={node.id} />
-                            <InfoRow label="名称" value={node.title || "未命名节点"} />
-                            <InfoRow label="类型" value={node.type === CanvasNodeType.Group ? "组" : [CanvasNodeType.Image, CanvasNodeType.Video, CanvasNodeType.Audio, CanvasNodeType.Text].includes(node.type as CanvasNodeType) ? assetKindLabels[node.type] : getNodeDefinition(node.type)?.title || node.type} />
-                            <InfoRow label="尺寸" value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
-                            <InfoRow label="位置" value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
-                            <InfoRow label="状态" value={node.metadata?.status || "idle"} />
-                            {batchCount > 1 ? <InfoRow label="图片组" value={`${batchCount} 张`} /> : null}
-                            {node.metadata?.prompt ? <InfoRow label="提示词" value={node.metadata.prompt} /> : null}
-                            {node.metadata?.webVideoTask ? <InfoRow label="任务 ID" value={node.metadata.webVideoTask.id} /> : null}
-                            {imageBytes ? <InfoRow label="图片大小" value={formatBytes(imageBytes)} /> : null}
+                            <InfoRow label={canvasTranslate("名称")} value={node.title || canvasTranslate("未命名节点")} />
+                            <InfoRow label={canvasTranslate("类型")} value={canvasTranslate(node.type === CanvasNodeType.Group ? "组" : [CanvasNodeType.Image, CanvasNodeType.Video, CanvasNodeType.Audio, CanvasNodeType.Text].includes(node.type as CanvasNodeType) ? assetKindLabels[node.type] : getNodeDefinition(node.type)?.title || node.type)} />
+                            <InfoRow label={canvasTranslate("尺寸")} value={`${Math.round(node.width)} x ${Math.round(node.height)}`} />
+                            <InfoRow label={canvasTranslate("位置")} value={`${Math.round(node.position.x)}, ${Math.round(node.position.y)}`} />
+                            <InfoRow label={canvasTranslate("状态")} value={node.metadata?.status || "idle"} />
+                            {batchCount > 1 ? <InfoRow label={canvasTranslate("图片组")} value={canvasTranslate("{0} 张", [batchCount])} /> : null}
+                            {node.metadata?.prompt ? <InfoRow label={canvasTranslate("提示词")} value={node.metadata.prompt} /> : null}
+                            {node.metadata?.webVideoTask ? <InfoRow label={canvasTranslate("任务 ID")} value={node.metadata.webVideoTask.id} /> : null}
+                            {imageBytes ? <InfoRow label={canvasTranslate("图片大小")} value={formatBytes(imageBytes)} /> : null}
                             {node.metadata?.errorDetails ? (
                                 <div className="rounded-lg border p-3 text-red-400" style={{ borderColor: theme.node.stroke }}>
                                     {node.metadata.errorDetails}
@@ -175,9 +177,10 @@ export function CanvasNodeInfoModal({ node, open, onClose }: { node: CanvasNodeD
 }
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
+    useCanvasLocale();
     return (
         <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-3">
-            <span className="opacity-50">{label}</span>
+            <span className="opacity-50">{canvasTranslate(label)}</span>
             <span className="min-w-0 whitespace-pre-wrap break-words">{value}</span>
         </div>
     );

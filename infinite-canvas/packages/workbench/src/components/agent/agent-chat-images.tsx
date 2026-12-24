@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { ImageIcon, X } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { useThemeStore } from "@workbench/stores/use-theme-store";
 type ImagePreviewRequest = { storageKey: string; controller: AbortController; trigger: HTMLButtonElement; url?: string; close: () => void };
 
 export function AgentChatImages({ images, activePreview, onRemove, removeDisabled }: { images: AgentChatImage[]; activePreview: RefObject<(() => void) | null>; onRemove?: (storageKey: string) => void; removeDisabled?: boolean }) {
+    useCanvasLocale();
     useSyncExternalStore(subscribeImagePreviews, getImagePreviewRevision);
     const current = useRef<ImagePreviewRequest | null>(null);
     const [preview, setPreview] = useState<Pick<ImagePreviewRequest, "storageKey" | "url"> | null>(null);
@@ -91,16 +93,16 @@ export function AgentChatImages({ images, activePreview, onRemove, removeDisable
             {images.map((image) => {
                 const url = previewUrlFor(image.storageKey);
                 return <div key={image.storageKey} className="relative">
-                    <button type="button" className="flex size-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg" title={image.name} aria-label={`查看参考图：${image.name}`} onClick={(event) => void open(image.storageKey, event.currentTarget)}>
+                    <button type="button" className="flex size-16 cursor-pointer items-center justify-center overflow-hidden rounded-lg" title={image.name} aria-label={canvasTranslate("查看参考图：{0}",[image.name])} onClick={(event) => void open(image.storageKey, event.currentTarget)}>
                         {url && failedPreviews[image.storageKey] !== url ? <img src={url} alt={image.name} className="size-full object-contain" onError={() => setFailedPreviews((value) => ({ ...value, [image.storageKey]: url }))} /> : <ImageIcon className="size-5 opacity-60" />}
                     </button>
-                    {onRemove ? <button type="button" disabled={removeDisabled} className="absolute -right-1 -top-1 cursor-pointer rounded-full p-0.5" style={{ background: theme.toolbar.panel, color: theme.node.text }} aria-label={`移除参考图：${image.name}`} onClick={() => {
+                    {onRemove ? <button type="button" disabled={removeDisabled} className="absolute -right-1 -top-1 cursor-pointer rounded-full p-0.5" style={{ background: theme.toolbar.panel, color: theme.node.text }} aria-label={canvasTranslate("移除参考图：{0}",[image.name])} onClick={() => {
                         if (current.current?.storageKey === image.storageKey) current.current.close();
                         onRemove(image.storageKey);
                     }}><X className="size-3.5" /></button> : null}
                 </div>;
             })}
-            {failed ? <p role="status" className="w-full text-xs opacity-60">{"图片暂时无法读取，请重新添加。"}</p> : null}
+            {failed ? <p role="status" className="w-full text-xs opacity-60">{canvasTranslate("图片暂时无法读取，请重新添加。")}</p> : null}
             {preview && index >= 0 && <ImagePreviewGroup current={index} open
                 items={images.map((image) => ({ alt: image.name, src: image.storageKey === preview.storageKey ? displayedUrl : undefined }))}
                 onChange={(next) => { if (current.current) void open(images[next].storageKey, current.current.trigger); }}

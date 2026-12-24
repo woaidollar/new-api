@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { FileText } from "lucide-react";
 import type { CanvasNodeDefinition } from "@infinite-canvas/plugin-sdk";
 import { Textarea } from "@infinite-canvas/plugin-sdk/ui/textarea";
@@ -10,10 +11,10 @@ export const note: CanvasNodeDefinition = {
     description: "编辑一段可连接到下游的文字",
     defaultSize: { width: 240, height: 120 },
     defaultMetadata: { content: "" },
-    Content: ({ ctx }) => <p style={{ color: ctx.theme.node.text }}>{ctx.node.metadata?.content || "双击编辑笔记"}</p>,
+    Content: ({ ctx }) => <p style={{ color: ctx.theme.node.text }}>{ctx.node.metadata?.content || canvasTranslate("双击编辑笔记")}</p>,
     Panel: ({ ctx, onClose }) => <div data-canvas-no-zoom>
         <Textarea value={ctx.node.metadata?.content ?? ""} onChange={({ currentTarget }) => void ctx.updateMetadata({ content: currentTarget.value }).catch((error) => { if (!ctx.scope.signal.aborted) console.error("[template] save note", error); })} />
-        <button type="button" onClick={onClose}>完成</button>
+        <button type="button" onClick={onClose}>{canvasTranslate("完成")}</button>
     </div>,
     onDoubleClick: (ctx) => { ctx.openPanel(); return true; },
 };

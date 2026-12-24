@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { toast } from "sonner";
@@ -26,6 +27,7 @@ const defaultParams: ImageUpscaleParams = {
 };
 
 export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loadingPreview, open, onClose, onLoadPreview }: ImageNodeEditorProps) {
+    useCanvasLocale();
     const [submitting, setSubmitting] = useState(false);
     const [failedPreview, setFailedPreview] = useState<string>();
     const hasPreview = Boolean(dataUrl && dataUrl !== failedPreview && image);
@@ -53,43 +55,43 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
     };
 
     return (
-        <CanvasDialog title={"图片放大"} hideTitle open={open} onClose={onClose} width={820}>
+        <CanvasDialog title={canvasTranslate("图片放大")} hideTitle open={open} onClose={onClose} width={820}>
             <div className="generation-workspace-controls space-y-5">
                 <div>
-                    <h2 className="text-xl font-semibold">{"图片放大"}</h2>
+                    <h2 className="text-xl font-semibold">{canvasTranslate("图片放大")}</h2>
                 </div>
                 <div className="grid gap-6 md:grid-cols-[minmax(260px,1fr)_360px]">
                     <div className="rounded-xl border p-4">
                         <div className="grid min-h-[280px] place-items-center rounded-lg bg-black/5">
-                            {hasPreview ? <img src={dataUrl} alt="" className="max-h-[320px] max-w-full rounded-lg object-contain shadow-xl" draggable={false} onError={() => setFailedPreview(dataUrl)} /> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"加载图片预览"}</Button>}
+                            {hasPreview ? <img src={dataUrl} alt="" className="max-h-[320px] max-w-full rounded-lg object-contain shadow-xl" draggable={false} onError={() => setFailedPreview(dataUrl)} /> : <Button variant="outline" aria-busy={loadingPreview} disabled={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{canvasTranslate("加载图片预览")}</Button>}
                         </div>
                         <div className="mt-3 flex items-center justify-between text-sm">
-                            <span className="opacity-60">{"源图"}</span>
-                            <span className="font-semibold">{image ? `${image.width} x ${image.height} px` : "读取中"}</span>
+                            <span className="opacity-60">{canvasTranslate("源图")}</span>
+                            <span className="font-semibold">{image ? `${image.width} x ${image.height} px` : canvasTranslate("读取中")}</span>
                         </div>
                     </div>
                     <div className="space-y-6 py-2">
                         <div className="space-y-2">
-                            <div className="font-medium opacity-75">{"目标像素"}</div>
-                            <CanvasSegments label="目标像素"
+                            <div className="font-medium opacity-75">{canvasTranslate("目标像素")}</div>
+                            <CanvasSegments label={canvasTranslate("目标像素")}
                                 block
                                 value={params.targetLongEdge}
-                                options={targetOptions.map((option) => ({ label: `${option.label} · ${option.value}px`, value: option.value, disabled: Boolean(image && sourceLongEdge >= option.value) }))}
+                                options={targetOptions.map((option) => ({ label: `${canvasTranslate(option.label)} · ${option.value}px`, value: option.value, disabled: Boolean(image && sourceLongEdge >= option.value) }))}
                                 onChange={(value) => setParams((current) => ({ ...current, targetLongEdge: value }))}
                             />
-                            {image && !canUpscale ? <div className="text-xs font-medium text-[#ef4444]">{reachedMax ? "图片已达到 4K，无需放大" : "图片已达到当前目标像素，无需放大"}</div> : null}
+                            {image && !canUpscale ? <div className="text-xs font-medium text-[#ef4444]">{reachedMax ? canvasTranslate("图片已达到 4K，无需放大") : canvasTranslate("图片已达到当前目标像素，无需放大")}</div> : null}
                         </div>
                         <div className="space-y-2">
-                            <div className="font-medium opacity-75">{"放大算法"}</div>
-                            <CanvasSegments label="放大算法"
+                            <div className="font-medium opacity-75">{canvasTranslate("放大算法")}</div>
+                            <CanvasSegments label={canvasTranslate("放大算法")}
                                 block
                                 value={params.algorithm}
                                 options={algorithms.map((algorithm) => ({
                                     value: algorithm,
                                     label: (
                                         <span className="flex min-h-12 flex-col justify-center text-left leading-5">
-                                            <span className="font-medium">{({ "high": "高清插值", "bilinear": "双线性", "nearest": "最近邻" } as Record<string, string>)[algorithm]}</span>
-                                            <span className="text-xs opacity-55">{({ "high": "适合照片和细节图", "bilinear": "平滑、速度快", "nearest": "适合像素风格" } as Record<string, string>)[algorithm]}</span>
+                                            <span className="font-medium">{({ "high": canvasTranslate("高清插值"), "bilinear": canvasTranslate("双线性"), "nearest": canvasTranslate("最近邻") } as Record<string, string>)[algorithm]}</span>
+                                            <span className="text-xs opacity-55">{({ "high": canvasTranslate("适合照片和细节图"), "bilinear": canvasTranslate("平滑、速度快"), "nearest": canvasTranslate("适合像素风格") } as Record<string, string>)[algorithm]}</span>
                                         </span>
                                     ),
                                 }))}
@@ -98,15 +100,15 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
                         </div>
                         <div className="rounded-xl border px-4 py-3 text-sm">
                             <div className="flex items-center justify-between">
-                                <span className="opacity-60">{"输出尺寸"}</span>
-                                <span className="font-semibold">{outputSize ? `${outputSize.width} x ${outputSize.height} px` : "未知"}</span>
+                                <span className="opacity-60">{canvasTranslate("输出尺寸")}</span>
+                                <span className="font-semibold">{outputSize ? `${outputSize.width} x ${outputSize.height} px` : canvasTranslate("未知")}</span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div className="flex justify-end">
                     <Button size="lg" aria-busy={submitting} disabled={submitting || !hasPreview || !canUpscale} onClick={() => { void confirm(); }}>
-                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{"生成放大图"}
+                        {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <ImagePlus className="size-4" />}{canvasTranslate("生成放大图")}
                     </Button>
                 </div>
             </div>

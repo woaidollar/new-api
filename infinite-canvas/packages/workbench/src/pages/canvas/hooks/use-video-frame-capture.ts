@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { createElement, useLayoutEffect, useRef } from "react";
 import { toast } from "sonner";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
@@ -56,5 +57,5 @@ export function registerVideoFrameCapture(session: CanvasSession, getCurrentTime
 export function useVideoFrameCapture(session: CanvasSession, getCurrentTime: ReadPlayhead) {
     const current = useRef(getCurrentTime);
     useLayoutEffect(() => { current.current = getCurrentTime; });
-    useLayoutEffect(() => registerVideoFrameCapture(session, (nodeId, resource) => current.current(nodeId, resource), () => { toast.success("已生成图片节点", workbenchMessageOptions.success); }), [session]);
+    useLayoutEffect(() => registerVideoFrameCapture(session, (nodeId, resource) => current.current(nodeId, resource), () => { toast.success(canvasTranslate("已生成图片节点"), workbenchMessageOptions.success); }), [session]);
 }

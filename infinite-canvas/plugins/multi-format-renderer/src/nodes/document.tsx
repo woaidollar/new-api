@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 // 内容渲染节点:同一个节点按 metadata.format 渲染 HTML、Markdown 或 SVG,格式在编辑态顶部切换。
 import { FileCode } from "lucide-react";
 import type { CanvasNodeContentProps, CanvasNodeDefinition } from "@infinite-canvas/plugin-sdk";
@@ -8,8 +9,9 @@ import { MarkdownEditor, MarkdownPreview } from "./markdown";
 import { EmptyHint, SvgEditor, SvgPreview } from "./svg";
 
 function FormatTabs({ ctx, format }: CanvasNodeContentProps & { format: Format }) {
+    useCanvasLocale();
     return (
-        <div role="tablist" aria-label="内容格式" style={{ display: "inline-flex", gap: 2, padding: 2, borderRadius: 8, background: ctx.theme.toolbar.itemHover }} onMouseDown={(e) => e.stopPropagation()}>
+        <div role="tablist" aria-label={canvasTranslate("内容格式")} style={{ display: "inline-flex", gap: 2, padding: 2, borderRadius: 8, background: ctx.theme.toolbar.itemHover }} onMouseDown={(e) => e.stopPropagation()}>
             {(Object.keys(formats) as Format[]).map((key) => (
                 <button
                     key={key}
@@ -27,10 +29,11 @@ function FormatTabs({ ctx, format }: CanvasNodeContentProps & { format: Format }
 }
 
 function DocumentContent({ ctx }: CanvasNodeContentProps) {
+    useCanvasLocale();
     const format = formatOf(ctx.node);
     const content = (ctx.node.metadata?.content as string | undefined) || "";
-    if (ctx.node.metadata?.status === "loading") return <p role="status">正在生成…</p>;
-    if (ctx.node.metadata?.status === "error") return <p>内容未生成，请重试。</p>;
+    if (ctx.node.metadata?.status === "loading") return <p role="status">{canvasTranslate("正在生成…")}</p>;
+    if (ctx.node.metadata?.status === "error") return <p>{canvasTranslate("内容未生成，请重试。")}</p>;
     if (ctx.node.metadata?.editing) {
         const editor = format === "html" ? <HtmlEditor ctx={ctx} value={content} /> : format === "markdown" ? <MarkdownEditor ctx={ctx} /> : <SvgEditor ctx={ctx} />;
         return (

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronRight, Puzzle } from "lucide-react";
@@ -16,6 +17,7 @@ export type PendingConnectionCreate = {
 };
 
 export function ConnectionCreateMenu({ pending, scale = 1, onClose }: { pending: PendingConnectionCreate; scale?: number; onClose: () => void }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     return (
@@ -34,7 +36,7 @@ export function ConnectionCreateMenu({ pending, scale = 1, onClose }: { pending:
                 style={{ background: theme.node.panel, borderColor: theme.node.stroke, color: theme.node.text }}
             >
                 <CanvasMenuContent
-                    title={"引用该节点生成"}
+                    title={canvasTranslate("引用该节点生成")}
                     target={{ location: "canvas.connectionCreate", position: pending.position, ...pending.connection }}
                     items={[]}
                     onClose={onClose}
@@ -45,6 +47,7 @@ export function ConnectionCreateMenu({ pending, scale = 1, onClose }: { pending:
 }
 
 export function NodeCreateMenu({ position, scale = 1, onClose }: { position: Position; scale?: number; onClose: () => void }) {
+    useCanvasLocale();
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
 
     const menuRef = useRef<HTMLDivElement>(null);
@@ -99,12 +102,12 @@ export function NodeCreateMenu({ position, scale = 1, onClose }: { position: Pos
                 className={`${panelClass} relative origin-top-left`}
                 style={panelStyle}
             >
-                <CanvasMenuContent title={"选择节点"} target={{ location: "canvas.create", position, extensions: false }} items={[]} onClose={onClose} />
+                <CanvasMenuContent title={canvasTranslate("选择节点")} target={{ location: "canvas.create", position, extensions: false }} items={[]} onClose={onClose} />
                 {hasExtensions ? <button ref={rowRef} type="button" className={`mt-0.5 flex min-h-14 w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/10 ${extensions ? "bg-black/5 dark:bg-white/10" : ""}`} onClick={() => setExtensions(!extensions)}>
                     <span className="grid size-5 shrink-0 place-items-center [&>svg]:size-4" style={{ color: theme.node.muted }}><Puzzle /></span>
                     <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium leading-5">{"扩展节点"}</span>
-                        <span className="mt-0.5 block text-xs leading-4" style={{ color: theme.node.muted }}>{"插件提供的更多节点"}</span>
+                        <span className="block text-sm font-medium leading-5">{canvasTranslate("扩展节点")}</span>
+                        <span className="mt-0.5 block text-xs leading-4" style={{ color: theme.node.muted }}>{canvasTranslate("插件提供的更多节点")}</span>
                     </span>
                     <ChevronRight className={`size-4 opacity-45 transition-transform duration-200 ${extensions ? "rotate-90" : ""}`} />
                 </button> : null}
@@ -118,7 +121,7 @@ export function NodeCreateMenu({ position, scale = 1, onClose }: { position: Pos
                     className={`${panelClass} absolute left-full ml-2 origin-left`}
                     style={{ ...panelStyle, bottom: flyoutBottom }}
                 >
-                    <CanvasMenuContent title={"扩展节点"} target={{ location: "canvas.create", position, extensions: true }} items={[]} onClose={onClose} />
+                    <CanvasMenuContent title={canvasTranslate("扩展节点")} target={{ location: "canvas.create", position, extensions: true }} items={[]} onClose={onClose} />
                 </motion.div> : null}
             </AnimatePresence>
         </div>

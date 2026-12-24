@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Bot, CircleAlert, Download, HardDrive, MessageSquareText, Network, Pencil, Puzzle, Server, Settings2, SlidersHorizontal, Upload, X } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import { Dialog, Tabs } from "radix-ui";
@@ -35,6 +36,7 @@ const allTabs: SettingsTab[] = [
 ].filter((tab) => !tab.hidden);
 
 function AppConfigPanel() {
+    useCanvasLocale();
     const configInputRef = useRef<HTMLInputElement>(null);
     const [view, setView] = useState<{ tabId: string; scope: PluginScope } | null>(null);
     const [hoveredTabId, setHoveredTabId] = useState<string | null>(null);
@@ -66,9 +68,9 @@ function AppConfigPanel() {
             await importAppConfig(file);
             if (view.scope.signal.aborted) return;
             useConfigStore.setState({ configSelection: { tab: "builtin:channels" } });
-            toast.success("配置与用户偏好已导入", workbenchMessageOptions.success);
+            toast.success(canvasTranslate("配置与用户偏好已导入"), workbenchMessageOptions.success);
         } catch {
-            if (!view.scope.signal.aborted) toast.error("配置文件读取失败", workbenchMessageOptions.error);
+            if (!view.scope.signal.aborted) toast.error(canvasTranslate("配置文件读取失败"), workbenchMessageOptions.error);
         }
     };
 
@@ -78,12 +80,12 @@ function AppConfigPanel() {
             <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
                 <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span className="text-base font-semibold">{"暂时无法生成"}</span>
-                        {configModel ? <span className="min-w-0 text-xs text-(--channel-secondary) [overflow-wrap:anywhere]">{`本次模型：${modelOptionLabel(config, configModel)}`}</span> : null}
+                        <span className="text-base font-semibold">{canvasTranslate("暂时无法生成")}</span>
+                        {configModel ? <span className="min-w-0 text-xs text-(--channel-secondary) [overflow-wrap:anywhere]">{canvasTranslate("本次模型：{0}",[modelOptionLabel(config, configModel)])}</span> : null}
                     </div>
                     <p className="m-0 mt-1 text-sm leading-6 [overflow-wrap:anywhere]">{configIssue.message}</p>
                 </div>
-                {configIssue.channelId ? <Button type="button" variant="ghost" size="xs" className="shrink-0 self-start sm:self-center" onClick={() => useConfigStore.setState({ configSelection: { tab: "builtin:channels", channelId: configIssue.channelId!, groupId: configIssue.groupId } })}><Pencil aria-hidden className="size-3.5" />{"编辑此分组"}</Button> : null}
+                {configIssue.channelId ? <Button type="button" variant="ghost" size="xs" className="shrink-0 self-start sm:self-center" onClick={() => useConfigStore.setState({ configSelection: { tab: "builtin:channels", channelId: configIssue.channelId!, groupId: configIssue.groupId } })}><Pencil aria-hidden className="size-3.5" />{canvasTranslate("编辑此分组")}</Button> : null}
             </div>
         </div>
     ) : null;
@@ -92,31 +94,31 @@ function AppConfigPanel() {
     const content = ready ? <current.Content signal={ready.scope.signal} /> : null;
 
     return <Tabs.Root orientation="vertical" className="flex h-[min(740px,calc(100dvh_-_128px))] min-h-0" value={activeId} onValueChange={(tab) => useConfigStore.setState({ configSelection: { tab } })}>
-        <div className="flex w-16 min-h-0 shrink-0 flex-col border-r border-(--channel-line) px-2 py-4 sm:w-42 sm:px-3 sm:py-5 lg:w-44">
+        <div className="flex w-16 min-h-0 shrink-0 flex-col border-r border-(--channel-line) px-2 py-4 sm:w-56 sm:px-3 sm:py-5 lg:w-56">
             <LayoutGroup id="settings-tabs">
-                <Tabs.List aria-label={"设置页签"} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" onMouseLeave={() => setHoveredTabId(null)}>
+                <Tabs.List aria-label={canvasTranslate("设置页签")} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto" onMouseLeave={() => setHoveredTabId(null)}>
                     {appTabs.map((tab) => {
                         const active = activeId === tab.id;
-                        return <Tabs.Trigger key={tab.id} value={tab.id} title={tab.title} className={styles.settingsTab} onMouseEnter={() => setHoveredTabId(tab.id)}>
+                        return <Tabs.Trigger key={tab.id} value={tab.id} title={canvasTranslate(tab.title)} className={styles.settingsTab} onMouseEnter={() => setHoveredTabId(tab.id)}>
                             <AnimatePresence>
                                 {hoveredTabId === tab.id && !active ? (
                                     <motion.span layoutId="settings-tab-hover" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ layout: MOTION_TAB_SPRING, opacity: { duration: 0.14 } }} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg bg-foreground/[0.04]" />
                                 ) : null}
                             </AnimatePresence>
                             {active ? <motion.span layoutId="settings-tab-active" transition={MOTION_TAB_SPRING} aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg bg-(--settings-hover)" /> : null}
-                            <span className="relative z-10 flex items-center gap-3">{tab.icon}<span className="sr-only sm:not-sr-only">{tab.title}</span></span>
+                            <span className="relative z-10 flex items-center gap-3">{tab.icon}<span className="sr-only sm:not-sr-only">{canvasTranslate(tab.title)}</span></span>
                         </Tabs.Trigger>;
                     })}
                 </Tabs.List>
             </LayoutGroup>
             <div className="mt-4 shrink-0 border-t border-(--channel-line) pt-3">
                 <div className="grid grid-cols-2 sm:gap-1">
-                    <Button type="button" variant="ghost" className="h-9 min-w-0 px-1 sm:px-2" title={"导入配置"} aria-label={"导入配置"} onClick={() => configInputRef.current?.click()}><Upload aria-hidden className="size-4" /><span className="hidden sm:inline">{"导入"}</span></Button>
-                    <Button type="button" variant="ghost" className="h-9 min-w-0 px-1 sm:px-2" title={"导出配置"} aria-label={"导出配置"} onClick={() => {
-                        void exportAppConfig().catch(() => { if (view && !view.scope.signal.aborted) toast.error("配置导出失败，请重试", workbenchMessageOptions.error); });
-                    }}><Download aria-hidden className="size-4" /><span className="hidden sm:inline">{"导出"}</span></Button>
+                    <Button type="button" variant="ghost" className="h-9 min-w-0 px-1 sm:px-2" title={canvasTranslate("导入配置")} aria-label={canvasTranslate("导入配置")} onClick={() => configInputRef.current?.click()}><Upload aria-hidden className="size-4" /><span className="hidden sm:inline">{canvasTranslate("导入")}</span></Button>
+                    <Button type="button" variant="ghost" className="h-9 min-w-0 px-1 sm:px-2" title={canvasTranslate("导出配置")} aria-label={canvasTranslate("导出配置")} onClick={() => {
+                        void exportAppConfig().catch(() => { if (view && !view.scope.signal.aborted) toast.error(canvasTranslate("配置导出失败，请重试"), workbenchMessageOptions.error); });
+                    }}><Download aria-hidden className="size-4" /><span className="hidden sm:inline">{canvasTranslate("导出")}</span></Button>
                 </div>
-                <p className="m-0 hidden pt-2 text-center text-xs leading-5 whitespace-nowrap text-(--channel-tertiary) sm:block">{"含密钥，请妥善保管"}</p>
+                <p className="m-0 hidden pt-2 text-center text-xs leading-5 whitespace-nowrap text-(--channel-tertiary) sm:block">{canvasTranslate("含密钥，请妥善保管")}</p>
             </div>
         </div>
         <Tabs.Content key={activeId} value={activeId} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -124,7 +126,7 @@ function AppConfigPanel() {
                 {configNotice ? <div className="shrink-0 px-4 pt-4">{configNotice}</div> : null}
                 {content}
             </FadeContent> : <FadeContent y={6} duration={0.2} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 lg:px-8">
-                <h2 className="m-0 mb-6 text-base font-semibold">{current.title}</h2>
+                <h2 className="m-0 mb-6 text-base font-semibold">{canvasTranslate(current.title)}</h2>
                 {configNotice}
                 {content}
             </FadeContent>}
@@ -138,6 +140,7 @@ function AppConfigPanel() {
 }
 
 export function AppConfigModal({ noticeOpen }: { noticeOpen: boolean }) {
+    useCanvasLocale();
     const isConfigOpen = useConfigStore((state) => state.isConfigOpen);
     const returnFocus = useRef<HTMLElement | null>(null);
     const dialog = useRef<HTMLDivElement>(null);
@@ -147,7 +150,7 @@ export function AppConfigModal({ noticeOpen }: { noticeOpen: boolean }) {
         setConfigDialogOpen(false);
         void Promise.all([channelWrites.flush(), workspaceConfigWrites.flush()]).then(() => {
             const current = useConfigStore.getState();
-            if (!current.isConfigOpen && current.configSelection === configSelection && shouldPromptContinue && configModel !== null && !getModelConfigIssue(config, configModel)) toast.success("配置已保存，请继续刚才的请求", workbenchMessageOptions.success);
+            if (!current.isConfigOpen && current.configSelection === configSelection && shouldPromptContinue && configModel !== null && !getModelConfigIssue(config, configModel)) toast.success(canvasTranslate("配置已保存，请继续刚才的请求"), workbenchMessageOptions.success);
         }).catch(() => undefined);
         clearPromptContinue();
     }}>
@@ -170,8 +173,8 @@ export function AppConfigModal({ noticeOpen }: { noticeOpen: boolean }) {
                     }}
                     onPointerDownOutside={(event) => { if (noticeOpen) event.preventDefault(); }}>
                     <header className="flex items-center justify-between border-b border-(--channel-line) py-[18px] pr-3 pl-6">
-                        <Dialog.Title className="m-0 text-base leading-6 font-semibold">{"设置"}</Dialog.Title>
-                        <Dialog.Close aria-label={"关闭"} className="absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
+                        <Dialog.Title className="m-0 text-base leading-6 font-semibold">{canvasTranslate("设置")}</Dialog.Title>
+                        <Dialog.Close aria-label={canvasTranslate("关闭")} className="absolute top-3.5 right-3.5 grid size-8 cursor-pointer place-items-center rounded text-(--channel-tertiary) hover:bg-muted hover:text-foreground"><X aria-hidden className="size-4" /></Dialog.Close>
                     </header>
                     {isConfigOpen && <AppConfigPanel />}
                 </Dialog.Content>

@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import "./styles/index.css";
 import { useEffect } from "react";
 import { Check, PanelLeftClose, PanelLeftOpen, Save, X } from "lucide-react";
@@ -14,6 +15,7 @@ function isEditableShortcutTarget(target: EventTarget | null) {
 }
 
 export default function App() {
+    useCanvasLocale();
   const status = useStatus();
   const viewMode = useDirectorStore((state) => state.viewMode);
   const setViewMode = useDirectorStore((state) => state.setViewMode);
@@ -74,13 +76,13 @@ export default function App() {
     <div className="app-shell">
       <header className="top-bar">
         <div className="top-bar-left">
-          <h1 className="top-bar-title">3D 导演台</h1>
-          <button type="button" className="top-bar-action-button panel-toggle" aria-controls="director-scene director-properties" aria-expanded={!collapsed} aria-label={collapsed ? "显示侧栏" : "隐藏侧栏"} title={collapsed ? "显示侧栏" : "隐藏侧栏"} onClick={togglePanels}>
-            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}{collapsed && <span>展开侧栏</span>}
+          <h1 className="top-bar-title">{canvasTranslate("3D 导演台")}</h1>
+          <button type="button" className="top-bar-action-button panel-toggle" aria-controls="director-scene director-properties" aria-expanded={!collapsed} aria-label={collapsed ? canvasTranslate("显示侧栏") : canvasTranslate("隐藏侧栏")} title={collapsed ? canvasTranslate("显示侧栏") : canvasTranslate("隐藏侧栏")} onClick={togglePanels}>
+            {collapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}{collapsed && <span>{canvasTranslate("展开侧栏")}</span>}
           </button>
         </div>
         <div className="top-bar-center">
-          <div className="mode-toggle ui-segmented" role="group" aria-label="视角切换">
+          <div className="mode-toggle ui-segmented" role="group" aria-label={canvasTranslate("视角切换")}>
             <button
               className={`mode-toggle-button ui-segmented-item ${viewMode === "director" ? "ui-segmented-item-active" : ""}`}
               aria-pressed={viewMode === "director"}
@@ -88,7 +90,7 @@ export default function App() {
               disabled={drawing}
               onClick={() => setViewMode("director")}
             >
-              导演视角
+              {canvasTranslate("导演视角")}
             </button>
             <button
               className={`mode-toggle-button ui-segmented-item ${viewMode === "camera" ? "ui-segmented-item-active" : ""}`}
@@ -97,20 +99,20 @@ export default function App() {
               disabled={drawing}
               onClick={() => setViewMode("camera")}
             >
-              机位视角
+              {canvasTranslate("机位视角")}
             </button>
           </div>
         </div>
         <div className="top-bar-actions">
-          <button type="button" className="save-action" aria-label="保存场景" title="保存场景" onClick={() => void retrySave()}>
-            {status === "已保存" ? <Check size={15} /> : <Save size={15} />}<span>{status === "已保存" ? "已保存" : "保存"}</span>
+          <button type="button" className="save-action" aria-label={canvasTranslate("保存场景")} title={canvasTranslate("保存场景")} onClick={() => void retrySave()}>
+            {status === "已保存" ? <Check size={15} /> : <Save size={15} />}<span>{status === "已保存" ? canvasTranslate("已保存") : canvasTranslate("保存")}</span>
           </button>
-          <button className="top-bar-action-button" type="button" aria-label="关闭导演台" title="关闭导演台" onClick={() => void saveAndClose()}><X size={18} /></button>
+          <button className="top-bar-action-button" type="button" aria-label={canvasTranslate("关闭导演台")} title={canvasTranslate("关闭导演台")} onClick={() => void saveAndClose()}><X size={18} /></button>
         </div>
       </header>
       <DirectorDeskShell>
         <DirectorCanvas />
-        <div className="viewport-notice" role="status">{status !== "已保存" && status}</div>
+        <div className="viewport-notice" role="status">{status !== "已保存" && canvasTranslate(status)}</div>
       </DirectorDeskShell>
     </div>
   );

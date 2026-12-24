@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { OrthographicCamera } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef, type PointerEvent } from "react";
@@ -37,6 +38,7 @@ export function MotionDrawingCamera({ object, span, plane }: DrawingProps) {
 }
 
 export function MotionDrawingSurface({ object, span, plane }: DrawingProps) {
+    useCanvasLocale();
   const svg = useRef<SVGSVGElement>(null);
   const line = useRef<SVGPolylineElement>(null);
   const stroke = useRef<{ id: number; start: number; x: number; y: number; moved: boolean; offsets: Vector3Tuple[] } | null>(null);
@@ -77,7 +79,7 @@ export function MotionDrawingSurface({ object, span, plane }: DrawingProps) {
   }
 
   return <div className="motion-drawing">
-    <svg ref={svg} className="motion-surface" tabIndex={-1} role="img" aria-label={object.name + "的轨迹画板"} viewBox={`${-span / 2} ${-span / 2} ${span} ${span}`}
+    <svg ref={svg} className="motion-surface" tabIndex={-1} role="img" aria-label={object.name + canvasTranslate("的轨迹画板")} viewBox={`${-span / 2} ${-span / 2} ${span} ${span}`}
       onPointerDown={event => {
         if (event.button !== 0 || !event.isPrimary || stroke.current) return;
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -103,11 +105,11 @@ export function MotionDrawingSurface({ object, span, plane }: DrawingProps) {
       <polyline ref={line} fill="none" vectorEffect="non-scaling-stroke" strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" />
     </svg>
     <span className="motion-origin" aria-hidden="true" />
-    <div className="motion-view-tools" role="group" aria-label="绘制视角">
+    <div className="motion-view-tools" role="group" aria-label={canvasTranslate("绘制视角")}>
       {(Object.keys(views) as DrawingPlane[]).map(key => <button type="button" key={key} aria-pressed={plane === key}
-        onClick={() => useMotionClock.setState({ plane: key })}>{views[key].label}</button>)}
-      <button type="button" onClick={() => useMotionClock.setState({ drawingId: null })}>取消</button>
+        onClick={() => useMotionClock.setState({ plane: key })}>{canvasTranslate(views[key].label)}</button>)}
+      <button type="button" onClick={() => useMotionClock.setState({ drawingId: null })}>{canvasTranslate("取消")}</button>
     </div>
-    <p className="motion-hint">从{object.name}的起点拖画，松开保存</p>
+    <p className="motion-hint">{canvasTranslate("从")}{object.name}{canvasTranslate("的起点拖画，松开保存")}</p>
   </div>;
 }

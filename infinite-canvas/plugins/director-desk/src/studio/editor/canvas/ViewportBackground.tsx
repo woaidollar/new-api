@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Html } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
@@ -99,6 +100,7 @@ export function ViewportBackground({
   panoramaRadius: number;
   panoramaYaw: number;
 }) {
+    useCanvasLocale();
   const { gl, scene } = useThree();
   const projectionMode = panoramaAsset?.projectionMode ?? "equirectangular";
   const textureState = usePanoramaTexture(panoramaAsset?.url ?? null, projectionMode);
@@ -138,8 +140,8 @@ export function ViewportBackground({
       {textureState.status === "error" ? (
         <Html center>
           <div className="viewport-error-card" role="status">
-            <strong>全景图加载失败</strong>
-            <span>请重新导入 JPG / PNG / WEBP 图片</span>
+            <strong>{canvasTranslate("全景图加载失败")}</strong>
+            <span>{canvasTranslate("请重新导入 JPG / PNG / WEBP 图片")}</span>
           </div>
         </Html>
       ) : null}

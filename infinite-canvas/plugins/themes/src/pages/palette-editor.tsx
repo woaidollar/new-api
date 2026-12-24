@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useState } from "react";
 import type { PluginAppearance } from "@infinite-canvas/plugin-sdk";
 
@@ -9,28 +10,29 @@ const canvasFields = [
 ] as const;
 
 export function PaletteEditor({ appearance, customized, saving, onSave }: { appearance: PluginAppearance; customized: boolean; saving: boolean; onSave: (palette: PluginAppearance | null) => void }) {
+    useCanvasLocale();
     const [draft, setDraft] = useState(appearance);
     return <fieldset className="theme-editor" disabled={saving}>
-        <legend>工作台配色</legend>
+        <legend>{canvasTranslate("工作台配色")}</legend>
         <div className="theme-color-grid">{(Object.keys(labels) as Array<keyof typeof labels>).map((key) => <label key={key}>
-            {labels[key]}<input type="color" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
+            {canvasTranslate(labels[key])}<input type="color" value={draft[key]} onChange={(event) => setDraft({ ...draft, [key]: event.target.value })} />
         </label>)}</div>
-        <h2>画布细节</h2>
+        <h2>{canvasTranslate("画布细节")}</h2>
         <div className="theme-color-grid">{canvasFields.map(([section, token, title, base]) => {
             const colors: Record<string, string> = draft.canvasTheme?.[section] ?? {};
-            return <label key={section + token}>{title}<input type="color" value={colors[token] ?? draft[base]} onChange={(event) => setDraft({
+            return <label key={section + token}>{canvasTranslate(title)}<input type="color" value={colors[token] ?? draft[base]} onChange={(event) => setDraft({
                 ...draft, canvasTheme: { ...draft.canvasTheme, [section]: { ...colors, [token]: event.target.value } },
             })} /></label>;
         })}</div>
         <div className="theme-color-preview" style={{ background: draft.canvasTheme?.canvas?.background ?? draft.background, color: draft.text }}>
             <div style={{ background: draft.canvasTheme?.node?.panel ?? draft.panel, borderColor: draft.canvasTheme?.node?.activeStroke ?? draft.accent }}>
-                <strong>配色预览</strong><span style={{ color: draft.muted }}>节点文字与选中效果</span>
-                <i style={{ background: draft.accent, color: draft.accentText }}>已选中</i>
+                <strong>{canvasTranslate("配色预览")}</strong><span style={{ color: draft.muted }}>{canvasTranslate("节点文字与选中效果")}</span>
+                <i style={{ background: draft.accent, color: draft.accentText }}>{canvasTranslate("已选中")}</i>
             </div>
         </div>
         <div className="theme-editor-buttons">
-            <button className="theme-editor-action" disabled={draft === appearance} onClick={() => onSave({ ...draft, useDefaultColors: false })}>应用配色</button>
-            <button className="theme-editor-action" disabled={!customized && draft === appearance} onClick={() => { setDraft(appearance); onSave(null); }}>恢复预设配色</button>
+            <button className="theme-editor-action" disabled={draft === appearance} onClick={() => onSave({ ...draft, useDefaultColors: false })}>{canvasTranslate("应用配色")}</button>
+            <button className="theme-editor-action" disabled={!customized && draft === appearance} onClick={() => { setDraft(appearance); onSave(null); }}>{canvasTranslate("恢复预设配色")}</button>
         </div>
     </fieldset>;
 }

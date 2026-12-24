@@ -1,3 +1,4 @@
+import { setCanvasLanguage } from "@infinite-canvas/plugin-sdk/i18n";
 import { useSyncExternalStore } from "react";
 import type { Attachment, DeskAction, Scene } from "../../../lib/desk-messages";
 import type { DirectorProject } from "../schema/directorProject";
@@ -155,6 +156,7 @@ export async function openSession(channel: MessagePort) {
     let sceneId: string;
     ready = false;
     channel.onmessage = ({ data }) => {
+        if (typeof data.language === "string") setCanvasLanguage(data.language);
         if (data.theme) {
             const root = document.documentElement;
             root.dataset.theme = data.theme;

@@ -1,3 +1,4 @@
+import { canvasTranslate, getCanvasLanguage, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import type { ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, Brain, Database, Gauge, CheckCircle2, Circle, CircleDot, Sparkles } from "lucide-react";
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
@@ -23,7 +24,7 @@ const toolLabels: Record<string, string> = {
     update_plan: "任务规划",
 };
 
-const numberFormat = new Intl.NumberFormat("zh-CN");
+
 
 export function CreateAgentConversation({ thread, logs, actions, running, agentMode, compacting, contextWindow, config, onConfirmGeneration, onRejectGeneration }: {
     thread: CreateAgentThread;
@@ -37,6 +38,7 @@ export function CreateAgentConversation({ thread, logs, actions, running, agentM
     onConfirmGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>, overrides: Partial<AiConfig>) => Promise<void>;
     onRejectGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>) => void;
 }) {
+    useCanvasLocale();
     // 生成结果已经挂在发起它的工具卡片里，不再作为独立记录重复插入时间线。
     const attached = new Set(thread.items.flatMap((item) => item.role === "tool" && item.logId ? [item.logId] : []));
     const timeline = [
@@ -59,17 +61,18 @@ export function CreateAgentConversation({ thread, logs, actions, running, agentM
             {timeline.map((entry) => "log" in entry
                 ? <CreateEntry key={entry.log.id} log={entry.log} actions={actions} />
                 : <AgentItem key={entry.item.id} item={entry.item} logs={logs} config={config} actions={actions} onConfirmGeneration={onConfirmGeneration} onRejectGeneration={onRejectGeneration} />)}
-            {waiting && !running ? <p role="status" className="text-sm text-muted-foreground">{"等待你在生成卡片中确认后继续…"}</p> : null}
-            {showStatus ? <AgentStatus label={compacting ? "正在压缩上下文…" : "正在思考…"} /> : null}
+            {waiting && !running ? <p role="status" className="text-sm text-muted-foreground">{canvasTranslate("等待你在生成卡片中确认后继续…")}</p> : null}
+            {showStatus ? <AgentStatus label={compacting ? canvasTranslate("正在压缩上下文…") : canvasTranslate("正在思考…")} /> : null}
             {answered ? <UsageSummary usage={usage} contextTokens={thread.contextTokens} contextWindow={contextWindow} /> : null}
         </div>
     );
 }
 
 function AgentStatus({ label }: { label: string }) {
+    useCanvasLocale();
     return (
         <div role="status" aria-live="polite" className="text-sm text-muted-foreground">
-            <Shimmer className="text-sm">{label}</Shimmer>
+            <Shimmer className="text-sm">{canvasTranslate(label)}</Shimmer>
         </div>
     );
 }
@@ -82,11 +85,12 @@ function AgentItem({ item, logs, config, actions, onConfirmGeneration, onRejectG
     onConfirmGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>, overrides: Partial<AiConfig>) => Promise<void>;
     onRejectGeneration: (item: Extract<CreateAgentItem, { role: "tool" }>) => void;
 }) {
+    useCanvasLocale();
     if (item.role === "user") return <Message from="user" className="max-w-[85%]"><MessageContent className="whitespace-pre-wrap break-words text-[15px] leading-7">{item.text}</MessageContent></Message>;
-    if (item.role === "error") return <p role="status" className="text-sm leading-6 text-muted-foreground">{item.text}</p>;
+    if (item.role === "error") return <p role="status" className="text-sm leading-6 text-muted-foreground">{canvasTranslate(item.text)}</p>;
     if (item.role === "notice") return (
         <div className="rounded-lg border border-dashed px-3 py-2 text-xs leading-5 text-muted-foreground">
-            <p className="flex items-center gap-1.5"><Sparkles className="size-3.5" aria-hidden="true" />{item.text}</p>
+            <p className="flex items-center gap-1.5"><Sparkles className="size-3.5" aria-hidden="true" />{canvasTranslate(item.text)}</p>
             {item.usage ? <UsageLine usage={item.usage} /> : null}
         </div>
     );
@@ -96,7 +100,7 @@ function AgentItem({ item, logs, config, actions, onConfirmGeneration, onRejectG
     return (
         <Message from="assistant" className="max-w-full">
             {item.reasoning ? <Reasoning isStreaming={item.status === "running"}><ReasoningTrigger /><ReasoningContent>{item.reasoning}</ReasoningContent></Reasoning> : null}
-            {item.text ? <MessageResponse className="agent-streamdown" isAnimating={item.status === "running"} lineNumbers={false} controls={{ code: { copy: true, download: false }, table: { copy: true, download: false, fullscreen: false } }} translations={{ copyCode: "复制代码", copied: "已复制", copyLink: "复制链接" }}>{item.text}</MessageResponse> : null}
+            {item.text ? <MessageResponse className="agent-streamdown" isAnimating={item.status === "running"} lineNumbers={false} controls={{ code: { copy: true, download: false }, table: { copy: true, download: false, fullscreen: false } }} translations={{ copyCode: canvasTranslate("复制代码"), copied: canvasTranslate("已复制"), copyLink: canvasTranslate("复制链接") }}>{item.text}</MessageResponse> : null}
         </Message>
     );
 }
@@ -118,7 +122,7 @@ function ToolItem({ item, logs, config, actions, onConfirmGeneration, onRejectGe
     if (generationTools.has(item.toolName)) return <CreateAgentGenerationCard item={item} config={config} log={logs.find((log) => log.id === item.logId)} actions={actions} onConfirm={(overrides) => onConfirmGeneration(item, overrides)} onReject={() => onRejectGeneration(item)} />;
     return (
         <Tool defaultOpen className="mb-0">
-            <ToolHeader type={`tool-${item.toolName}`} state={toolStates[item.status]} title={toolLabels[item.toolName] ?? item.toolName} />
+            <ToolHeader type={`tool-${item.toolName}`} state={toolStates[item.status]} title={canvasTranslate(toolLabels[item.toolName] ?? item.toolName)} />
             <ToolContent>
                 {item.input !== undefined && item.input !== null ? <ToolInput input={item.input as object} /> : null}
                 <ToolOutput output={item.output} errorText={undefined} />
@@ -159,15 +163,16 @@ function promptSearchInput(input: unknown) {
 }
 
 function PromptSearchItem({ item }: { item: Extract<CreateAgentItem, { role: "tool" }> }) {
+    useCanvasLocale();
     const { keyword, category } = promptSearchInput(item.input);
     const result = readPromptSearch(item.output);
     return (
         <Tool defaultOpen className="mb-0">
-            <ToolHeader type="tool-search_prompts" state={toolStates[item.status]} title={"搜索提示词"} />
+            <ToolHeader type="tool-search_prompts" state={toolStates[item.status]} title={canvasTranslate("搜索提示词")} />
             <ToolContent className="space-y-2">
                 <p className="text-xs text-muted-foreground">
-                    {keyword || category ? [keyword && `${"关键词"}：${keyword}`, category && category !== "全部" && `${"分类"}：${category}`].filter(Boolean).join(" · ") : "搜索提示词库"}
-                    {result ? ` · 共 ${result.total} 条` : ""}
+                    {keyword || category ? [keyword && `${canvasTranslate("关键词")}：${keyword}`, category && category !== "全部" && `${canvasTranslate("分类")}：${canvasTranslate(category)}`].filter(Boolean).join(" · ") : canvasTranslate("搜索提示词库")}
+                    {result ? canvasTranslate(" · 共 {0} 条",[result.total]) : ""}
                 </p>
                 {result?.items.length ? <ul className="space-y-1.5">
                     {result.items.slice(0, 5).map((row, index) => <li key={`${index}-${row.title}`} className="rounded-md bg-muted/40 px-2.5 py-2">
@@ -177,19 +182,20 @@ function PromptSearchItem({ item }: { item: Extract<CreateAgentItem, { role: "to
                         </div>
                         {row.prompt ? <p className="mt-0.5 line-clamp-2 break-words text-xs leading-5 text-muted-foreground">{row.prompt}</p> : null}
                     </li>)}
-                    {result.items.length > 5 ? <li className="px-1 text-[11px] text-muted-foreground">{"还有"} {result.items.length - 5} {"条结果没有展开"}</li> : null}
-                </ul> : <p className="text-xs text-muted-foreground">{result ? "没有找到匹配的提示词。" : item.status === "running" ? "正在搜索…" : item.output ? "结果较长，请查看 Agent 的整理内容。" : "这次搜索没有返回结果。"}</p>}
+                    {result.items.length > 5 ? <li className="px-1 text-[11px] text-muted-foreground">{canvasTranslate("还有")} {result.items.length - 5} {canvasTranslate("条结果没有展开")}</li> : null}
+                </ul> : <p className="text-xs text-muted-foreground">{result ? canvasTranslate("没有找到匹配的提示词。") : item.status === "running" ? canvasTranslate("正在搜索…") : item.output ? canvasTranslate("结果较长，请查看 Agent 的整理内容。") : canvasTranslate("这次搜索没有返回结果。")}</p>}
             </ToolContent>
         </Tool>
     );
 }
 
 function PlanItem({ item }: { item: Extract<CreateAgentItem, { role: "tool" }> }) {
+    useCanvasLocale();
     const steps = readPlanSteps(item.input);
     const done = steps.filter((step) => step.status === "completed").length;
     return (
         <Tool defaultOpen className="mb-0">
-            <ToolHeader type="tool-update_plan" state={toolStates[item.status]} title={`任务规划 ${done}/${steps.length}`} />
+            <ToolHeader type="tool-update_plan" state={toolStates[item.status]} title={canvasTranslate("任务规划 {0}/{1}",[done,steps.length])} />
             <ToolContent>
                 <ol className="space-y-2">
                     {steps.map((step, index) => <li key={`${index}-${step.title}`} className="flex items-start gap-2 text-sm leading-6">
@@ -209,6 +215,8 @@ function PlanItem({ item }: { item: Extract<CreateAgentItem, { role: "tool" }> }
 type UsageStats = { inputTokens?: number; outputTokens?: number; reasoningTokens?: number; cacheRate?: number };
 
 function UsageStatsRow({ stats, className, children }: { stats: UsageStats; className?: string; children?: ReactNode }) {
+    useCanvasLocale();
+    const numberFormat = new Intl.NumberFormat(getCanvasLanguage());
     const items = [
         { label: "输入", icon: ArrowDownLeft, text: stats.inputTokens === undefined ? undefined : numberFormat.format(stats.inputTokens) },
         { label: "输出", icon: ArrowUpRight, text: stats.outputTokens === undefined ? undefined : numberFormat.format(stats.outputTokens) },
@@ -218,7 +226,7 @@ function UsageStatsRow({ stats, className, children }: { stats: UsageStats; clas
     if (!items.length && !children) return null;
     return (
         <p className={cn("flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] leading-5 tabular-nums text-muted-foreground", className)}>
-            {items.map(({ label, icon: Icon, text }) => <span key={label} title={label} aria-label={`${label} ${text}`} className="inline-flex items-center gap-1"><Icon className="size-3" aria-hidden="true" />{text}</span>)}
+            {items.map(({ label, icon: Icon, text }) => <span key={label} title={canvasTranslate(label)} aria-label={`${canvasTranslate(label)} ${text}`} className="inline-flex items-center gap-1"><Icon className="size-3" aria-hidden="true" />{text}</span>)}
             {children}
         </p>
     );
@@ -229,10 +237,12 @@ function UsageLine({ usage }: { usage: NonNullable<Extract<CreateAgentItem, { ro
 }
 
 function UsageSummary({ usage, contextTokens, contextWindow }: { usage: ReturnType<typeof getAgentUsage>; contextTokens?: number; contextWindow?: number }) {
+    useCanvasLocale();
+    const numberFormat = new Intl.NumberFormat(getCanvasLanguage());
     return (
         <UsageStatsRow className="border-t pt-3" stats={{ ...usage, cacheRate: usage.cacheHitRate }}>
             {contextTokens === undefined ? null : (
-                <span title={contextWindow ? `上下文上限 ${numberFormat.format(contextWindow)} Token，达到 80% 自动压缩` : "未设置模型上下文上限"} aria-label={"上下文"} className="inline-flex items-center gap-1">
+                <span title={contextWindow ? canvasTranslate("上下文上限 {0} Token，达到 80% 自动压缩",[numberFormat.format(contextWindow)]) : canvasTranslate("未设置模型上下文上限")} aria-label={canvasTranslate("上下文")} className="inline-flex items-center gap-1">
                     <Gauge className="size-3" aria-hidden="true" />{contextWindow ? `${(contextTokens / contextWindow * 100).toFixed(1)}%` : numberFormat.format(contextTokens)}
                 </span>
             )}

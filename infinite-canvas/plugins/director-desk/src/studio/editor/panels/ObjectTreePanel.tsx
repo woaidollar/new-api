@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { Box, Camera, ChevronDown, ChevronRight, Eye, EyeOff, Layers, Lock, Search, Unlock, User, Users } from "lucide-react";
 import type { DirectorObject, DirectorObjectKind } from "../schema/directorProject";
@@ -52,6 +53,7 @@ function isEditableKeyboardTarget(target: EventTarget | null) {
 }
 
 export function ObjectTreePanel() {
+    useCanvasLocale();
   const [query, setQuery] = useState("");
   const [expandedCrowdIds, setExpandedCrowdIds] = useState<string[]>([]);
   const assets = useDirectorStore((state) => state.project.assets);
@@ -283,28 +285,28 @@ export function ObjectTreePanel() {
 
   return (
     <section className="panel-card object-tree-panel">
-      <h2 className="scene-heading"><Layers size={15} aria-hidden />场景对象</h2>
+      <h2 className="scene-heading"><Layers size={15} aria-hidden />{canvasTranslate("场景对象")}</h2>
       <label className="object-search-field">
         <Search aria-hidden="true" size={16} strokeWidth={1.8} />
         <input
           className="ui-field"
-          aria-label="搜索场景内容"
+          aria-label={canvasTranslate("搜索场景内容")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="搜索场景对象"
+          placeholder={canvasTranslate("搜索场景对象")}
         />
       </label>
       {hasEmptySearchResult ? (
-        <div className="object-search-empty-state" role="status" aria-label="未搜索到内容">
+        <div className="object-search-empty-state" role="status" aria-label={canvasTranslate("未搜索到内容")}>
           <span className="object-search-empty-icon" data-testid="object-search-empty-icon">
             <Search aria-hidden="true" size={16} strokeWidth={1.8} />
           </span>
-          <span>未搜索到内容</span>
+          <span>{canvasTranslate("未搜索到内容")}</span>
         </div>
       ) : (
-        <div className="object-tree-groups" role="tree" aria-label="场景对象列表">
+        <div className="object-tree-groups" role="tree" aria-label={canvasTranslate("场景对象列表")}>
           {filteredGroups.map((group) => (
-            <section key={group.key} className="object-tree-group" role="group" aria-label={`${group.title}分组`}>
+            <section key={group.key} className="object-tree-group" role="group" aria-label={canvasTranslate("{0}分组",[group.title])}>
               <h3>{group.title}</h3>
               <ul className="object-list">
                 {group.items.map((item) => {
@@ -329,7 +331,7 @@ export function ObjectTreePanel() {
                         <div className="object-row-main">
                           {item.crowdId ? (
                             <button
-                              aria-label={`${expanded ? "收起" : "展开"} ${item.name}`}
+                              aria-label={`${expanded ? canvasTranslate("收起") : canvasTranslate("展开")} ${item.name}`}
                               className="object-row-toggle-button"
                               type="button"
                               onClick={(event) => {
@@ -354,7 +356,7 @@ export function ObjectTreePanel() {
                             <button
                               className="object-flag-button object-icon-flag-button"
                               type="button"
-                              aria-label={`${item.name} 可见性`}
+                              aria-label={canvasTranslate("{0} 可见性",[item.name])}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 toggleObjectVisible(item.id);
@@ -369,7 +371,7 @@ export function ObjectTreePanel() {
                             <button
                               className="object-flag-button object-icon-flag-button"
                               type="button"
-                              aria-label={`${item.name} 锁定`}
+                              aria-label={canvasTranslate("{0} 锁定",[item.name])}
                               onClick={(event) => {
                                 event.stopPropagation();
                                 toggleObjectLocked(item.id);
@@ -385,7 +387,7 @@ export function ObjectTreePanel() {
                         ) : null}
                       </div>
                       {item.crowdId && expanded && item.previewChildren?.length ? (
-                        <ul className="object-crowd-preview-list" aria-label={`${item.name} 成员预览`}>
+                        <ul className="object-crowd-preview-list" aria-label={canvasTranslate("{0} 成员预览",[item.name])}>
                           {item.previewChildren.map((child) => (
                             <li key={child.id}>
                               <div className={`object-row object-row-preview${selected ? " is-selected" : ""}`}>

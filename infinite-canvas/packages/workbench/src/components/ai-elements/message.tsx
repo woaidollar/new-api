@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 "use client";
 
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -86,10 +87,11 @@ export const MessageAction = ({
   size = "icon-sm",
   ...props
 }: MessageActionProps) => {
+    useCanvasLocale();
   const button = (
     <Button size={size} type="button" variant={variant} {...props}>
       {children}
-      <span className="sr-only">{label || tooltip}</span>
+      <span className="sr-only">{canvasTranslate(label) || canvasTranslate(tooltip)}</span>
     </Button>
   );
 
@@ -99,7 +101,7 @@ export const MessageAction = ({
         <Tooltip>
           <TooltipTrigger asChild>{button}</TooltipTrigger>
           <TooltipContent>
-            <p>{tooltip}</p>
+            <p>{canvasTranslate(tooltip)}</p>
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
@@ -254,11 +256,12 @@ export const MessageBranchPrevious = ({
   children,
   ...props
 }: MessageBranchPreviousProps) => {
+    useCanvasLocale();
   const { goToPrevious, totalBranches } = useMessageBranch();
 
   return (
     <Button
-      aria-label={"上一个版本"}
+      aria-label={canvasTranslate("上一个版本")}
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon-sm"
@@ -277,11 +280,12 @@ export const MessageBranchNext = ({
   children,
   ...props
 }: MessageBranchNextProps) => {
+    useCanvasLocale();
   const { goToNext, totalBranches } = useMessageBranch();
 
   return (
     <Button
-      aria-label={"下一个版本"}
+      aria-label={canvasTranslate("下一个版本")}
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon-sm"

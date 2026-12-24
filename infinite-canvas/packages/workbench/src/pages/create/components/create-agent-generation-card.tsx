@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { CheckCircle2, Clock3, Image as ImageIcon, LoaderCircle, Music, SlidersHorizontal, Video, XCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
@@ -5,7 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@infinite-canvas/plugin
 import type { ModelCapability } from "@infinite-canvas/shared/models";
 import { AudioSettingsPanel } from "@workbench/components/audio-settings-panel";
 import { ImageThumbnail } from "@workbench/components/image-thumbnail";
-import { ImageSettingsPanel, imageQualityLabel, imageSizeLabel } from "@workbench/components/image-settings-panel";
+import { ImageSettingsPanel, imageCountLabel, imageQualityLabel, imageSizeLabel } from "@workbench/components/image-settings-panel";
 import { ModelPicker } from "@workbench/components/model-picker";
 import { VideoSettingsPanel, videoResolutionLabel, videoSecondsLabel, videoSizeLabel } from "@workbench/components/video-settings-panel";
 import { audioFormatLabel, audioSpeedLabel, audioVoiceLabel } from "@workbench/lib/audio-generation";
@@ -76,7 +77,7 @@ function readPrompt(input: unknown) {
 }
 
 function summary(kind: GenerationKind, config: AiConfig) {
-    if (kind === "image") return `${imageQualityLabel(config.quality || "auto")} · ${imageSizeLabel(config.size || "auto")} · ${`${Math.max(1, Number(config.count) || 1)} 张`}`;
+    if (kind === "image") return `${imageQualityLabel(config.quality || "auto")} · ${imageSizeLabel(config.size || "auto")} · ${imageCountLabel(Math.max(1, Number(config.count) || 1))}`;
     if (kind === "video") return `${videoResolutionLabel(config.vquality)} · ${videoSizeLabel(config.videoSize)} · ${videoSecondsLabel(config.videoSeconds)}`;
     return `${audioVoiceLabel(config.audioVoice)} · ${audioFormatLabel(config.audioFormat)} · ${audioSpeedLabel(config.audioSpeed)}`;
 }
@@ -89,6 +90,7 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
     onConfirm: (overrides: Partial<AiConfig>) => Promise<void>;
     onReject: () => void;
 }) {
+    useCanvasLocale();
     const kind = kindOf(item.toolName);
     const theme = canvasThemes[useThemeStore((state) => state.theme)];
     const openConfigDialog = useConfigStore((state) => state.openConfigDialog);
@@ -113,12 +115,12 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
             <div className="flex items-center justify-between gap-3 border-b bg-muted/30 px-3 py-2">
                 <div className="flex min-w-0 items-center gap-2">
                     <Icon className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                    <span className="truncate text-sm font-medium">{meta.label}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{"由 Agent 发起"}</span>
+                    <span className="truncate text-sm font-medium">{canvasTranslate(meta.label)}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{canvasTranslate("由 Agent 发起")}</span>
                 </div>
                 <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] leading-5 ${status.className}`}>
                     <StatusIcon className={`size-3${status.spin ? " animate-spin" : ""}`} aria-hidden="true" />
-                    {status.label}
+                    {canvasTranslate(status.label)}
                 </span>
             </div>
             <div className={compact ? "space-y-2 p-3" : "space-y-3 p-3"}>
@@ -130,7 +132,7 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
                         {reference.storageKey ? <ImageThumbnail storageKey={reference.storageKey} alt={reference.name} className="size-full" /> : reference.url || reference.dataUrl ? <img src={reference.url || reference.dataUrl} alt={reference.name} className="size-full object-cover" /> : null}
                     </div>)}
                 </div> : null}
-                {compact ? (item.status === "rejected" ? <p className="text-xs text-muted-foreground">{"已拒绝这张生成卡片，等 Agent 调整后续操作。"}</p> : null) : <>
+                {compact ? (item.status === "rejected" ? <p className="text-xs text-muted-foreground">{canvasTranslate("已拒绝这张生成卡片，等 Agent 调整后续操作。")}</p> : null) : <>
                 <div className="flex flex-wrap items-center gap-2">
                     <ModelPicker config={config} value={panelConfig[meta.modelKey]} capability={meta.capability} className="max-w-[220px]"
                         onChange={(model) => update(meta.modelKey, model)} onMissingConfig={() => openConfigDialog(true, "builtin:channels")} />
@@ -149,14 +151,14 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
                         </PopoverContent>
                     </Popover>
                     <div className="ml-auto flex items-center gap-2">
-                        <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => { if (!busy) onReject(); }}>{"拒绝"}</Button>
+                        <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => { if (!busy) onReject(); }}>{canvasTranslate("拒绝")}</Button>
                         <Button type="button" size="sm" disabled={disabled || !prompt} aria-busy={disabled} onClick={async () => {
                             if (busy) return;
                             setBusy(true);
                             try { await onConfirm(values); } finally { setBusy(false); }
                         }}>
                             {disabled ? <LoaderCircle className="size-4 animate-spin" /> : null}
-                            {item.status === "generating" ? "生成中…" : "确认生成"}
+                            {item.status === "generating" ? canvasTranslate("生成中…") : canvasTranslate("确认生成")}
                         </Button>
                     </div>
                 </div>

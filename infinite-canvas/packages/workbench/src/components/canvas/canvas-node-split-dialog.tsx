@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { Grid2x2, ListRestart, LoaderCircle, PanelTop, Redo2, Rows3, Trash2, Undo2, ZoomIn, ZoomOut } from "lucide-react";
 import { toast } from "sonner";
@@ -19,6 +20,7 @@ const maxGridSize = 12;
 type ActiveLine = { axis: "horizontal" | "vertical"; index: number } | null;
 
 export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPreview, open, onClose, onLoadPreview }: ImageNodeEditorProps) {
+    useCanvasLocale();
     const [submitting, setSubmitting] = useState(false);
     const [failedPreview, setFailedPreview] = useState<string>();
     const hasPreview = Boolean(dataUrl && dataUrl !== failedPreview && image);
@@ -151,7 +153,7 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
         try {
             const result = await hostActions.nodeSplitImage({ nodeId, params: confirmParams }, scope.signal);
             if (!scope.signal.aborted) {
-                toast.success(`已切分为 ${result.selection.nodeIds.length} 个子节点`, workbenchMessageOptions.success);
+                toast.success(canvasTranslate("已切分为 {0} 个子节点",[result.selection.nodeIds.length]), workbenchMessageOptions.success);
                 onClose();
             }
         } catch (error) { if (!scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
@@ -159,12 +161,12 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
     };
 
     return (
-        <CanvasDialog title={"切分图片"} hideTitle open={open} onClose={onClose} width={780}>
+        <CanvasDialog title={canvasTranslate("切分图片")} hideTitle open={open} onClose={onClose} width={780}>
             <div className="space-y-5" data-canvas-no-zoom>
                 <div>
-                    <h2 className="text-xl font-semibold">{"切分图片"}</h2>
-                    <p className="mt-1 text-sm opacity-60">{`生成 ${total} 个图片子节点，并按原图网格排列到画布右侧`}</p>
-                    <p className="mt-2 text-xs leading-5 opacity-55">{"滚轮缩放 · 中键或空格+左键拖动画面 · Delete 删除选中线 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做"}</p>
+                    <h2 className="text-xl font-semibold">{canvasTranslate("切分图片")}</h2>
+                    <p className="mt-1 text-sm opacity-60">{canvasTranslate("生成 {0} 个图片子节点，并按原图网格排列到画布右侧",[total])}</p>
+                    <p className="mt-2 text-xs leading-5 opacity-55">{canvasTranslate("滚轮缩放 · 中键或空格+左键拖动画面 · Delete 删除选中线 · Ctrl/Cmd+Z 撤回 · Ctrl/Cmd+Shift+Z 重做")}</p>
                 </div>
                 <div className="grid gap-6 md:grid-cols-[minmax(260px,1fr)_280px]">
                     <div className="rounded-xl border p-4">
@@ -180,50 +182,50 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
                                     </div>
                                     <SplitGrid horizontalLines={horizontalLines} verticalLines={verticalLines} active={active} onPointerDown={startDrag} />
                                 </div>
-                            </div> : <div className="grid h-full min-h-[300px] place-items-center"><Button type="button" variant="outline" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{"加载图片预览"}</Button></div>}
+                            </div> : <div className="grid h-full min-h-[300px] place-items-center"><Button type="button" variant="outline" disabled={loadingPreview} aria-busy={loadingPreview} onClick={onLoadPreview}>{loadingPreview && <LoaderCircle aria-hidden className="size-4 animate-spin" />}{canvasTranslate("加载图片预览")}</Button></div>}
                         </div>
                         <div className="mt-3 flex items-center justify-between text-sm">
                             <TooltipProvider delayDuration={200}><div className="flex items-center gap-1">
-                                <ImageEditorAction label="撤回切图调整" hint="撤回切图调整 (Ctrl/Cmd+Z)" disabled={!historySize} onClick={undoSplit}><Undo2 aria-hidden className="size-4" /></ImageEditorAction>
-                                <ImageEditorAction label="重做切图调整" hint="重做切图调整 (Ctrl/Cmd+Shift+Z)" disabled={!redoSize} onClick={redoSplit}><Redo2 aria-hidden className="size-4" /></ImageEditorAction>
-                                <ImageEditorAction label="缩小" disabled={!viewport.canZoomOut} onClick={viewport.zoomOut}><ZoomOut aria-hidden className="size-4" /></ImageEditorAction>
+                                <ImageEditorAction label={canvasTranslate("撤回切图调整")} hint={canvasTranslate("撤回切图调整 (Ctrl/Cmd+Z)")} disabled={!historySize} onClick={undoSplit}><Undo2 aria-hidden className="size-4" /></ImageEditorAction>
+                                <ImageEditorAction label={canvasTranslate("重做切图调整")} hint={canvasTranslate("重做切图调整 (Ctrl/Cmd+Shift+Z)")} disabled={!redoSize} onClick={redoSplit}><Redo2 aria-hidden className="size-4" /></ImageEditorAction>
+                                <ImageEditorAction label={canvasTranslate("缩小")} disabled={!viewport.canZoomOut} onClick={viewport.zoomOut}><ZoomOut aria-hidden className="size-4" /></ImageEditorAction>
                                 <button type="button" className="min-w-14 text-center text-xs font-semibold tabular-nums opacity-70" onClick={viewport.resetZoom}>
                                     {Math.round(viewport.zoom * 100)}%
                                 </button>
-                                <ImageEditorAction label="放大" disabled={!viewport.canZoomIn} onClick={viewport.zoomIn}><ZoomIn aria-hidden className="size-4" /></ImageEditorAction>
+                                <ImageEditorAction label={canvasTranslate("放大")} disabled={!viewport.canZoomIn} onClick={viewport.zoomIn}><ZoomIn aria-hidden className="size-4" /></ImageEditorAction>
                             </div></TooltipProvider>
-                            <span className="font-semibold">{image ? `${image.width} x ${image.height} px` : "读取中"}</span>
+                            <span className="font-semibold">{image ? `${image.width} x ${image.height} px` : canvasTranslate("读取中")}</span>
                         </div>
                     </div>
                     <div className="space-y-5 py-2">
-                        <NumberField label="行数" value={rows} onChange={(value) => update("rows", value)} />
-                        <NumberField label="列数" value={columns} onChange={(value) => update("columns", value)} />
+                        <NumberField label={canvasTranslate("行数")} value={rows} onChange={(value) => update("rows", value)} />
+                        <NumberField label={canvasTranslate("列数")} value={columns} onChange={(value) => update("columns", value)} />
                         <div className="grid grid-cols-2 gap-2">
                             <Button type="button" variant="outline" onClick={() => addLine("horizontal")}>
-                                <Rows3 aria-hidden className="size-4" />{"横向线"}
+                                <Rows3 aria-hidden className="size-4" />{canvasTranslate("横向线")}
                             </Button>
                             <Button type="button" variant="outline" onClick={() => addLine("vertical")}>
-                                <PanelTop aria-hidden className="size-4 rotate-90" />{"纵向线"}
+                                <PanelTop aria-hidden className="size-4 rotate-90" />{canvasTranslate("纵向线")}
                             </Button>
                             <Button type="button" variant="outline" disabled={!active} onClick={deleteLine}>
-                                <Trash2 aria-hidden className="size-4" />{"删除线"}
+                                <Trash2 aria-hidden className="size-4" />{canvasTranslate("删除线")}
                             </Button>
                             <Button type="button" variant="outline" onClick={resetLines}>
-                                <ListRestart aria-hidden className="size-4" />{"重置线"}
+                                <ListRestart aria-hidden className="size-4" />{canvasTranslate("重置线")}
                             </Button>
                         </div>
                         <div className="rounded-xl border px-4 py-3 text-sm">
                             <div className="flex items-center justify-between">
-                                <span className="opacity-60">{"切片数量"}</span>
-                                <span className="font-semibold">{`${total} 个`}</span>
+                                <span className="opacity-60">{canvasTranslate("切片数量")}</span>
+                                <span className="font-semibold">{canvasTranslate("{0} 个",[total])}</span>
                             </div>
                             <div className="mt-2 flex items-center justify-between">
-                                <span className="opacity-60">{"平均约"}</span>
-                                <span className="font-semibold">{pieceSize ? `${pieceSize.width} x ${pieceSize.height}` : "未知"}</span>
+                                <span className="opacity-60">{canvasTranslate("平均约")}</span>
+                                <span className="font-semibold">{pieceSize ? `${pieceSize.width} x ${pieceSize.height}` : canvasTranslate("未知")}</span>
                             </div>
                         </div>
                         <Button type="button" size="lg" className="w-full" aria-busy={submitting} disabled={!hasPreview || submitting} onClick={() => { void confirm(); }}>
-                            {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Grid2x2 aria-hidden className="size-4" />}{"生成子节点"}
+                            {submitting ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <Grid2x2 aria-hidden className="size-4" />}{canvasTranslate("生成子节点")}
                         </Button>
                     </div>
                 </div>
@@ -233,10 +235,11 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
 }
 
 function NumberField({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
+    useCanvasLocale();
     const [draft, setDraft] = useState<string | null>(null);
     return (
         <label className="block space-y-2">
-            <span className="font-medium opacity-75">{label}</span>
+            <span className="font-medium opacity-75">{canvasTranslate(label)}</span>
             <Input type="number" className="w-full" min={1} max={maxGridSize} step={1} value={draft ?? value} onChange={(event) => {
                 setDraft(event.target.value);
                 if (event.target.value !== "") onChange(event.target.valueAsNumber);

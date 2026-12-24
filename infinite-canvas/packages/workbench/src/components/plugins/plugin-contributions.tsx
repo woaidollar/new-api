@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { Link, useParams } from "react-router-dom";
 import { Component, Fragment, useContext, useId, useLayoutEffect, useMemo, useRef, useState, type ErrorInfo, type ReactNode } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@workbench/components/ui/sheet";
@@ -26,7 +27,7 @@ export class PluginBoundary extends Component<BoundaryProps, BoundaryState> {
         console.error(`[plugins] ${pluginId} ${contributionId} ${callbackName}`, error, info.componentStack);
     }
     render() {
-        if (this.state.failed) return this.props.fallback ?? <p className="p-4 text-sm">插件暂时无法显示，请关闭后重试。</p>;
+        if (this.state.failed) return this.props.fallback ?? <p className="p-4 text-sm">{canvasTranslate("插件暂时无法显示，请关闭后重试。")}</p>;
         return this.props.remountOnReset ? <Fragment key={this.state.generation}>{this.props.children}</Fragment> : this.props.children;
     }
 }
@@ -60,7 +61,7 @@ export function PluginPanels() {
             onKeyDown={(event) => event.stopPropagation()}
             onKeyUp={(event) => event.stopPropagation()}
         >
-            <SheetHeader className="shrink-0 border-b py-4 pr-14 pl-6"><SheetTitle>{entry.item.title}</SheetTitle></SheetHeader>
+            <SheetHeader className="shrink-0 border-b py-4 pr-14 pl-6"><SheetTitle>{canvasTranslate(entry.item.title)}</SheetTitle></SheetHeader>
             <div className={workspace ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-y-auto p-6"}>
                 <PluginBoundary resetKey={entry.entry} remountOnReset pluginId={entry.ctx.id} contributionId={`${entry.entry.point}/${entry.entry.id}`} callbackName="Content"><Content ctx={entry.ctx} canvas={canvas} onClose={() => { if (!entry.ctx.signal.aborted && !entry.entry.signal.aborted) panel.close(); }} /></PluginBoundary>
             </div>
@@ -94,6 +95,7 @@ export function PluginSettingsView({ pluginId, entryId, signal }: { pluginId: st
 }
 
 export function PluginPageView() {
+    useCanvasLocale();
     const { pageId } = useParams();
     const navigation = useContext(NavigationCatalogContext);
     usePluginStore((state) => state.revision);
@@ -101,8 +103,8 @@ export function PluginPageView() {
     const plugin = usePluginStore((state) => state.plugins.find((record) => record.package.infiniteCanvas.id === pageId?.split(":")[0]));
     const status = usePluginStore((state) => state.states[plugin?.package.infiniteCanvas.id ?? ""]?.status);
     const entry = binding ? getPluginContributions(pages, binding).find(({ entry }) => entry.id === pageId) : undefined;
-    if (!entry && plugin?.enabled && !plugin.startupSkipped && (status === undefined || status === "starting")) return <p className="p-8">{"正在打开插件页面…"}</p>;
-    if (!entry) return <div className="p-8"><h1 className="text-xl font-medium">{"此页面暂不可用"}</h1><p className="mt-3 opacity-60">{"请在设置中启用对应插件。"}</p><Link to="/canvas" className="mt-6 inline-block underline">{"返回画布"}</Link></div>;
+    if (!entry && plugin?.enabled && !plugin.startupSkipped && (status === undefined || status === "starting")) return <p className="p-8">{canvasTranslate("正在打开插件页面…")}</p>;
+    if (!entry) return <div className="p-8"><h1 className="text-xl font-medium">{canvasTranslate("此页面暂不可用")}</h1><p className="mt-3 opacity-60">{canvasTranslate("请在设置中启用对应插件。")}</p><Link to="/canvas" className="mt-6 inline-block underline">{canvasTranslate("返回画布")}</Link></div>;
     const Content = entry.item.Content;
     return <div className="h-full min-h-0 overflow-y-auto"><PluginBoundary resetKey={entry.ctx} pluginId={entry.ctx.id} contributionId={`${entry.entry.point}/${entry.entry.id}`} callbackName="Content"><Content ctx={entry.ctx} navigation={navigation} /></PluginBoundary></div>;
 }

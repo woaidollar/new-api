@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { generationLevelLabels } from "@workbench/constant/labels";
 import { type ReactNode, useState } from "react";
 import { Switch } from "@infinite-canvas/plugin-sdk/ui/switch";
@@ -33,6 +34,7 @@ type ImageSettingsPanelProps = {
 };
 
 export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = true, fixedRatio, className = "w-[320px] space-y-4 rounded-2xl px-1 py-0.5" }: ImageSettingsPanelProps) {
+    useCanvasLocale();
     const [snapDimensionToStep, setSnapDimensionToStep] = useState(true);
     const quality = config.quality || "auto";
     const count = Math.max(1, Math.floor(Math.abs(Number(config.count)) || 1));
@@ -48,7 +50,7 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
     const ratioList = visibleOptions(ratioEntries.filter((option) => option.enabled), selectedRatio)
         .map((option) => ({ ...option, ...(parseAspectRatio(option.value) ?? { width: 0, height: 0 }) }));
     const countList = visibleOptions(options.imageCount.filter((option) => option.enabled), String(count))
-        .map((option) => option.label === option.value ? { ...option, label: `${option.value} 张` } : option)
+        .map((option) => /^\d+\s*张$/.test(option.label) || option.label === option.value ? { ...option, label: imageCountLabel(option.value) } : option)
         .sort((a, b) => Number(a.value) - Number(b.value));
     const applySize = (scale: string, ratio: string) => onConfigChange("size", computeMediaSize(scale, ratio));
     const selectScale = (scale: string) => applySize(scale, fixedRatio ?? (selectedRatio === "auto" ? "1:1" : selectedRatio));
@@ -72,26 +74,26 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                 if (document.activeElement instanceof HTMLInputElement && event.currentTarget.contains(document.activeElement)) document.activeElement.blur();
             }}
         >
-            {showTitle ? <div className="text-lg font-semibold">{"图像设置"}</div> : null}
+            {showTitle ? <div className="text-lg font-semibold">{canvasTranslate("图像设置")}</div> : null}
             <div className="space-y-2.5">
-                <SettingTitle color={theme.node.muted}>{"质量"}</SettingTitle>
+                <SettingTitle color={theme.node.muted}>{canvasTranslate("质量")}</SettingTitle>
                 <OptionHighlightGroup className="grid grid-cols-3 gap-1 @min-[22rem]:grid-cols-6">
                     {qualityList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={quality === item.value} onClick={() => onConfigChange("quality", item.value)}>
-                            {item.label}
+                            {canvasTranslate(item.label)}
                         </OptionPill>
                     ))}
                 </OptionHighlightGroup>
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
-                        <SettingTitle color={theme.node.muted}>{"尺寸"}</SettingTitle>
+                        <SettingTitle color={theme.node.muted}>{canvasTranslate("尺寸")}</SettingTitle>
                         <div className="flex items-center gap-2">
                             <span className="text-xs font-medium" style={{ color: theme.node.muted }}>
-                                {"16 倍数对齐"}
+                                {canvasTranslate("16 倍数对齐")}
                             </span>
-                            <span title={"输入完成后自动向上补成 16 的倍数"} onMouseDown={(event) => event.stopPropagation()}>
-                                <ParameterSwitch label="16 倍数对齐" checked={snapDimensionToStep} onChange={setSnapDimensionToStep} />
+                            <span title={canvasTranslate("输入完成后自动向上补成 16 的倍数")} onMouseDown={(event) => event.stopPropagation()}>
+                                <ParameterSwitch label={canvasTranslate("16 倍数对齐")} checked={snapDimensionToStep} onChange={setSnapDimensionToStep} />
                             </span>
                         </div>
                     </div>
@@ -102,17 +104,17 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                     </div>
                 </div>}
             <div className="space-y-2.5">
-                <SettingTitle color={theme.node.muted}>{"分辨率"}</SettingTitle>
+                <SettingTitle color={theme.node.muted}>{canvasTranslate("分辨率")}</SettingTitle>
                 <OptionHighlightGroup className="grid grid-cols-4 gap-1">
                     {scaleList.map((item) => (
                         <OptionPill key={item.value} value={item.value} selected={selectedScale === item.value} onClick={() => selectScale(item.value)}>
-                            {item.label}
+                            {canvasTranslate(item.label)}
                         </OptionPill>
                     ))}
                 </OptionHighlightGroup>
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
-                    <SettingTitle color={theme.node.muted}>{"宽高比"}</SettingTitle>
+                    <SettingTitle color={theme.node.muted}>{canvasTranslate("宽高比")}</SettingTitle>
                     <OptionHighlightGroup className="grid grid-cols-4 gap-1 @min-[22rem]:grid-cols-5">
                         {ratioList.map((item) => (
                             <OptionHighlightItem
@@ -124,27 +126,27 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
                             >
                                 <span className="flex flex-col items-center justify-center gap-1.5">
                                     <AspectIcon width={item.width} height={item.height} />
-                                    <span className="text-xs">{item.value === "auto" ? "自动" : item.value}</span>
+                                    <span className="text-xs">{item.value === "auto" ? canvasTranslate("自动") : item.value}</span>
                                 </span>
                             </OptionHighlightItem>
                         ))}
                     </OptionHighlightGroup>
                 </div>}
             <div className="flex items-center gap-3">
-                <div className="shrink-0"><SettingTitle color={theme.node.muted}>{"透明背景"}</SettingTitle></div>
+                <div className="shrink-0"><SettingTitle color={theme.node.muted}>{canvasTranslate("透明背景")}</SettingTitle></div>
                 <span className="min-w-0 flex-1 text-xs @min-[22rem]:truncate" style={{ color: theme.node.muted, opacity: 0.75 }}>
-                    {"开启后生成无背景的透明图像（仅部分模型可用）"}
+                    {canvasTranslate("开启后生成无背景的透明图像（仅部分模型可用）")}
                 </span>
                 <span className="shrink-0" onMouseDown={(event) => event.stopPropagation()}>
-                    <ParameterSwitch label="透明背景" checked={transparentBackground} onChange={(checked) => onConfigChange("background", checked ? "transparent" : "")} />
+                    <ParameterSwitch label={canvasTranslate("透明背景")} checked={transparentBackground} onChange={(checked) => onConfigChange("background", checked ? "transparent" : "")} />
                 </span>
             </div>
             {fixedRatio ? null : <div className="space-y-2.5">
-                    <SettingTitle color={theme.node.muted}>{"生成张数"}</SettingTitle>
+                    <SettingTitle color={theme.node.muted}>{canvasTranslate("生成张数")}</SettingTitle>
                     <OptionHighlightGroup className="grid grid-cols-4 gap-1 @min-[22rem]:grid-cols-6">
                         {countList.map((item) => (
                             <OptionPill key={item.value} value={item.value} selected={count === Number(item.value)} onClick={() => onConfigChange("count", item.value)}>
-                                {item.label}
+                                {canvasTranslate(item.label)}
                             </OptionPill>
                         ))}
                     </OptionHighlightGroup>
@@ -154,7 +156,8 @@ export function ImageSettingsPanel({ config, onConfigChange, theme, showTitle = 
 }
 
 function ParameterSwitch({ label, checked, onChange }: { label: string; checked: boolean; onChange: (checked: boolean) => void }) {
-    return <Switch size="sm" className="image-parameter-switch" aria-label={label} checked={checked} onCheckedChange={onChange}
+    useCanvasLocale();
+    return <Switch size="sm" className="image-parameter-switch" aria-label={canvasTranslate(label)} checked={checked} onCheckedChange={onChange}
         onKeyDown={(event) => {
             if (event.key === "ArrowLeft" && checked) onChange(false);
             if (event.key === "ArrowRight" && !checked) onChange(true);
@@ -162,15 +165,19 @@ function ParameterSwitch({ label, checked, onChange }: { label: string; checked:
 }
 
 export function imageQualityLabel(value: string) {
-    return imageQualityOptions.some((item) => item.value === value) ? generationLevelLabels[value] : value;
+    return canvasTranslate(imageQualityOptions.some((item) => item.value === value) ? generationLevelLabels[value] : value);
 }
 
 export function imageSizeLabel(size: string) {
     const scale = inferMediaScale(size);
     const ratio = inferMediaRatio(size);
-    if (ratio === "auto" || size === "auto") return "自动";
+    if (ratio === "auto" || size === "auto") return canvasTranslate("自动");
     if (scale === "auto") return ratio;
     return `${scale} · ${ratio}`;
+}
+
+export function imageCountLabel(count: string | number) {
+    return String(count);
 }
 
 function OptionPill({ value, selected, onClick, children }: { value: string; selected: boolean; onClick: () => void; children: ReactNode }) {

@@ -1,3 +1,4 @@
+import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 "use client";
 
 import { useControllableState } from "@radix-ui/react-use-controllable-state";
@@ -152,12 +153,12 @@ export type ReasoningTriggerProps = ComponentProps<
 
 const defaultGetThinkingMessage = (isStreaming: boolean, duration?: number) => {
   if (isStreaming || duration === 0) {
-    return <Shimmer duration={1}>正在思考…</Shimmer>;
+    return <Shimmer duration={1}>{canvasTranslate("正在思考…")}</Shimmer>;
   }
   if (duration === undefined) {
-    return <p>已思考几秒</p>;
+    return <p>{canvasTranslate("已思考几秒")}</p>;
   }
-  return <p>已思考 {duration} 秒</p>;
+  return <p>{canvasTranslate("已思考")} {duration} {canvasTranslate("秒")}</p>;
 };
 
 export const ReasoningTrigger = memo(

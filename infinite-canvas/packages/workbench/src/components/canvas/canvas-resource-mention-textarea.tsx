@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { forwardRef, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties, MouseEvent, PointerEvent, TextareaHTMLAttributes } from "react";
 import { createPortal } from "react-dom";
@@ -215,6 +216,7 @@ function MentionHighlightText({ value, labels, placeholder }: { value: string; l
 }
 
 function MentionMenu({ textarea, caretIndex, references, activeIndex, theme, onSelect }: { textarea: HTMLTextAreaElement; caretIndex: number; references: CanvasResourceReference[]; activeIndex: number; theme: (typeof canvasThemes)[keyof typeof canvasThemes]; onSelect: (reference: CanvasResourceReference) => void }) {
+    useCanvasLocale();
     const selectedRef = useRef(false);
     const menuRef = useRef<HTMLDivElement>(null);
     const [menuHeight, setMenuHeight] = useState(0);
@@ -287,7 +289,7 @@ function MentionMenu({ textarea, caretIndex, references, activeIndex, theme, onS
                 >
                     <ReferencePreview reference={reference} />
                     <span className="min-w-0 flex-1">
-                        <span className="block font-medium">{reference.label}</span>
+                        <span className="block font-medium">{canvasTranslate(reference.label)}</span>
                         <span className="block truncate opacity-65">{reference.text || reference.title}</span>
                     </span>
                 </button>

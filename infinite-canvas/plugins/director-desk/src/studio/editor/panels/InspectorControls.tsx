@@ -1,3 +1,4 @@
+import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import {
   Children,
   isValidElement,
@@ -159,13 +160,14 @@ export function InspectorPanel({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+    useCanvasLocale();
   return (
     <section className={`panel-card right-inspector${className ? ` ${className}` : ""}`} aria-label={ariaLabel}>
       <header className="right-inspector-header">
         <h2 className="right-inspector-title">{title}</h2>
       </header>
       {tabs ? (
-        <div className="tab-row right-inspector-tabs" role="tablist" aria-label={`${title}面板标签`}>
+        <div className="tab-row right-inspector-tabs" role="tablist" aria-label={canvasTranslate("{0}面板标签",[title])}>
           {tabs.map((tab) => (
             <button
               key={tab.label}
@@ -174,7 +176,7 @@ export function InspectorPanel({
               aria-pressed={tab.active}
               onClick={tab.onClick}
             >
-              {tab.label}
+              {canvasTranslate(tab.label)}
             </button>
           ))}
         </div>
@@ -195,11 +197,12 @@ export function InspectorTextField({
   min,
   max,
 }: TextFieldProps) {
+    useCanvasLocale();
   const { beginInteraction, endInteraction } = useUndoBatchInteraction();
 
   return (
     <label className="inspector-field">
-      <span className="inspector-field-label">{label}</span>
+      <span className="inspector-field-label">{canvasTranslate(label)}</span>
       <input
         aria-label={ariaLabel}
         className="inspector-text-input"
@@ -231,6 +234,7 @@ export function InspectorSelectField({
   children?: ReactNode;
   options?: InspectorSelectOption[];
 }) {
+    useCanvasLocale();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const resolvedOptions = options ?? parseSelectOptions(children);
@@ -277,7 +281,7 @@ export function InspectorSelectField({
 
   return (
     <div className="inspector-field inspector-select-field">
-      <span className="inspector-field-label">{label}</span>
+      <span className="inspector-field-label">{canvasTranslate(label)}</span>
       <div className="inspector-dropdown" ref={dropdownRef}>
         <button
           aria-expanded={isOpen}
@@ -288,7 +292,7 @@ export function InspectorSelectField({
           onClick={() => setIsOpen((current) => !current)}
           onKeyDown={handleTriggerKeyDown}
         >
-          <span className="inspector-dropdown-value">{selectedOption?.label ?? "请选择"}</span>
+          <span className="inspector-dropdown-value">{canvasTranslate(selectedOption?.label) ?? canvasTranslate("请选择")}</span>
           <ChevronDown aria-hidden="true" className="inspector-dropdown-chevron" strokeWidth={1.8} />
         </button>
         {isOpen ? (
@@ -306,7 +310,7 @@ export function InspectorSelectField({
                   type="button"
                   onClick={() => selectOption(option)}
                 >
-                  <span>{option.label}</span>
+                  <span>{canvasTranslate(option.label)}</span>
                 </button>
               );
             })}
@@ -318,9 +322,10 @@ export function InspectorSelectField({
 }
 
 export function InspectorAxisGroup({ label, axes }: { label: string; axes: AxisControl[] }) {
+    useCanvasLocale();
   return (
-    <div className="inspector-field inspector-axis-group" role="group" aria-label={label}>
-      <span className="inspector-field-label">{label}</span>
+    <div className="inspector-field inspector-axis-group" role="group" aria-label={canvasTranslate(label)}>
+      <span className="inspector-field-label">{canvasTranslate(label)}</span>
       <div className="inspector-axis-row">
         {axes.map((control) => (
           <InspectorAxisInput key={control.ariaLabel} control={control} />
@@ -331,6 +336,7 @@ export function InspectorAxisGroup({ label, axes }: { label: string; axes: AxisC
 }
 
 function InspectorAxisInput({ control }: { control: AxisControl }) {
+    useCanvasLocale();
   const [draft, setDraft] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const cleanupDragRef = useRef<(() => void) | null>(null);
@@ -402,7 +408,7 @@ function InspectorAxisInput({ control }: { control: AxisControl }) {
   return (
     <div className={`inspector-axis-input${isDragging ? " is-dragging" : ""}`}>
       <button
-        aria-label={`${control.ariaLabel} 拖动调整`}
+        aria-label={canvasTranslate("{0} 拖动调整",[control.ariaLabel])}
         className="inspector-axis-prefix"
         type="button"
         onKeyDown={handlePrefixKeyDown}
@@ -443,6 +449,7 @@ export function InspectorRangeNumberField({
   max,
   step,
 }: RangeNumberFieldProps) {
+    useCanvasLocale();
   const rangeDragCleanupRef = useRef<(() => void) | null>(null);
   const { beginInteraction, endInteraction } = useUndoBatchInteraction();
 
@@ -465,7 +472,7 @@ export function InspectorRangeNumberField({
 
   return (
     <div className="inspector-field inspector-range-field">
-      <span className="inspector-field-label">{label}</span>
+      <span className="inspector-field-label">{canvasTranslate(label)}</span>
       <div className="inspector-range-row">
         <input
           aria-label={rangeAriaLabel}
@@ -515,11 +522,12 @@ export function InspectorColorField({
   onColorChange: (value: string) => void;
   onHexChange: (value: string) => void;
 }) {
+    useCanvasLocale();
   const { beginInteraction, endInteraction } = useUndoBatchInteraction();
 
   return (
     <label className="inspector-field">
-      <span className="inspector-field-label">{label}</span>
+      <span className="inspector-field-label">{canvasTranslate(label)}</span>
       <div className="inspector-color-row">
         <input
           aria-label={colorAriaLabel}
