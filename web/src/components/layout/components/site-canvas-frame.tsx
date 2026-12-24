@@ -1,15 +1,28 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 
 import { useTheme } from '@/context/theme-provider'
 
 type SiteCanvasFrameProps = {
-  path: '/infinite-canvas/create' | '/infinite-canvas/canvas' | '/infinite-canvas/prompts'
+  path:
+    | '/infinite-canvas/create'
+    | '/infinite-canvas/canvas'
+    | '/infinite-canvas/prompts'
   title: string
 }
 
 export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
   const { resolvedTheme } = useTheme()
+  const { i18n } = useTranslation()
+  const language = i18n.resolvedLanguage || i18n.language || 'en'
+  const [initialLanguage] = useState(language)
   const frame = useRef<HTMLIFrameElement>(null)
   const [initialTheme] = useState(resolvedTheme)
   const [initialProject] = useState(() => {
@@ -38,8 +51,9 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         if (
           id !== null &&
           (typeof id !== 'string' || !id.length || id.length > 256)
-        )
+        ) {
           return
+        }
         const url = new URL(window.location.href)
         if (url.pathname.replace(/\/$/, '') !== '/inspiration') return
         if (id) url.searchParams.set('session', id)
@@ -59,8 +73,9 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         if (
           id !== null &&
           (typeof id !== 'string' || !/^[\w-]{1,128}$/.test(id))
-        )
+        ) {
           return
+        }
         const url = new URL(window.location.href)
         if (url.pathname.replace(/\/$/, '') !== '/canvas') return
         if (id) url.searchParams.set('project', id)
@@ -74,8 +89,9 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         event.origin !== window.location.origin ||
         event.source !== frame.current?.contentWindow ||
         event.data?.type !== 'newapi:canvas-dialog'
-      )
+      ) {
         return
+      }
       setDialogOpen(event.data.open === true)
     }
     window.addEventListener('message', receive)
@@ -97,8 +113,12 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
       }
     }
   }, [dialogOpen])
-  const sendTheme = () => {
+  const sendTheme = useCallback(() => {
     const target = frame.current?.contentWindow
+    target?.postMessage(
+      { type: 'newapi:canvas-language', language },
+      window.location.origin
+    )
     target?.postMessage(
       { type: 'newapi:canvas-theme', theme: resolvedTheme },
       window.location.origin
@@ -128,7 +148,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
       },
       window.location.origin
     )
-  }
+  }, [language, resolvedTheme])
 
   useEffect(() => {
     sendTheme()
@@ -136,8 +156,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
     observer.observe(document.body, { attributes: true })
     observer.observe(document.documentElement, { attributes: true })
     return () => observer.disconnect()
-  }, [resolvedTheme])
-
+  }, [sendTheme])
 
   return (
     <div className='relative flex h-full min-h-0 w-full flex-1 flex-col'>
@@ -155,6 +174,7 @@ export function SiteCanvasFrame({ path, title }: SiteCanvasFrameProps) {
         src={`${path}${initialProject ? `/${initialProject}` : ''}?${new URLSearchParams(
           {
             hostTheme: initialTheme,
+            hostLanguage: initialLanguage,
             ...(initialSession ? { session: initialSession } : {}),
           }
         )}`}

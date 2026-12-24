@@ -27,5 +27,10 @@ export const Route = createFileRoute('/_authenticated/inspiration')({
 
 function InspirationPage() {
   const { t } = useTranslation()
-  return <SiteCanvasFrame path='/infinite-canvas/create' title={t('Inspiration Studio')} />
+  return (
+    <SiteCanvasFrame
+      path='/infinite-canvas/create'
+      title={t('Creative Studio')}
+    />
+  )
 }

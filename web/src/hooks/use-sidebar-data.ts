@@ -76,7 +76,7 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
         title: t('Online Workspace'),
         items: [
           {
-            title: t('Inspiration Studio'),
+            title: t('Creative Studio'),
             url: '/inspiration',
             icon: Lightbulb,
           },
@@ -86,7 +86,7 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
             icon: Frame,
           },
           {
-            title: t('Prompt Center'),
+            title: t('Prompt Library'),
             url: '/asset-center',
             icon: PromptIcon,
           },
@@ -99,7 +99,11 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
           {
             title: t('Dashboard'),
             url: '/dashboard/overview',
-            activeUrls: ['/dashboard/models', '/dashboard/flow', '/dashboard/users'],
+            activeUrls: [
+              '/dashboard/models',
+              '/dashboard/flow',
+              '/dashboard/users',
+            ],
             icon: LayoutDashboard,
           },
           {

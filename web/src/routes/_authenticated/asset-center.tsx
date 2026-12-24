@@ -27,5 +27,10 @@ export const Route = createFileRoute('/_authenticated/asset-center')({
 
 function AssetCenterPage() {
   const { t } = useTranslation()
-  return <SiteCanvasFrame path='/infinite-canvas/prompts' title={t('Prompt Center')} />
+  return (
+    <SiteCanvasFrame
+      path='/infinite-canvas/prompts'
+      title={t('Prompt Library')}
+    />
+  )
 }
