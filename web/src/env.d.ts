@@ -18,6 +18,8 @@ For commercial licensing, please contact support@quantumnous.com
 */
 /// <reference types="@rsbuild/core/types" />
 
+declare const __LOCALE_FALLBACKS__: Record<string, Record<string, string>>
+
 declare module 'react-icons/pi?full' {
   export * from 'react-icons/pi'
 }

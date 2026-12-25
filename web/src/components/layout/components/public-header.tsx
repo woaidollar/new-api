@@ -17,27 +17,44 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useRouterState } from '@tanstack/react-router'
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { NotificationPopover } from '@/components/notification-popover'
-import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { openAuthDialog } from '@/features/auth/lib/auth-prompt'
 import { AuthDialog } from '@/features/auth/components/auth-dialog'
-import { SystemUpdateAction } from '@/features/system-update/system-update-action'
+import { openAuthDialog } from '@/features/auth/lib/auth-prompt'
 import { useNotifications } from '@/hooks/use-notifications'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { useTopNavLinks } from '@/hooks/use-top-nav-links'
+import { ROLE } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
 import { defaultTopNavLinks } from '../config/top-nav.config'
 import type { TopNavLink } from '../types'
 import { HeaderLogo } from './header-logo'
+
+const ProfileDropdown = lazy(() =>
+  import('@/components/profile-dropdown').then(({ ProfileDropdown }) => ({
+    default: ProfileDropdown,
+  }))
+)
+const SystemUpdateAction = lazy(() =>
+  import('@/features/system-update/system-update-action').then(
+    ({ SystemUpdateAction }) => ({ default: SystemUpdateAction })
+  )
+)
 
 export interface PublicHeaderProps {
   compactOnScroll?: boolean
@@ -109,7 +126,13 @@ export function PublicHeader(props: PublicHeaderProps) {
   if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
 
   let authContent = <AuthDialog onOpen={() => setMobileOpen(false)} />
-  if (isAuthenticated) authContent = <ProfileDropdown />
+  if (isAuthenticated) {
+    authContent = (
+      <Suspense fallback={<Skeleton className='size-8 rounded-full' />}>
+        <ProfileDropdown />
+      </Suspense>
+    )
+  }
   if (loading) authContent = <Skeleton className='h-8 w-20 rounded-lg' />
 
   useEffect(() => {
@@ -160,7 +183,8 @@ export function PublicHeader(props: PublicHeaderProps) {
           'pointer-events-none fixed inset-x-0 top-0 z-50',
           props.compactOnScroll === false && 'bg-background border-b',
           isHome && 'public-wide-header border-b transition-colors',
-          isHome && (scrolled ? 'bg-background' : 'border-transparent bg-transparent'),
+          isHome &&
+            (scrolled ? 'bg-background' : 'border-transparent bg-transparent'),
           props.className
         )}
       >
@@ -168,9 +192,7 @@ export function PublicHeader(props: PublicHeaderProps) {
           data-compact={compact}
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            compact
-              ? 'max-w-[52rem] px-3 pt-3'
-              : 'max-w-7xl px-4 pt-0 md:px-6'
+            compact ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
@@ -214,7 +236,11 @@ export function PublicHeader(props: PublicHeaderProps) {
                   )}
                 </span>
               </Link>
-              <SystemUpdateAction presentation='version' />
+              {user && user.role >= ROLE.ADMIN && (
+                <Suspense fallback={null}>
+                  <SystemUpdateAction presentation='version' />
+                </Suspense>
+              )}
             </div>
 
             {/* Desktop nav */}
@@ -405,8 +431,6 @@ export function PublicHeader(props: PublicHeaderProps) {
           </div>
         </div>
       </div>
-
-
     </>
   )
 }

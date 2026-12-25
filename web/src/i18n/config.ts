@@ -16,11 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import i18n, {
-  type BackendModule,
-  type ReadCallback,
-  type ResourceKey,
-} from 'i18next'
+import i18n, { type BackendModule, type ReadCallback } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
@@ -28,16 +24,21 @@ import { convertDetectedLanguage } from './languages'
 
 const localeLoaders: Record<
   string,
-  () => Promise<{ default: { translation: ResourceKey } }>
+  () => Promise<{ default: { translation: Record<string, string> } }>
 > = {
-  en: () => import('./locales/en.json'),
-  fr: () => import('./locales/fr.json'),
-  ja: () => import('./locales/ja.json'),
-  ru: () => import('./locales/ru.json'),
-  vi: () => import('./locales/vi.json'),
-  zhCN: () => import('./locales/zh.json'),
-  zhTW: () => import('./locales/zh-TW.json'),
+  en: () => import(/* webpackChunkName: "locale-en" */ './locales/en.json'),
+  fr: () => import(/* webpackChunkName: "locale-fr" */ './locales/fr.json'),
+  ja: () => import(/* webpackChunkName: "locale-ja" */ './locales/ja.json'),
+  ru: () => import(/* webpackChunkName: "locale-ru" */ './locales/ru.json'),
+  vi: () => import(/* webpackChunkName: "locale-vi" */ './locales/vi.json'),
+  zhCN: () => import(/* webpackChunkName: "locale-zhCN" */ './locales/zh.json'),
+  zhTW: () =>
+    import(/* webpackChunkName: "locale-zhTW" */ './locales/zh-TW.json'),
 }
+
+// Development and tests keep live language files and the standard fallback.
+const fallbacks =
+  typeof __LOCALE_FALLBACKS__ === 'undefined' ? {} : __LOCALE_FALLBACKS__
 
 const localeBackend: BackendModule = {
   type: 'backend',
@@ -52,7 +53,12 @@ const localeBackend: BackendModule = {
     const doneWithError = (error: unknown) =>
       done(error instanceof Error ? error : new Error(String(error)), false)
     void loadLocale()
-      .then(({ default: resource }) => resource.translation)
+      .then(({ default: resource }) => {
+        const defaults = fallbacks[language]
+        return defaults && Object.keys(defaults).length
+          ? { ...defaults, ...resource.translation }
+          : resource.translation
+      })
       .then(done.bind(null, null), doneWithError)
   },
 }
@@ -62,7 +68,10 @@ i18n
   .use(localeBackend)
   .use(initReactI18next)
   .init({
-    fallbackLng: 'en',
+    fallbackLng: {
+      default: ['en'],
+      ...Object.fromEntries(Object.keys(fallbacks).map((code) => [code, []])),
+    },
     supportedLngs: ['en', 'zhCN', 'fr', 'ru', 'ja', 'vi', 'zhTW'],
     load: 'currentOnly',
     nsSeparator: false, // Allow literal colons in keys (e.g., URLs, labels)

@@ -71,6 +71,38 @@
         document.documentElement.classList.add(theme)
       })()
     </script>
+    <script>
+      if (location.pathname === '/') {
+        const preload = (href, type) => {
+          const link = document.createElement('link')
+          link.rel = 'preload'
+          link.as = type
+          link.href = href
+          document.head.appendChild(link)
+        }
+        const files = /* home-assets */ []
+        const locales = /* home-locales */ {}
+        // Only hint a matching locale. i18next remains in charge of detection.
+        try {
+          const saved = localStorage.getItem('i18nextLng')
+          const language = saved || navigator.languages[0] || navigator.language
+          const code = /^zh[-_](tw|hk|mo|hant)/i.test(language)
+            ? 'zhTW'
+            : /^zh[-_]/i.test(language) || language === 'zh'
+              ? 'zhCN'
+              : language.split('-')[0]
+          if (Object.hasOwn(locales, code)) preload('/' + locales[code], 'script')
+        } catch {}
+        for (const file of files) {
+          preload('/' + file, file.endsWith('.css') ? 'style' : 'script')
+        }
+        try {
+          if (!localStorage.getItem('home_page_content')) {
+            preload('/home-scenes/bg-code.webp', 'image')
+          }
+        } catch {}
+      }
+    </script>
     <!--umami-->
     <!--Google Analytics-->
   </head>

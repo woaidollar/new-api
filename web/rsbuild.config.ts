@@ -1,13 +1,41 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { defineConfig, loadEnv } from '@rsbuild/core'
+import { defineConfig, loadEnv, type ModifyHTMLContext } from '@rsbuild/core'
 import { pluginReact } from '@rsbuild/plugin-react'
 import { pluginTailwindcss } from '@rsbuild/plugin-tailwindcss'
 import { tanstackRouter } from '@tanstack/router-plugin/rspack'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
+
+// Avoid downloading the whole English catalog alongside every other locale.
+// Only inline missing entries for nearly complete translations. Incomplete or
+// new locales can still use i18next's normal English fallback.
+function localeFallbacks() {
+  const read = (name: string): Record<string, string> =>
+    JSON.parse(
+      readFileSync(
+        path.join(__dirname, 'src/i18n/locales', `${name}.json`),
+        'utf8'
+      )
+    ).translation
+  const english = Object.entries(read('en'))
+  const result: Record<string, Record<string, string>> = {}
+  for (const [code, name] of Object.entries({
+    zhCN: 'zh',
+    zhTW: 'zh-TW',
+    fr: 'fr',
+    ja: 'ja',
+    ru: 'ru',
+    vi: 'vi',
+  })) {
+    const catalog = read(name)
+    const missing = english.filter(([key]) => !Object.hasOwn(catalog, key))
+    if (missing.length <= 100) result[code] = Object.fromEntries(missing)
+  }
+  return result
+}
 
 export default defineConfig(({ envMode }) => {
   const env = loadEnv({ mode: envMode, prefixes: ['VITE_'] })
@@ -26,11 +54,57 @@ export default defineConfig(({ envMode }) => {
   devProxy['/docs'] = { target: 'http://127.0.0.1:4174', changeOrigin: true }
 
   return {
-    plugins: [pluginReact(), pluginTailwindcss({ optimize: false })],
+    plugins: [
+      pluginReact(),
+      pluginTailwindcss({ optimize: false }),
+      {
+        name: 'home-preload',
+        setup(api) {
+          // Resolve the route's real hashed files without preloading dashboard pages.
+          api.modifyHTML((html: string, { compilation }: ModifyHTMLContext) => {
+            const files =
+              compilation.namedChunkGroups.get('homepage')?.getFiles() ?? []
+            const assets = files.filter((file) => /\.(js|css)$/.test(file))
+            const locales: Record<string, string> = {}
+            for (const [name, group] of compilation.namedChunkGroups) {
+              if (!name.startsWith('locale-')) continue
+              const js = group.getFiles().find((file) => file.endsWith('.js'))
+              if (js) locales[name.slice('locale-'.length)] = js
+            }
+            return html
+              .replace(/\/\* home-assets \*\/\s*\[\]/, JSON.stringify(assets))
+              .replace(/\/\* home-locales \*\/\s*\{\}/, JSON.stringify(locales))
+          })
+        },
+      },
+    ],
     // Rsbuild 2: replaces deprecated `performance.chunkSplit` (RSPack 2 aligned)
     splitChunks: {
       preset: 'default',
       cacheGroups: {
+        // Keep pricing logic out of shared UI chunks used by unrelated routes.
+        'home-shared': {
+          test: (module, { chunkGraph }) =>
+            chunkGraph
+              .getModuleChunks(module)
+              .some((chunk) => chunk.name === 'homepage'),
+          chunks: 'async',
+          name(module) {
+            const file = module.nameForCondition()?.replaceAll('\\', '/') ?? ''
+            if (file.includes('/features/pricing/')) return 'home-pricing'
+            if (
+              file.includes('/node_modules/@lobehub/') ||
+              file.includes('/lib/lobe-icon')
+            ) {
+              return 'model-icons'
+            }
+            if (file.includes('/node_modules/')) return 'home-vendors'
+            return 'home-shared'
+          },
+          minChunks: 2,
+          priority: 10,
+          enforce: true,
+        },
         'vendor-react': {
           test: /node_modules[\\/](react|react-dom)[\\/]/,
           name: 'vendor-react',
@@ -41,20 +115,23 @@ export default defineConfig(({ envMode }) => {
         'vendor-ui-primitives': {
           test: /node_modules[\\/](@base-ui|@radix-ui)[\\/]/,
           name: 'vendor-ui-primitives',
-          chunks: 'all',
+          chunks: 'initial',
           priority: 0,
           enforce: true,
         },
         'vendor-tanstack': {
           test: /node_modules[\\/]@tanstack[\\/]/,
           name: 'vendor-tanstack',
-          chunks: 'all',
+          chunks: 'initial',
           priority: 0,
           enforce: true,
         },
       },
     },
     source: {
+      define: {
+        __LOCALE_FALLBACKS__: JSON.stringify(isProd ? localeFallbacks() : {}),
+      },
       entry: {
         index: './src/main.tsx',
       },
@@ -83,13 +160,18 @@ export default defineConfig(({ envMode }) => {
             next()
             return
           }
-          void readFile(path.resolve(__dirname, 'public/infinite-canvas/index.html'))
-            .then((html) => {
+          readFile(
+            path.resolve(__dirname, 'public/infinite-canvas/index.html'),
+            (error, html) => {
+              if (error) {
+                next(error)
+                return
+              }
               res.setHeader('Content-Type', 'text/html; charset=utf-8')
               res.setHeader('Cache-Control', 'no-cache')
               res.end(req.method === 'HEAD' ? undefined : html)
-            })
-            .catch(next)
+            }
+          )
         })
       },
     },
@@ -117,6 +199,10 @@ export default defineConfig(({ envMode }) => {
             // Dev: avoid per-route async chunks (reduces white flash on navigation + faster HMR feedback).
             // Prod: keep route-based code splitting.
             autoCodeSplitting: isProd,
+            codeSplittingOptions: {
+              splitBehavior: ({ routeId }: { routeId: string }) =>
+                routeId === '/' ? [] : undefined,
+            },
           }),
         ],
       },
