@@ -1,9 +1,10 @@
+import { getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Puzzle } from "lucide-react";
-import { getPluginErrorMessage, selectPluginVersion, type PluginIndex } from "@infinite-canvas/shared/plugins";
+import { selectPluginVersion, type PluginIndex } from "@infinite-canvas/shared/plugins";
 import { APP_VERSION } from "@workbench/constant/env";
 import { installPlugin } from "@workbench/lib/plugins/manager";
 import { plugins as adapter } from "@workbench/services/plugins/runtime";
@@ -19,14 +20,14 @@ export function PluginMarket() {
     const [error, setError] = useState<string>();
     useEffect(() => {
         let active = true;
-        adapter.index().then((value) => { if (active) setIndex(value); }, (reason) => { if (active) setError(getPluginErrorMessage(reason)); });
+        adapter.index().then((value) => { if (active) setIndex(value); }, (reason) => { if (active) setError(getLocalizedPluginErrorMessage(reason)); });
         return () => { active = false; };
     }, []);
     const install = async (name: string) => {
         setBusy(name);
         setError(undefined);
         try { await installPlugin({ name, version: "latest" }); toast.success(canvasTranslate("插件已安装")); }
-        catch (reason) { setError(getPluginErrorMessage(reason)); }
+        catch (reason) { setError(getLocalizedPluginErrorMessage(reason)); }
         finally { setBusy(undefined); }
     };
     return <div className="space-y-3">

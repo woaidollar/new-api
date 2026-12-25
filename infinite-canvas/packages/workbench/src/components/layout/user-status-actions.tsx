@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Puzzle } from "lucide-react";
 import type { ScopeBinding } from "@infinite-canvas/plugin-sdk/runtime";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { PluginBoundary } from "@workbench/components/plugins/plugin-contributions";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { usePluginViewScope } from "@workbench/hooks/use-plugin-view-scope";
 import { canvasThemes } from "@workbench/lib/canvas-theme";
 import { resolveApplicationActions } from "@workbench/lib/plugins/application-actions";
@@ -37,7 +37,7 @@ export function UserStatusActions({ showConfig = true, variant = "default", regi
         {actions.map(({ item, ctx, entry, assertActive }) => {
             const failed = (error: unknown) => {
                 console.error(`[plugins] ${entry.pluginId} ${entry.point}/${entry.id}/${item.id} action`, error);
-                if (!binding!.signal.aborted && !ctx.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+                if (!binding!.signal.aborted && !ctx.scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
             };
             const guard = (event: MouseEvent) => {
                 try { assertActive(); }

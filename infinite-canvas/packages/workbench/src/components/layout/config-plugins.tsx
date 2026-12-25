@@ -1,3 +1,4 @@
+import { getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -9,7 +10,7 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Switch } from "@infinite-canvas/plugin-sdk/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@infinite-canvas/plugin-sdk/ui/tabs";
 import { ArrowLeft, ChevronRight, Copy, Download, Puzzle, RefreshCw, Settings2, Trash2, Upload } from "lucide-react";
-import { DEFAULT_PLUGIN_REGISTRY, PLUGIN_PACKAGE_MAX_BYTES, pluginDisplayVersion, getPluginErrorMessage, PluginError, pluginErrorMessages, type InstalledPlugin } from "@infinite-canvas/shared/plugins";
+import { DEFAULT_PLUGIN_REGISTRY, PLUGIN_PACKAGE_MAX_BYTES, pluginDisplayVersion, PluginError, pluginErrorMessages, type InstalledPlugin } from "@infinite-canvas/shared/plugins";
 import { installPlugin, installPluginPackage, refreshPlugins, reloadDevelopmentPlugin, setPluginEnabled, uninstallPlugin } from "@workbench/lib/plugins/manager";
 import { plugins as adapter } from "@workbench/services/plugins/runtime";
 import { network } from "@workbench/services/network/runtime";
@@ -49,7 +50,7 @@ export function ConfigPlugins({ signal }: { signal: AbortSignal }) {
                 if (active && !signal.aborted && !registryEdited.current) setRegistry(config.registry);
             }),
             refreshPlugins(),
-        ]).catch((error) => { if (active && !signal.aborted) setError(getPluginErrorMessage(error)); });
+        ]).catch((error) => { if (active && !signal.aborted) setError(getLocalizedPluginErrorMessage(error)); });
         return () => { active = false; };
     }, [signal]);
     const run = async (id: string, action: () => Promise<unknown>, success: string) => {
@@ -58,7 +59,7 @@ export function ConfigPlugins({ signal }: { signal: AbortSignal }) {
         setBusy((current) => ({ ...current, [id]: sequence }));
         setError(null);
         try { await action(); if (!signal.aborted) toast.success(canvasTranslate(success)); }
-        catch (error) { if (!signal.aborted && !(error instanceof PluginError && error.code === "PLUGIN_INACTIVE")) setError(getPluginErrorMessage(error)); }
+        catch (error) { if (!signal.aborted && !(error instanceof PluginError && error.code === "PLUGIN_INACTIVE")) setError(getLocalizedPluginErrorMessage(error)); }
         finally { if (!signal.aborted) setBusy((current) => { if (current[id] !== sequence) return current; const next = { ...current }; delete next[id]; return next; }); }
     };
     const install = () => run("install", async () => {
@@ -119,7 +120,7 @@ export function ConfigPlugins({ signal }: { signal: AbortSignal }) {
                     <TabsTrigger value="install" className="flex-none">{canvasTranslate("插件安装")}</TabsTrigger>
                 </TabsList>
                 <div className="flex items-center gap-1">
-                    {page === "mine" && adapter.localDirectory ? <Button variant="ghost" size="sm" onClick={() => void adapter.localDirectory!().then((directory) => copyText(pluginAiPrompt(directory), "已复制，发给你的 AI 助手并补充想要的插件")).catch((reason) => setError(getPluginErrorMessage(reason)))}><Copy className="size-4" />{canvasTranslate("让 AI 帮我写插件")}</Button> : null}
+                    {page === "mine" && adapter.localDirectory ? <Button variant="ghost" size="sm" onClick={() => void adapter.localDirectory!().then((directory) => copyText(pluginAiPrompt(directory), "已复制，发给你的 AI 助手并补充想要的插件")).catch((reason) => setError(getLocalizedPluginErrorMessage(reason)))}><Copy className="size-4" />{canvasTranslate("让 AI 帮我写插件")}</Button> : null}
                     {page === "mine" && adapter.localDirectory ? <Button variant="ghost" size="sm" disabled={Boolean(busy.reload)} onClick={() => void run("reload", refreshPlugins, "已重新加载本地插件")}><RefreshCw className="size-4" />{canvasTranslate("重新加载本地插件")}</Button> : null}
                     {page === "install" ? <Button variant="ghost" size="sm" onClick={() => setRegistryOpen(true)}><Settings2 className="size-4" />{canvasTranslate("下载源设置")}</Button> : null}
                 </div>

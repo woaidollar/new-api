@@ -4617,6 +4617,18 @@ export const canvasMessages: Record<string, readonly [string, string]> = {
     "Description and API path",
     "說明與呼叫路徑"
   ],
+  "请先到配置里添加渠道和模型": [
+    "Add a channel and model in Settings first.",
+    "請先到設定中新增模型服務和模型"
+  ],
+  "请先在渠道里为{0}指定模型": [
+    "Assign a model for {0} in Channels first.",
+    "請先在模型服務中為{0}指定模型"
+  ],
+  "暂无匹配的{0}模型": [
+    "No matching {0} models",
+    "找不到符合條件的{0}模型"
+  ],
   "请先填写渠道服务地址和此分组的 API Key": [
     "Enter the channel URL and this group’s API key first.",
     "請先輸入模型服務網址和這個群組的 API 金鑰"
@@ -4624,6 +4636,10 @@ export const canvasMessages: Record<string, readonly [string, string]> = {
   "请先涂抹局部区域": [
     "Brush over the area you want to edit first.",
     "請先塗抹要修改的範圍"
+  ],
+  "选择模型": [
+    "Choose a model",
+    "選擇模型"
   ],
   "请先选择模型": [
     "Choose a model first",
@@ -6413,4 +6429,5 @@ Object.assign(canvasMessages, {
   "当前模型的调用方式不支持所选思考强度，请选择自动或其他档位。": ["This call method does not support the selected reasoning effort. Choose Auto or another level.", "目前的呼叫方式不支援所選的推理程度。請選擇「自動」或其他等級。"],
   "已停止本次回复，已完成的画布操作会保留。": ["Response stopped. The app kept all completed changes to the canvas.", "已停止回覆，並保留畫布上已完成的變更。"],
   "本次 Agent 运行没有完成，请检查模型与渠道设置后重试。": ["The agent couldn’t finish the task. Check your model and channel settings, then try again.", "Agent 未能完成這次任務。請檢查模型和服務設定後再試一次。"],
+  "插件操作未完成，请重试或联系插件作者。": ["The plugin couldn’t complete this action. Try again or contact the plugin author.", "外掛未能完成操作，請再試一次或聯絡外掛作者。"],
 });

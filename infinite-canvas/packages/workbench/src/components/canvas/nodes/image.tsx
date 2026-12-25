@@ -2,13 +2,13 @@ import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i1
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { ChevronRight, Copy, Download, Image as ImageIcon, RefreshCw, Star, Trash2 } from "lucide-react";
 import { nanoid } from "nanoid";
 import type { CanvasNodeContentProps, ReadonlyCanvasNode } from "@infinite-canvas/plugin-sdk";
 import type { ScopeBinding } from "@infinite-canvas/plugin-sdk/runtime";
 import { canvasApply, nodeOpenPanel, nodePreviewImage, nodeRetry } from "@infinite-canvas/plugin-sdk/builtin";
-import { getPluginErrorMessage, PluginError } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { hostActions } from "@workbench/lib/canvas/host-actions";
 import { formatBytes } from "@workbench/lib/image-utils";
 import { readNodeResource } from "@workbench/lib/canvas/node-registry";
@@ -33,7 +33,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
     useEffect(() => { if (hasImage) void loadImagePreview(resource.storageKey); }, [hasImage, resource?.storageKey]);
     const run = async (action: () => Promise<unknown>) => {
         try { await action(); } catch (error) {
-            if (!ctx.scope.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            if (!ctx.scope.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         }
     };
     const currentNode = () => {
@@ -55,7 +55,7 @@ export function ImageContent({ ctx }: CanvasNodeContentProps) {
         await ctx.commands.execute(nodeOpenPanel, { nodeId: copy.id }, { scope: ctx.scope });
     }); };
     const onToggleBatch = () => {
-        try { ctx.setExpanded(!batchExpanded); } catch (error) { if (!ctx.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        try { ctx.setExpanded(!batchExpanded); } catch (error) { if (!ctx.scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
     };
     useSyncExternalStore(subscribeImagePreviews, getImagePreviewRevision);
     const images = node.metadata?.images || [];

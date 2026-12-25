@@ -3,12 +3,12 @@ import { computeMediaSize, inferMediaScale } from "@workbench/lib/media-size";
 import { commitHostTransaction } from "@workbench/lib/canvas/host-transaction";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { nanoid } from "nanoid";
 import type { CommandContext, PluginCommand } from "@infinite-canvas/plugin-sdk";
 import { bindHostActions } from "@workbench/lib/canvas/host-actions";
 import { commands, nodeGenerate, nodeRetry, nodeStop, nodeOpenPanel, nodeSetTextContent } from "@infinite-canvas/plugin-sdk/builtin";
-import { PluginError, getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { ModelExecutionError } from "@infinite-canvas/shared/model-http";
 import { CanvasNodeType, isWebVideoTaskOwner, type CanvasNodeData, type CanvasNodeMetadata, type CanvasNodeImage, type CanvasNodeText, type CanvasWebVideoTask } from "@infinite-canvas/shared/canvas/schema/canvas";
 import { NODE_DEFAULT_SIZE } from "@infinite-canvas/shared/canvas/schema/node-specs";
@@ -50,7 +50,7 @@ const NODE_STATUS_ERROR = "error" as const;
 
 function generationErrorMessage(error: unknown) {
     console.error("[canvas] node generation", error);
-    return error instanceof ModelExecutionError ? error.message : getPluginErrorMessage(error);
+    return error instanceof ModelExecutionError ? error.message : getLocalizedPluginErrorMessage(error);
 }
 
 function applyGeneratedVideo(item: CanvasNodeData, video: UploadedFile, extra: CanvasNodeData["metadata"] = {}): CanvasNodeData {

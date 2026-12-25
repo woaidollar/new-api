@@ -7,13 +7,13 @@ import type { ImageSplitParams } from "@infinite-canvas/plugin-sdk";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { TooltipProvider } from "@infinite-canvas/plugin-sdk/ui/tooltip";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { hostActions } from "@workbench/lib/canvas/host-actions";
 import type { ImageNodeEditorProps } from "@workbench/components/canvas/use-image-node-edits";
 import { useImageEditorViewport } from "@workbench/components/canvas/use-image-editor-viewport";
 import { ImageEditorAction } from "./image-editor-action";
 import { CanvasDialog } from "@workbench/components/canvas/canvas-dialog";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 
 const defaultParams: ImageSplitParams = { rows: 2, columns: 2, horizontalLines: [0.5], verticalLines: [0.5] };
 const maxGridSize = 12;
@@ -156,7 +156,7 @@ export function CanvasNodeSplitDialog({ nodeId, scope, dataUrl, image, loadingPr
                 toast.success(canvasTranslate("已切分为 {0} 个子节点",[result.selection.nodeIds.length]), workbenchMessageOptions.success);
                 onClose();
             }
-        } catch (error) { if (!scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        } catch (error) { if (!scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
         finally { if (!scope.signal.aborted) setSubmitting(false); }
     };
 

@@ -7,10 +7,10 @@ import { Input } from "@infinite-canvas/plugin-sdk/ui/input";
 import { CanvasDialog } from "./canvas-dialog";
 import { ListEmpty } from "@workbench/components/ui/list-empty";
 import { ListPagination } from "@workbench/components/ui/list-pagination";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 
 import type { CanvasAssetInput } from "@infinite-canvas/plugin-sdk";
-import { getPluginErrorMessage, PluginError } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import { getImagePreviewRevision, loadImagePreview, subscribeImagePreviews } from "@workbench/services/image-storage";
 import { assetCoverUrl, useAssetStore, type Asset } from "@workbench/stores/use-asset-store";
@@ -58,7 +58,7 @@ export function AssetPickerModal({ open, parentSignal, onInsert, onClose }: Prop
             controller.abort();
             onClose();
         } catch (error) {
-            if (!signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_SCOPE_CLOSED"))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            if (!signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_SCOPE_CLOSED"))) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         } finally {
             if (pending.current === choice) pending.current = null;
         }

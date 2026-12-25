@@ -4,13 +4,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { ListEmpty } from "@workbench/components/ui/list-empty";
 import { MOTION_EASE, Skeleton } from "@workbench/components/ui/react-bits";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { SidePanelSearch } from "./search";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpen, ChevronRight, Eye, FileText, Plus } from "lucide-react";
 import type { PluginCanvasSideTab } from "@infinite-canvas/plugin-sdk";
 import { canvasInsertAsset } from "@infinite-canvas/plugin-sdk/builtin";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import { canvasThemes } from "@workbench/lib/canvas-theme";
 import { runPluginCallback } from "@workbench/lib/plugins/runtime";
@@ -38,7 +38,7 @@ export function CanvasPromptsTab({ ctx, view }: ComponentProps<PluginCanvasSideT
     const insertPrompt = async (item: Prompt) => {
         if (ctx.signal.aborted) return;
         try { await ctx.commands.execute(canvasInsertAsset, { asset: { kind: "text", content: item.prompt, title: item.title }, position: view.getCenter() }, { scope: ctx.scope }); }
-        catch (error) { if (!ctx.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        catch (error) { if (!ctx.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
     };
     return <div className="flex h-full flex-col">
         <div className="px-3 pb-2.5 pt-1"><SidePanelSearch placeholder={canvasTranslate("搜索提示词")} value={keyword} onChange={setKeyword} /></div>

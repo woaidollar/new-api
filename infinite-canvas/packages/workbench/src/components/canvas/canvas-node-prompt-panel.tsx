@@ -6,7 +6,7 @@ import { MOTION_POPOVER_SPRING } from "@workbench/components/ui/react-bits";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@infinite-canvas/plugin-sdk/ui/tooltip";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { CanvasDialog } from "./canvas-dialog";
 
 import { ModelPicker } from "@workbench/components/model-picker";
@@ -27,7 +27,7 @@ import { canvasApply, nodeGenerate, nodeStop } from "@infinite-canvas/plugin-sdk
 import { hostActions } from "@workbench/lib/canvas/host-actions";
 import { executeCommand } from "@workbench/lib/plugins/commands";
 import { workspaceBinding } from "@workbench/lib/plugins/registry";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { buildNodeMentionReferences } from "@workbench/lib/canvas/canvas-resource-references";
 import { applyNodeConfigPatch } from "@workbench/lib/canvas/canvas-node-factory";
 import { isStandaloneImportedImage } from "@workbench/lib/canvas/canvas-generation-helpers";
@@ -62,7 +62,7 @@ export function CanvasNodePromptPanel({ ctx, session, mode, onImageSettingsOpenC
     const canUseReferences = mentionReferences.some((reference) => reference.nodeId !== node.id && (mode === "audio" ? reference.kind === "text" : mode !== "text" || reference.kind === "text" || reference.kind === "image"));
     const [prompt, setPrompt] = useState(node.metadata?.composerContent ?? node.metadata?.prompt ?? "");
     const [expanded, setExpanded] = useState(false);
-    const report = (error: unknown) => { if (!ctx.scope.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); };
+    const report = (error: unknown) => { if (!ctx.scope.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); };
     const onConfigChange = (nodeId: string, patch: Partial<CanvasNodeData["metadata"]>) => {
         const current = ctx.getNode(nodeId);
         if (!current) return;

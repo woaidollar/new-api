@@ -3,12 +3,12 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Compon
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@infinite-canvas/plugin-sdk/ui/select";
 import { FadeContent } from "@workbench/components/ui/react-bits";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { SidePanelSearch } from "./search";
 import { Check, ChevronRight, Download, Eye, FileText, Image as ImageIcon, LayoutGrid, ListChecks, Music2, Rows3, Square, Type, Video } from "lucide-react";
 import type { PluginCanvasSideTab, ReadonlyCanvasNode } from "@infinite-canvas/plugin-sdk";
 import { nodePreviewImage } from "@infinite-canvas/plugin-sdk/builtin";
-import { getPluginErrorMessage, PluginError } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { CanvasNodeType } from "@infinite-canvas/shared/canvas/schema/canvas";
 import { cn } from "@infinite-canvas/plugin-sdk/ui/utils";
 import { canvasThemes } from "@workbench/lib/canvas-theme";
@@ -96,13 +96,13 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
     const hoverNode = (nodeId: string | null) => {
         if (ctx.signal.aborted) return;
         try { view.setHoverNode(nodeId); }
-        catch (error) { if (!ctx.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        catch (error) { if (!ctx.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
     };
     const activateNode = (node: ReadonlyCanvasNode) => {
         if (ctx.signal.aborted) return;
         if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
         focusTimerRef.current = null;
-        const focus = () => { void view.focusNode(node.id).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_SCOPE_CLOSED"))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }); };
+        const focus = () => { void view.focusNode(node.id).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_SCOPE_CLOSED"))) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }); };
         const kind = resources.get(node.id)?.kind;
         const hasPreview = kind === "image" || kind === "video";
         if (!hasPreview) { focus(); return; }
@@ -195,7 +195,7 @@ export function CanvasNodesTab({ ctx, view }: ComponentProps<PluginCanvasSideTab
                             <span className="min-w-0 flex-1 space-y-0.5"><span className="block truncate text-sm font-medium leading-snug">{nodeDisplayTitle(node)}</span><span className="block truncate text-xs leading-snug opacity-50">{nodePreviewText(node)}</span></span>
                             {node.metadata?.status && node.metadata.status !== "idle" ? <span className="size-1.5 shrink-0 rounded-full" style={{ background: STATUS_COLOR[node.metadata.status] || "transparent" }} /> : null}
                         </button>
-                        {selectMode || !isImage ? null : <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1.5"><button type="button" onClick={() => { void ctx.commands.execute(nodePreviewImage, { nodeId: node.id }, { scope: ctx.scope }).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }); }} className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label={canvasTranslate("放大预览")} title={canvasTranslate("放大预览")}><Eye className="size-3.5" /></button></div>}
+                        {selectMode || !isImage ? null : <div className="flex shrink-0 flex-col items-center gap-0.5 pr-1.5"><button type="button" onClick={() => { void ctx.commands.execute(nodePreviewImage, { nodeId: node.id }, { scope: ctx.scope }).catch((error) => { if (!ctx.signal.aborted && !(error instanceof PluginError && ["PLUGIN_INACTIVE", "PLUGIN_SCOPE_CLOSED", "PLUGIN_PROJECT_CHANGED"].includes(error.code))) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }); }} className="grid size-7 place-items-center rounded-md opacity-55 transition hover:bg-black/10 hover:opacity-100 dark:hover:bg-white/10" aria-label={canvasTranslate("放大预览")} title={canvasTranslate("放大预览")}><Eye className="size-3.5" /></button></div>}
                     </div>;
                 })}
             </div> : <div className="pt-16 text-center text-sm opacity-40">{canvasTranslate("画布暂无节点")}</div>}

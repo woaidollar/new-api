@@ -1,11 +1,11 @@
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { Music2, RefreshCw, Video } from "lucide-react";
 import type { CanvasNodeContentProps } from "@infinite-canvas/plugin-sdk";
 import { nodeRetry } from "@infinite-canvas/plugin-sdk/builtin";
 import { CanvasNodeType } from "@infinite-canvas/shared/canvas/schema/canvas";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { MediaPlayer } from "@workbench/components/media-player";
 import { readNodeResource } from "@workbench/lib/canvas/node-registry";
 
@@ -28,7 +28,7 @@ export function MediaContent({ ctx }: CanvasNodeContentProps) {
                 onClick={(event) => {
                     event.stopPropagation();
                     void ctx.commands.execute(nodeRetry, { nodeId: node.id }, { scope: ctx.scope }).catch((error) => {
-                        if (!ctx.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+                        if (!ctx.scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
                     });
                 }}
                 onMouseDown={(event) => event.stopPropagation()}

@@ -2,13 +2,13 @@ import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i1
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { CanvasDialog } from "./canvas-dialog";
 import { CanvasSegments } from "./canvas-segments";
 import { ImagePlus, LoaderCircle } from "lucide-react";
 
 import type { ImageUpscaleAlgorithm, ImageUpscaleParams } from "@infinite-canvas/plugin-sdk";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { MAX_UPSCALE_LONG_EDGE, resolveUpscaleSize } from "@workbench/lib/canvas/canvas-image-data";
 import { hostActions } from "@workbench/lib/canvas/host-actions";
 import type { ImageNodeEditorProps } from "@workbench/components/canvas/use-image-node-edits";
@@ -50,7 +50,7 @@ export function CanvasNodeUpscaleDialog({ nodeId, scope, dataUrl, image, loading
     const confirm = async () => {
         setSubmitting(true);
         try { await hostActions.nodeUpscaleImage({ nodeId, params }, scope.signal); onClose(); }
-        catch (error) { if (!scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        catch (error) { if (!scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
         finally { if (!scope.signal.aborted) setSubmitting(false); }
     };
 

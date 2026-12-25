@@ -1,3 +1,4 @@
+import { getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { PluginBoundary } from "@workbench/components/plugins/plugin-contributions";
 import { nodes } from "@infinite-canvas/plugin-sdk/builtin";
@@ -6,7 +7,7 @@ import { usePluginStore } from "@workbench/stores/use-plugin-store";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { toast } from "sonner";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { GripHorizontal, Puzzle } from "lucide-react";
 
 import { canvasThemes } from "@workbench/lib/canvas-theme";
@@ -201,7 +202,7 @@ export const CanvasNode = React.memo(function CanvasNode({
         try {
             keepRatio = Boolean(definition?.keepAspectRatio?.(data));
         } catch (error) {
-            toast.error(getPluginErrorMessage(error));
+            toast.error(getLocalizedPluginErrorMessage(error));
             return;
         }
         onResizeStart(data.id);
@@ -316,7 +317,7 @@ export const CanvasNode = React.memo(function CanvasNode({
                         try { if (definition.onDoubleClick(pluginContext)) event.stopPropagation(); }
                         catch (error) {
                             event.stopPropagation();
-                            toast.error(getPluginErrorMessage(error));
+                            toast.error(getLocalizedPluginErrorMessage(error));
                         }
                         return;
                     }

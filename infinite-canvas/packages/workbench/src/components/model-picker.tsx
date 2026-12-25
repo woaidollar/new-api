@@ -42,7 +42,7 @@ export function ModelPicker({ id, config, value, onChange, capability, className
     const visibleOptions = useMemo(() => keyword ? options.filter((model) => `${modelOptionName(model)} ${modelProviderLabel(config, model)}`.toLowerCase().includes(keyword)) : options, [config, keyword, options]);
     const current = value || "";
     const selected = current && options.includes(current) ? current : "";
-    const pickerPlaceholder = placeholder || "选择模型";
+    const pickerPlaceholder = placeholder ?? canvasTranslate("选择模型");
 
     const syncScrollGradients = useCallback(() => {
         const element = list.current;
@@ -198,9 +198,9 @@ export function ModelPicker({ id, config, value, onChange, capability, className
 }
 
 function emptyModelLabel(config: AiConfig, capability?: ModelCapability) {
-    const label = capability ? modelCapabilityLabels[capability] : "";
-    if (capability && config.models.length) return `请先在渠道里为${label}指定模型`;
-    return config.models.length ? `暂无匹配的${label}模型` : "请先到配置里添加渠道和模型";
+    const label = capability ? canvasTranslate(modelCapabilityLabels[capability]) : "";
+    if (capability && config.models.length) return canvasTranslate("请先在渠道里为{0}指定模型", [label]);
+    return config.models.length ? canvasTranslate("暂无匹配的{0}模型", [label]) : canvasTranslate("请先到配置里添加渠道和模型");
 }
 
 function modelProviderLabel(config: AiConfig, model: string) {

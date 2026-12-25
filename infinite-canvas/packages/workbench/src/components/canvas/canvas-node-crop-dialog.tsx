@@ -6,12 +6,12 @@ import { Check, LoaderCircle, X, ZoomIn, ZoomOut } from "lucide-react";
 import { toast } from "sonner";
 
 import { useImageEditorViewport } from "@workbench/components/canvas/use-image-editor-viewport";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { CanvasDialog } from "./canvas-dialog";
 import { CanvasSegments } from "./canvas-segments";
 import { ImageEditorAction } from "./image-editor-action";
 import type { ImageCropRect } from "@infinite-canvas/plugin-sdk";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { hostActions } from "@workbench/lib/canvas/host-actions";
 import type { ImageNodeEditorProps } from "@workbench/components/canvas/use-image-node-edits";
 
@@ -52,7 +52,7 @@ export function CanvasNodeCropDialog({ nodeId, scope, dataUrl, image, loadingPre
     const confirm = async () => {
         setSubmitting(true);
         try { await hostActions.nodeCropImage({ nodeId, crop }, scope.signal); onClose(); }
-        catch (error) { if (!scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        catch (error) { if (!scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
         finally { if (!scope.signal.aborted) setSubmitting(false); }
     };
 

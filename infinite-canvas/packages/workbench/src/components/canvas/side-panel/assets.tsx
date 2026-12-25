@@ -5,12 +5,12 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { ListEmpty } from "@workbench/components/ui/list-empty";
 import { FadeContent } from "@workbench/components/ui/react-bits";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { SidePanelSearch } from "./search";
 import { Folder, Image as ImageIcon, Music2, Plus, Trash2, Video } from "lucide-react";
 import type { PluginCanvasSideTab } from "@infinite-canvas/plugin-sdk";
 import { canvasInsertAsset } from "@infinite-canvas/plugin-sdk/builtin";
-import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
+
 import { assetKindLabels } from "@workbench/constant/labels";
 import { canvasThemes } from "@workbench/lib/canvas-theme";
 import { toCanvasAssetInput } from "@workbench/lib/asset-utils";
@@ -77,7 +77,7 @@ export function CanvasAssetsTab({ ctx, view }: ComponentProps<PluginCanvasSideTa
             if (added) toast.success(canvasTranslate("已添加 {0} 个资产",[added]), workbenchMessageOptions.success);
             else toast.warning(canvasTranslate("仅支持图片、视频或音频文件"), workbenchMessageOptions.warning);
         } catch (error) {
-            if (!ctx.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            if (!ctx.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         } finally {
             toast.dismiss(notice);
             if (!ctx.signal.aborted) {
@@ -89,7 +89,7 @@ export function CanvasAssetsTab({ ctx, view }: ComponentProps<PluginCanvasSideTa
     const insertAsset = async (asset: Asset) => {
         if (ctx.signal.aborted) return;
         try { await ctx.commands.execute(canvasInsertAsset, { asset: toCanvasAssetInput(asset), position: view.getCenter() }, { scope: ctx.scope }); }
-        catch (error) { if (!ctx.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+        catch (error) { if (!ctx.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
     };
 
     return <div className="flex h-full flex-col">

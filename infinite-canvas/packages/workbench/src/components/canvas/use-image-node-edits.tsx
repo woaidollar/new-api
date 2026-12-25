@@ -1,12 +1,12 @@
 import { commitHostTransaction } from "@workbench/lib/canvas/host-transaction";
 import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { nanoid } from "nanoid";
 import type { CommandContext, ImageCropRect, ImageSplitParams, ImageUpscaleParams, ReadonlyCanvasNode } from "@infinite-canvas/plugin-sdk";
 import type { ScopeBinding } from "@infinite-canvas/plugin-sdk/runtime";
 import { nodeOpenPanel } from "@infinite-canvas/plugin-sdk/builtin";
-import { getPluginErrorMessage, PluginError } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { CanvasNodeType, type CanvasNodeData } from "@infinite-canvas/shared/canvas/schema/canvas";
 import { CanvasNodeAngleDialog } from "@workbench/components/canvas/canvas-node-angle-dialog";
 import { CanvasNodeCropDialog } from "@workbench/components/canvas/canvas-node-crop-dialog";
@@ -185,7 +185,7 @@ export function useImageNodeEdits(session: CanvasSession, setDialogNodeId: Dispa
             record.image = size;
             setEditors([...records.current.values()]);
         } catch (error) {
-            if (!record.scope.signal.aborted) { console.error("[canvas] image editor preview", record.nodeId, error); toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); }
+            if (!record.scope.signal.aborted) { console.error("[canvas] image editor preview", record.nodeId, error); toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); }
         } finally {
             record.loadingPreview = false;
             if (records.current.get(record.tool) === record) setEditors([...records.current.values()]);

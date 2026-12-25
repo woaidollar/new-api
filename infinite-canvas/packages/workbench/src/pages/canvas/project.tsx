@@ -1,7 +1,7 @@
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { models } from "@workbench/services/api/models/runtime";
 import { PluginPanels } from "@workbench/components/plugins/plugin-contributions";
-import { getPluginErrorMessage, PluginError } from "@infinite-canvas/shared/plugins";
+import { PluginError } from "@infinite-canvas/shared/plugins";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type SetStateAction } from "react";
 import type { DragEvent as ReactDragEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -16,7 +16,7 @@ import { Button } from "@infinite-canvas/plugin-sdk/ui/button";
 import { Dialog } from "radix-ui";
 import { CanvasDialog } from "@workbench/components/canvas/canvas-dialog";
 import { toast } from "sonner";
-import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
+import { workbenchMessageOptions, getLocalizedPluginErrorMessage } from "@workbench/components/ui/sonner";
 import { ActiveConnectionPath, ConnectionPath } from "@workbench/components/canvas/canvas-connections";
 import { CanvasNodeContextMenu } from "@workbench/components/canvas/canvas-context-menu";
 import { CanvasNodeHoverToolbar, CanvasNodeInfoModal } from "@workbench/components/canvas/canvas-node-hover-toolbar";
@@ -136,7 +136,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
     const commandOptions = useMemo(() => ({ session, scope: Object.freeze({ ...workspaceBinding, kind: "project" as const, projectId: session.projectId, signal: session.signal }), source: { kind: "ui" as const } }), [session]);
     const commitCanvas = useCallback((ops: CanvasDocumentOp[], nodeIds?: string[]) => {
         const pending = executeCommand(canvasApply, { ops, ...(nodeIds ? { selection: { nodeIds, connectionId: null } } : {}) }, commandOptions);
-        void pending.catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+        void pending.catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
         return pending;
     }, [commandOptions, session]);
 
@@ -174,7 +174,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
         void commitCanvas([{ type: "replace_graph", graph: { nodes: typeof value === "function" ? value(document.nodes) : value, connections: document.connections } }]);
     }, [commitCanvas, session]);
     const setViewport = useCallback((value: SetStateAction<ViewportTransform>) => {
-        void executeCommand(canvasViewport, typeof value === "function" ? value(session.getSnapshot().viewport) : value, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+        void executeCommand(canvasViewport, typeof value === "function" ? value(session.getSnapshot().viewport) : value, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
     }, [commandOptions, session]);
     const [size, setSize] = useState({ width: 1200, height: 720 });
     const selectedNodeIds = useMemo(() => new Set(snapshot.selection.nodeIds), [snapshot.selection.nodeIds]);
@@ -182,11 +182,11 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
     const setSelectedNodeIds = useCallback((value: SetStateAction<Set<string>>) => {
         const selection = session.getSnapshot().selection;
         const ids = typeof value === "function" ? value(new Set(selection.nodeIds)) : value;
-        void executeCommand(canvasSelect, { ...selection, nodeIds: [...ids] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+        void executeCommand(canvasSelect, { ...selection, nodeIds: [...ids] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
     }, [commandOptions, session]);
     const setSelectedConnectionId = useCallback((value: SetStateAction<string | null>) => {
         const selection = session.getSnapshot().selection;
-        void executeCommand(canvasSelect, { ...selection, connectionId: typeof value === "function" ? value(selection.connectionId) : value }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+        void executeCommand(canvasSelect, { ...selection, connectionId: typeof value === "function" ? value(selection.connectionId) : value }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
     }, [commandOptions, session]);
     const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
     const [connectingParams, setConnectingParams] = useState<ConnectionHandle | null>(null);
@@ -605,7 +605,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
         try {
             await hostActions.canvasCopyToClipboard({ nodeIds });
         } catch (error) {
-            if (!session.signal.aborted && !(error instanceof PluginError && error.code === "PLUGIN_SCOPE_CLOSED")) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            if (!session.signal.aborted && !(error instanceof PluginError && error.code === "PLUGIN_SCOPE_CLOSED")) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         }
     }, [commandOptions, session]);
 
@@ -629,23 +629,23 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
         } catch (error) {
             if (session.signal.aborted) return;
             console.error("[canvas] clipboard paste", error);
-            void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         }
     }, [commandOptions, getCanvasCenter, session]);
 
     const focusNode = useCallback((nodeId: string) => {
         void executeCommand(canvasFocusNode, { nodeId }, commandOptions).catch((error) => {
-            if (!session.signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_NOT_FOUND"))) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+            if (!session.signal.aborted && !(error instanceof PluginError && (error.code === "PLUGIN_INACTIVE" || error.code === "PLUGIN_NOT_FOUND"))) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
         });
     }, [commandOptions, session]);
 
     const undoCanvas = useCallback(() => {
-        void executeCommand(canvasUndo, undefined, commandOptions).catch((error) => toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error));
+        void executeCommand(canvasUndo, undefined, commandOptions).catch((error) => toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error));
         setContextMenu(null);
     }, [commandOptions]);
 
     const redoCanvas = useCallback(() => {
-        void executeCommand(canvasRedo, undefined, commandOptions).catch((error) => toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error));
+        void executeCommand(canvasRedo, undefined, commandOptions).catch((error) => toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error));
         setContextMenu(null);
     }, [commandOptions]);
 
@@ -969,13 +969,13 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
                 if (event.shiftKey) {
                     if (canUngroupSelectedNodes(selectedNodeIdsRef.current, nodesRef.current)) {
                         event.preventDefault();
-                        void executeCommand(canvasUngroupNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+                        void executeCommand(canvasUngroupNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
                     }
                     return;
                 }
                 if (canGroupSelectedNodes(selectedNodeIdsRef.current, nodesRef.current)) {
                     event.preventDefault();
-                    void executeCommand(canvasGroupNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+                    void executeCommand(canvasGroupNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
                 }
                 return;
             }
@@ -994,9 +994,9 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
 
             if (event.key === "Delete" || event.key === "Backspace") {
                 if (selectedNodeIdsRef.current.size) {
-                    void executeCommand(canvasDeleteNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+                    void executeCommand(canvasDeleteNodes, { nodeIds: [...selectedNodeIdsRef.current] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
                 } else if (selectedConnectionId) {
-                    void executeCommand(canvasApply, { ops: [{ type: "delete_connections", ids: [selectedConnectionId] }] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error); });
+                    void executeCommand(canvasApply, { ops: [{ type: "delete_connections", ids: [selectedConnectionId] }] }, commandOptions).catch((error) => { if (!session.signal.aborted) void toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error); });
                 }
             }
 
@@ -1074,7 +1074,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
             void executeCommand(canvasImportMedia, { files, position }, commandOptions).then((snapshot) => {
                 if (!commandOptions.scope.signal.aborted) registerChangedCanvasAssets(before, snapshot.nodes);
             }).catch((error) => {
-                if (!commandOptions.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+                if (!commandOptions.scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
             });
         },
         [commandOptions, screenToCanvas, session],
@@ -1288,7 +1288,7 @@ function InfiniteCanvasPage({ project, session }: { project: CanvasProject; sess
                         <Button type="button" variant="destructive" size="sm" disabled={clearConfirmation?.pending} aria-busy={clearConfirmation?.pending} onClick={() => {
                             if (!clearConfirmation) return;
                             void clearConfirmation.confirm().catch(error => {
-                                if (!clearConfirmation.scope.signal.aborted) toast.error(getPluginErrorMessage(error), workbenchMessageOptions.error);
+                                if (!clearConfirmation.scope.signal.aborted) toast.error(getLocalizedPluginErrorMessage(error), workbenchMessageOptions.error);
                             });
                         }}>{clearConfirmation?.pending && <LoaderCircle className="size-4 animate-spin" />}{canvasTranslate("清空")}</Button>
                     </footer>

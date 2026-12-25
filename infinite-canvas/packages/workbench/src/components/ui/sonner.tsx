@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Check, CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, X } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
+import { getPluginErrorMessage } from "@infinite-canvas/shared/plugins";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 
 export const workbenchMessageOptions = {
@@ -11,6 +12,10 @@ export const workbenchMessageOptions = {
     error: { className: "workbench-message", icon: <X size={11} strokeWidth={2.5} aria-hidden /> },
     warning: { className: "workbench-message", icon: <span aria-hidden>!</span> },
 };
+
+export function getLocalizedPluginErrorMessage(error: unknown) {
+    return canvasTranslate(getPluginErrorMessage(error));
+}
 
 export function Toaster({ ...props }: ToasterProps) {
     useCanvasLocale();
@@ -36,6 +41,7 @@ export function Toaster({ ...props }: ToasterProps) {
                 "--normal-text": "var(--popover-foreground)",
                 "--normal-border": "var(--border)",
                 "--border-radius": "var(--radius)",
+                "--width": "100vw",
             } as CSSProperties}
             toastOptions={{ classNames: { toast: "cn-toast" } }}
             {...props}
