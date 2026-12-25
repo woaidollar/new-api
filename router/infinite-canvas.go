@@ -50,25 +50,30 @@ func serveInfiniteCanvas(build fs.FS) gin.HandlerFunc {
 			return
 		}
 		if file, err := root.Open(name); err == nil {
-			defer file.Close()
 			info, err := file.Stat()
-			if err != nil || info.IsDir() {
+			if err != nil {
+				file.Close()
 				c.Status(http.StatusNotFound)
 				return
 			}
-			var content io.ReadSeeker
-			if seeker, ok := file.(io.ReadSeeker); ok {
-				content = seeker
+			if info.IsDir() {
+				file.Close()
 			} else {
-				data, err := io.ReadAll(file)
-				if err != nil {
-					c.Status(http.StatusInternalServerError)
-					return
+				defer file.Close()
+				var content io.ReadSeeker
+				if seeker, ok := file.(io.ReadSeeker); ok {
+					content = seeker
+				} else {
+					data, err := io.ReadAll(file)
+					if err != nil {
+						c.Status(http.StatusInternalServerError)
+						return
+					}
+					content = bytes.NewReader(data)
 				}
-				content = bytes.NewReader(data)
+				http.ServeContent(c.Writer, c.Request, name, time.Time{}, content)
+				return
 			}
-			http.ServeContent(c.Writer, c.Request, name, time.Time{}, content)
-			return
 		}
 		if path.Ext(name) != "" {
 			c.Status(http.StatusNotFound)
