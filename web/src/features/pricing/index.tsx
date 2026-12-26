@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Check, LayoutGrid, List } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -31,7 +31,6 @@ import { useGroupLabel } from '@/hooks/use-group-label'
 import { getLobeIcon } from '@/lib/lobe-icon'
 import { resolveLocalizedDescription } from '@/lib/localized-description'
 
-import { ModelDetailsDialog } from './components'
 import { MarketplacePricingCard } from './components/marketplace-pricing-card'
 import {
   MarketplaceBillingPeriodSwitch,
@@ -50,6 +49,12 @@ import {
   type MarketplaceContextTier,
 } from './lib/marketplace-prices'
 import { getGroupsForModels } from './lib/model-category'
+
+const ModelDetailsDialog = lazy(() =>
+  import('./components/model-details').then(({ ModelDetailsDialog }) => ({
+    default: ModelDetailsDialog,
+  }))
+)
 
 const VENDOR_ORDER = [
   'anthropic',
@@ -430,27 +435,29 @@ export function Pricing() {
           </main>
 
           {selectedModel && (
-            <ModelDetailsDialog
-              open
-              onOpenChange={(open) => {
-                if (!open) setSelectedModelName(null)
-              }}
-              model={selectedModel}
-              groupRatio={pricing.groupRatio}
-              usableGroup={pricing.usableGroup}
-              endpointMap={
-                pricing.endpointMap as Record<
-                  string,
-                  { path?: string; method?: string }
-                >
-              }
-              autoGroups={pricing.autoGroups}
-              priceRate={pricing.priceRate}
-              usdExchangeRate={pricing.usdExchangeRate}
-              currencyCodeOverride={getMarketplaceCurrencyLabel()}
-              tokenUnit='M'
-              showRechargePrice
-            />
+            <Suspense fallback={null}>
+              <ModelDetailsDialog
+                open
+                onOpenChange={(open) => {
+                  if (!open) setSelectedModelName(null)
+                }}
+                model={selectedModel}
+                groupRatio={pricing.groupRatio}
+                usableGroup={pricing.usableGroup}
+                endpointMap={
+                  pricing.endpointMap as Record<
+                    string,
+                    { path?: string; method?: string }
+                  >
+                }
+                autoGroups={pricing.autoGroups}
+                priceRate={pricing.priceRate}
+                usdExchangeRate={pricing.usdExchangeRate}
+                currencyCodeOverride={getMarketplaceCurrencyLabel()}
+                tokenUnit='M'
+                showRechargePrice
+              />
+            </Suspense>
           )}
         </PageTransition>
       </div>
