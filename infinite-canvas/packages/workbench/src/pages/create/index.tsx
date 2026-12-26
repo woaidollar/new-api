@@ -476,21 +476,23 @@ export default function CreatePage() {
 
     return (
         <main className="flex h-full min-w-0 overflow-hidden bg-background text-foreground">
-            <section className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]">
+            <section className={`relative flex min-h-0 min-w-0 flex-1 flex-col ${blank ? "overflow-y-auto overscroll-contain" : "overflow-hidden"} bg-background bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(rgba(245,245,244,.16)_1px,transparent_1px)]`}>
                 <Button type="button" variant="outline" size="sm" className="absolute left-4 top-4 z-10" onClick={() => setHistoryOpen(true)}>
                     <History data-icon="inline-start" />{canvasTranslate("创作记录")}
                 </Button>
-                {blank ? <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-6 pb-10">
-                    <h2 className="text-balance text-center text-3xl font-semibold tracking-tight sm:text-[38px]">{canvasTranslate(greeting())}{canvasTranslate("，今天想要创作什么？")}</h2>
-                    <div className="mt-6 flex w-full max-w-[900px] flex-wrap items-center justify-center gap-2">
-                        {PRESET_PROMPTS.map((preset) => (
-                            <button key={preset} type="button" title={canvasTranslate("点击填入输入框")} aria-label={`${canvasTranslate("填入提示词")}：${canvasTranslate(preset)}`} onClick={() => setPrompt(canvasTranslate(preset))}
-                                className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground shadow-sm transition-colors hover:border-foreground/20 hover:text-foreground">
-                                {canvasTranslate(preset)}
-                            </button>
-                        ))}
+                {blank ? <div className="relative flex min-h-full flex-1 flex-col items-center px-6 pt-20 pb-10">
+                    <div className="my-auto flex w-full shrink-0 flex-col items-center">
+                        <h2 className="shrink-0 text-balance text-center text-3xl font-semibold tracking-tight sm:text-[38px]">{canvasTranslate(greeting())}{canvasTranslate("，今天想要创作什么？")}</h2>
+                        <div className="mt-6 flex w-full max-w-[900px] shrink-0 flex-wrap items-center justify-center gap-2">
+                            {PRESET_PROMPTS.map((preset) => (
+                                <button key={preset} type="button" title={canvasTranslate("点击填入输入框")} aria-label={`${canvasTranslate("填入提示词")}：${canvasTranslate(preset)}`} onClick={() => setPrompt(canvasTranslate(preset))}
+                                    className="rounded-full border border-border/70 bg-card px-4 py-2 text-sm text-muted-foreground shadow-sm transition-colors hover:border-foreground/20 hover:text-foreground">
+                                    {canvasTranslate(preset)}
+                                </button>
+                            ))}
+                        </div>
+                        <div className="mt-8 w-full max-w-[1000px] shrink-0"><CreateComposer {...composerProps} inline /></div>
                     </div>
-                    <div className="mt-8 w-full max-w-[1000px]"><CreateComposer {...composerProps} inline /></div>
                 </div> : <>
                     <div ref={feed} className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-6 pb-72 pt-16 lg:px-10">
                         <div className="mx-auto w-full max-w-[1000px]">
