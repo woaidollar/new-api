@@ -2,6 +2,8 @@
 
 默认 Dockerfile 会构建 NewAPI 和 Infinite Canvas 纯 Web 版，并将画布静态资源嵌入 NewAPI 服务。源码位于 `infinite-canvas/`。
 
+正式服务器可按 [GHCR 部署说明](deploy/GHCR_DEPLOY.md)拉取 GitHub 已构建的镜像，省去服务器上的编译。以下命令适用于本地构建。
+
 ## 一键构建
 
 在 NewAPI 仓库根目录执行

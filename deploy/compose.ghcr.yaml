@@ -1,0 +1,6 @@
+# Merge this with the server's existing compose.yaml. Keep its database,
+# environment, volumes, ports, and service names in the original file.
+services:
+  new-api:
+    build: !reset null
+    image: ghcr.io/woaidollar/new-api:${NEW_API_IMAGE_TAG:-latest}
