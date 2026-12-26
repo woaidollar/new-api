@@ -112,7 +112,7 @@ it('loads the new navigation translations and switches between Chinese and Engli
   const resources = { zh, en, 'zh-TW': zhTW, fr, ja, ru, vi }
   const keys = [
     'Access & API Calls',
-    'Online Workspace',
+    'Creative Workspace',
     'Infinite Canvas',
     'Status & Monitoring',
     'Account & Funds',
@@ -123,7 +123,7 @@ it('loads the new navigation translations and switches between Chinese and Engli
   await i18n.init({ resources, lng: 'zh', fallbackLng: false })
   expect(keys.map((key) => i18n.t(key))).toEqual([
     '接入与调用',
-    '在线工作区',
+    '创作工作区',
     '无限画布',
     '状态与监控',
     '账户与资金',

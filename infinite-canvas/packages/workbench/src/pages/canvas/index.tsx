@@ -125,7 +125,7 @@ export default function CanvasPage() {
                     </header>
                 </FadeContent>
 
-                <div className={embedded ? "px-4 pt-3 pb-4" : "contents"}>
+                <div className={embedded ? "flex flex-1 flex-col px-4 pt-3 pb-4" : "contents"}>
                 {!hydrated ? (
                     <section role="status" aria-label={canvasTranslate("正在加载画布")} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {Array.from({ length: 6 }, (_, index) => (
@@ -161,6 +161,12 @@ export default function CanvasPage() {
                         </Button>
                     </section>
                 )}
+                {hydrated && projects.length === 0 ? (
+                    <footer className={`text-center text-xs leading-6 text-muted-foreground ${embedded ? "mt-auto pt-5" : "mt-10 border-t border-border/70 pt-5"}`}>
+                        <p className="font-medium">{canvasTranslate("隐私与数据保存")}</p>
+                        <p className="mx-auto mt-1 w-full max-w-[1000px]">{canvasTranslate("创作数据仅保存在当前浏览器的 IndexedDB 本地数据库。清除当前浏览器缓存，将导致数据永久丢失。请定期下载备份。")}</p>
+                    </footer>
+                ) : null}
                 </div>
             </div>
 

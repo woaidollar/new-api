@@ -22,6 +22,7 @@ import { CopyButton } from '@/components/copy-button'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+import { getMarketplaceCurrencyLabel } from '../lib/marketplace-currency'
 import {
   formatContextLength,
   getMarketplacePricingRows,
@@ -292,6 +293,7 @@ export function MarketplacePricingTable(props: MarketplacePricingTableProps) {
                     <td colSpan={Math.max(1, priceColumns.length)}>
                       <ModelPriceCell
                         model={model}
+                        currencyCodeOverride={getMarketplaceCurrencyLabel()}
                         options={{
                           selectedGroup: props.selectedGroup,
                           priceRate: props.priceRate,

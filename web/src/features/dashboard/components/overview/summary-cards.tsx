@@ -115,7 +115,9 @@ export function SummaryCards() {
       <div className='col-span-full grid min-w-0 gap-1.5 @max-[14rem]/wallet:contents @[14rem]/wallet:gap-2 @[23rem]/wallet:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @[23rem]/wallet:items-center'>
         <div className='flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 @[23rem]/wallet:flex-col @[23rem]/wallet:gap-1'>
           <span className='text-muted-foreground text-xs @max-[14rem]/wallet:sr-only'>
-            {t('Available Balance')}
+            {t('Remaining CNY balance', {
+              defaultValue: t('Available Balance'),
+            })}
           </span>
           <span className='text-base leading-tight font-semibold tracking-tight wrap-anywhere text-blue-600 tabular-nums @[14rem]/wallet:text-2xl @[28rem]/wallet:text-3xl dark:text-blue-400'>
             {formatQuota(remainQuota)}

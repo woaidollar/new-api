@@ -228,7 +228,9 @@ export function RechargeFormCard({
               <WalletCards className='text-muted-foreground size-4' />
               <div>
                 <div className='text-muted-foreground text-xs'>
-                  {t('Current Balance')}
+                  {t('Remaining CNY balance', {
+                    defaultValue: t('Current Balance'),
+                  })}
                 </div>
                 <div className='font-mono text-base leading-tight font-semibold tabular-nums'>
                   {formatQuota(availableBalance)}

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-export type DailyUsdCnyRate = {
+export type DailyUsdCnhRate = {
   date: string
   rate: number
 }
@@ -28,9 +28,9 @@ type FrankfurterRate = {
   rate?: unknown
 }
 
-export function parseDailyUsdCnyRate(payload: unknown): DailyUsdCnyRate {
+export function parseDailyUsdCnhRate(payload: unknown): DailyUsdCnhRate {
   if (!Array.isArray(payload)) {
-    throw new Error('Invalid USD/CNY rate response')
+    throw new Error('Invalid USD/CNH rate response')
   }
 
   const record = payload.find(
@@ -38,7 +38,7 @@ export function parseDailyUsdCnyRate(payload: unknown): DailyUsdCnyRate {
       typeof entry === 'object' &&
       entry !== null &&
       (entry as FrankfurterRate).base === 'USD' &&
-      (entry as FrankfurterRate).quote === 'CNY'
+      (entry as FrankfurterRate).quote === 'CNH'
   )
   const rate = record?.rate
   const date = record?.date
@@ -50,21 +50,21 @@ export function parseDailyUsdCnyRate(payload: unknown): DailyUsdCnyRate {
     typeof date !== 'string' ||
     !/^\d{4}-\d{2}-\d{2}$/.test(date)
   ) {
-    throw new Error('Invalid USD/CNY rate response')
+    throw new Error('Invalid USD/CNH rate response')
   }
 
   return { date, rate }
 }
 
-export async function fetchDailyUsdCnyRate(): Promise<DailyUsdCnyRate> {
+export async function fetchDailyUsdCnhRate(): Promise<DailyUsdCnhRate> {
   const response = await fetch(
-    'https://api.frankfurter.dev/v2/rates?base=USD&quotes=CNY',
+    'https://api.frankfurter.dev/v2/rates?base=USD&quotes=CNH',
     { headers: { Accept: 'application/json' } }
   )
 
   if (!response.ok) {
-    throw new Error(`USD/CNY rate request failed: ${response.status}`)
+    throw new Error(`USD/CNH rate request failed: ${response.status}`)
   }
 
-  return parseDailyUsdCnyRate(await response.json())
+  return parseDailyUsdCnhRate(await response.json())
 }

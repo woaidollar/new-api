@@ -291,7 +291,7 @@ it('groups access links first and moves security and wallet under their new head
   expect(
     within(group).getByRole('link', { name: 'Usage Logs' })
   ).toHaveAttribute('href', '/usage-logs/common')
-  const workspace = screen.getByRole('button', { name: 'Online Workspace' })
+  const workspace = screen.getByRole('button', { name: 'Creative Workspace' })
   expect(
     access.compareDocumentPosition(workspace) & Node.DOCUMENT_POSITION_FOLLOWING
   ).toBeTruthy()

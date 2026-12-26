@@ -1100,7 +1100,8 @@ function ProviderGroupPricingSection(
   // Price formatters read the active currency directly from the store.
   useSystemConfigStore((state) => state.config.currency)
   const currency = getCurrencyLabel()
-  const currencyLabel = currency === 'CNY' ? t('CNY') : currency
+  const currencyLabel =
+    props.currencyCodeOverride ?? (currency === 'CNY' ? t('CNY') : currency)
   const unitOptions = {
     currency: currencyLabel === 'Tokens' ? 'USD' : currencyLabel,
     unit: tokenUnitLabel,
@@ -1432,6 +1433,7 @@ export interface ModelDetailsContentProps {
   autoGroups: string[]
   priceRate: number
   usdExchangeRate: number
+  currencyCodeOverride?: string
   tokenUnit: TokenUnit
   showRechargePrice?: boolean
 }

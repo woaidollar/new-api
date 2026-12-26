@@ -1,6 +1,14 @@
 // Built-in interface messages. User-authored content is stored unchanged.
 // Use en-US spelling and plain international English. Prefer direct instructions and avoid idioms.
 export const canvasMessages: Record<string, readonly [string, string]> = {
+  "创作数据仅保存在当前浏览器的 IndexedDB 本地数据库。清除当前浏览器缓存，将导致数据永久丢失。请定期下载备份。": [
+    "Your creative data is stored only in this browser's local IndexedDB database. Clearing this browser's cache will permanently erase it. Download backups regularly.",
+    "創作資料僅儲存在目前瀏覽器的 IndexedDB 本機資料庫。清除目前瀏覽器快取將導致資料永久遺失。請定期下載備份。"
+  ],
+  "隐私与数据保存": [
+    "Privacy and data storage",
+    "隱私與資料儲存"
+  ],
   " · 共 {0} 条": [
     " · {0} total",
     " · 共 {0} 筆"

@@ -150,7 +150,10 @@ test('switches views without resetting the vendor or pricing group', async () =>
   expect(
     screen.getByRole('article', { name: 'other-text-model' })
   ).toBeVisible()
-  expect(screen.getByText('Priority description')).toBeVisible()
+  expect(screen.getByRole('button', { name: /priority/ })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  )
   await user.click(screen.getByRole('button', { name: /Vendor B/ }))
   expect(screen.getByRole('article', { name: 'image-model' })).toBeVisible()
   expect(
@@ -196,7 +199,9 @@ test('shows selected vendor groups with group prices and no price mode switch', 
   expect(
     screen.queryByRole('group', { name: 'Price display' })
   ).not.toBeInTheDocument()
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Table view' }))
+  await userEvent
+    .setup()
+    .click(screen.getByRole('button', { name: 'Table view' }))
   expect(within(screen.getByRole('table')).getByText('Model ID')).toBeVisible()
   expect(
     within(screen.getByRole('table')).getAllByText(/Official price/).length
@@ -228,31 +233,28 @@ test('shows the context selector only for GPT context tiers and switches one-row
   expect(within(table).getByText('Official price $1.92')).toBeVisible()
 })
 
-test('the view control wraps as a unit with a dashed divider and only the table scrolls horizontally', async () => {
+test('group descriptions stay in their cards while controls wrap and the table scrolls horizontally', async () => {
   await mount()
-  await userEvent.setup().click(screen.getByRole('button', { name: 'Table view' }))
+  await userEvent
+    .setup()
+    .click(screen.getByRole('button', { name: 'Table view' }))
   const style = document.createElement('style')
   style.textContent = readFileSync('src/styles/pricing-catalog.css', 'utf8')
   document.head.append(style)
   try {
     const view = screen.getByRole('group', { name: 'View mode' })
-    const toolbar = view.closest('.plaza-group-description')
     const controls = view.closest('.plaza-view-controls')
-    const description = screen
-      .getByText('Default description')
-      .closest('.plaza-group-description-copy')
     const scroller = screen.getByRole('table').closest('.plaza-table-scroll')
-    if (!toolbar || !controls || !description || !scroller) {
+    if (!controls || !scroller) {
       throw new Error('Missing pricing layout')
     }
-    expect(getComputedStyle(toolbar).flexWrap).toBe('wrap')
-    expect(getComputedStyle(toolbar).overflow).toBe('clip')
-    expect(getComputedStyle(description).flexBasis).toBe('max-content')
-    expect(getComputedStyle(controls).flexShrink).toBe('0')
+    const groups = within(screen.getByLabelText('Groups'))
+    const selected = groups.getByRole('button', { pressed: true })
+    const priority = groups.getByRole('button', { name: /priority/ })
+    expect(within(selected).getByText('Default description')).toBeVisible()
+    expect(within(priority).getByText('Priority description')).toBeVisible()
+    expect(getComputedStyle(controls).flexWrap).toBe('wrap')
     expect(getComputedStyle(scroller).overflowX).toBe('auto')
-    expect(style.textContent).toMatch(
-      /\.plaza-group-description-copy \+ \.plaza-view-controls::before\s*\{[^}]*border-top: 1px dashed/
-    )
   } finally {
     style.remove()
   }

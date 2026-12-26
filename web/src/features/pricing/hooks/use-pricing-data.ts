@@ -23,15 +23,15 @@ import { useStatus } from '@/hooks/use-status'
 import { requireServerSuccess } from '@/lib/server-error-message'
 
 import { getPricing } from '../api'
-import { fetchDailyUsdCnyRate } from '../lib/daily-exchange-rate'
+import { fetchDailyUsdCnhRate } from '../lib/daily-exchange-rate'
 
 const DAILY_RATE_REFRESH_INTERVAL = 24 * 60 * 60 * 1000
 
 export function usePricingData(enabled = true, includeDailyRate = true) {
   const { status } = useStatus()
-  const { data: dailyUsdCnyRate } = useQuery({
-    queryKey: ['pricing', 'daily-usd-cny-rate'],
-    queryFn: fetchDailyUsdCnyRate,
+  const { data: dailyUsdCnhRate } = useQuery({
+    queryKey: ['pricing', 'daily-usd-cnh-rate'],
+    queryFn: fetchDailyUsdCnhRate,
     staleTime: DAILY_RATE_REFRESH_INTERVAL,
     gcTime: 7 * DAILY_RATE_REFRESH_INTERVAL,
     refetchInterval: DAILY_RATE_REFRESH_INTERVAL,
@@ -55,7 +55,7 @@ export function usePricingData(enabled = true, includeDailyRate = true) {
     () => Math.max((status?.usd_exchange_rate as number) ?? priceRate, 0.001),
     [status?.usd_exchange_rate, priceRate]
   )
-  const benchmarkUsdExchangeRate = dailyUsdCnyRate?.rate ?? usdExchangeRate
+  const benchmarkUsdExchangeRate = dailyUsdCnhRate?.rate ?? usdExchangeRate
 
   const models = useMemo(() => {
     if (!data?.data || !data?.vendors) return []
@@ -102,6 +102,6 @@ export function usePricingData(enabled = true, includeDailyRate = true) {
     priceRate,
     usdExchangeRate,
     benchmarkUsdExchangeRate,
-    benchmarkUsdExchangeRateDate: dailyUsdCnyRate?.date,
+    benchmarkUsdExchangeRateDate: dailyUsdCnhRate?.date,
   }
 }

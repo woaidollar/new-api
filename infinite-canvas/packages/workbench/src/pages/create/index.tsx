@@ -42,8 +42,6 @@ const PRESET_PROMPTS = [
     "设计一张极简风格的音乐节海报，大面积留白",
     "生成一个 10 秒的产品展示短片，镜头缓慢推进",
     "写一段温暖自然的中文旁白，介绍一杯手冲咖啡",
-    "为我的咖啡品牌设计一套视觉方案，先出 4 张方向图",
-    "规划一个三幕短片的故事大纲和分镜清单",
 ];
 
 export default function CreatePage() {
@@ -493,6 +491,10 @@ export default function CreatePage() {
                         </div>
                         <div className="mt-8 w-full max-w-[1000px] shrink-0"><CreateComposer {...composerProps} inline /></div>
                     </div>
+                    <footer className="mx-auto mt-auto w-full max-w-[1000px] px-4 pt-10 text-center text-xs leading-6 text-muted-foreground">
+                        <p className="font-medium">{canvasTranslate("隐私与数据保存")}</p>
+                        <p className="mt-1">{canvasTranslate("创作数据仅保存在当前浏览器的 IndexedDB 本地数据库。清除当前浏览器缓存，将导致数据永久丢失。请定期下载备份。")}</p>
+                    </footer>
                 </div> : <>
                     <div ref={feed} className="thin-scrollbar min-h-0 flex-1 overflow-y-auto px-6 pb-72 pt-16 lg:px-10">
                         <div className="mx-auto w-full max-w-[1000px]">

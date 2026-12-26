@@ -18,7 +18,7 @@ For commercial licensing, please contact support@quantumnous.com
 */
 import { describe, expect, it } from 'vitest'
 
-import { parseDailyUsdCnyRate } from '../lib/daily-exchange-rate'
+import { parseDailyUsdCnhRate } from '../lib/daily-exchange-rate'
 import {
   getMarketplaceDiscountInZhe,
   getMarketplaceContextLengthThresholds,
@@ -163,16 +163,16 @@ describe('model plaza price calculations', () => {
     )
   })
 
-  it('parses the dated USD/CNY reference rate and rejects invalid values', () => {
+  it('parses the dated USD/CNH reference rate and rejects invalid values', () => {
     expect(
-      parseDailyUsdCnyRate([
-        { base: 'USD', quote: 'CNY', date: '2026-12-09', rate: 6.6744 },
+      parseDailyUsdCnhRate([
+        { base: 'USD', quote: 'CNH', date: '2026-12-09', rate: 6.6744 },
       ])
     ).toEqual({ date: '2026-12-09', rate: 6.6744 })
     expect(() =>
-      parseDailyUsdCnyRate([
-        { base: 'USD', quote: 'CNY', date: '2026-12-09', rate: Number.NaN },
+      parseDailyUsdCnhRate([
+        { base: 'USD', quote: 'CNH', date: '2026-12-09', rate: Number.NaN },
       ])
-    ).toThrow('Invalid USD/CNY rate response')
+    ).toThrow('Invalid USD/CNH rate response')
   })
 })

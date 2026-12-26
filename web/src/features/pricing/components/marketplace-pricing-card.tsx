@@ -36,12 +36,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { toIntlLocale } from '@/i18n/languages'
-import { getCurrencyLabel } from '@/lib/currency'
 import { formatNumber } from '@/lib/format'
 import { getLobeIcon } from '@/lib/lobe-icon'
 
 import { useBillingTime } from '../hooks/use-billing-time'
 import { formatBillingCondition } from '../lib/billing-expression/condition-display'
+import { getMarketplaceCurrencyLabel } from '../lib/marketplace-currency'
 import {
   getMarketplacePricingRows,
   tierPeriodLabel,
@@ -155,7 +155,7 @@ function CardPrices({ prices }: { prices: MarketplacePricingRow['prices'] }) {
   let unit = t('1M tokens')
   if (prices.requestPrice) unit = t('request')
   if (prices.imagePrice) unit = t('image')
-  const currency = getCurrencyLabel()
+  const currency = getMarketplaceCurrencyLabel()
   return (
     <>
       <dl className='plaza-card-prices'>
@@ -281,6 +281,7 @@ export function MarketplacePricingCard(props: MarketplacePricingCardProps) {
       ) : (
         <ModelPriceCell
           model={model}
+          currencyCodeOverride={getMarketplaceCurrencyLabel()}
           options={{
             selectedGroup: props.selectedGroup,
             priceRate: props.priceRate,

@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Info, LayoutGrid, List } from 'lucide-react'
+import { Check, LayoutGrid, List } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -39,6 +39,7 @@ import {
   type MarketplaceBillingPeriod,
 } from './components/marketplace-pricing-table'
 import { usePricingData } from './hooks/use-pricing-data'
+import { getMarketplaceCurrencyLabel } from './lib/marketplace-currency'
 import {
   formatContextLength,
   getMarketplaceContextLengthThresholds,
@@ -91,6 +92,7 @@ export function Pricing() {
   )
   const activeVendor =
     vendors.find((vendor) => vendor.name === selectedVendor) ?? vendors[0]
+  const vendorMark = activeVendor?.icon?.split('.')[0]
   const vendorModels = useMemo(
     () =>
       pricing.models.filter((model) => model.vendor_id === activeVendor?.id),
@@ -112,12 +114,6 @@ export function Pricing() {
       pricing.groupRatio[activeGroup] ??
       1)
     : 1
-  const groupDescription = activeGroup
-    ? resolveLocalizedDescription(
-        pricing.usableGroup[activeGroup]?.desc,
-        i18n.resolvedLanguage || i18n.language
-      )
-    : ''
   const contextTierModels = (viewMode === 'table' ? groupModels : [])
     .filter(supportsMarketplaceContextTierSwitch)
     .map((model) => ({
@@ -188,7 +184,7 @@ export function Pricing() {
                       <p className='plaza-rules-inline'>
                         {pricing.benchmarkUsdExchangeRateDate
                           ? t(
-                              'Daily USD/CNY reference rate · {{date}} · 1 USD = CNY {{rate}}',
+                              'Daily USD/CNH reference rate · {{date}} · 1 USD = CNH {{rate}}',
                               {
                                 date: pricing.benchmarkUsdExchangeRateDate,
                                 rate: Number(
@@ -197,7 +193,7 @@ export function Pricing() {
                               }
                             )
                           : t(
-                              'Daily USD/CNY reference rate unavailable · using site setting · 1 USD = CNY {{rate}}',
+                              'Daily USD/CNH reference rate unavailable · using site setting · 1 USD = {{rate}}',
                               {
                                 rate: Number(
                                   pricing.usdExchangeRate.toFixed(4)
@@ -223,7 +219,6 @@ export function Pricing() {
                   </header>
 
                   <section className='plaza-selection-panel'>
-                    <h2 className='plaza-filter-heading'>{t('Vendors')}</h2>
                     <div className='plaza-vendors' aria-label={t('Vendors')}>
                       {vendors.length ? (
                         vendors.map((vendor) => {
@@ -265,9 +260,12 @@ export function Pricing() {
 
                   {groups.length > 0 ? (
                     <>
-                      <h2 className='plaza-filter-heading'>{t('Groups')}</h2>
                       <div className='plaza-groups' aria-label={t('Groups')}>
                         {groups.map((group) => {
+                          const description = resolveLocalizedDescription(
+                            pricing.usableGroup[group]?.desc,
+                            i18n.resolvedLanguage || i18n.language
+                          )
                           const ratio =
                             pricing.usableGroup[group]?.ratio ??
                             pricing.groupRatio[group] ??
@@ -291,27 +289,43 @@ export function Pricing() {
                               className='plaza-group-card'
                               onClick={() => setSelectedGroup(group)}
                             >
+                              {vendorMark && (
+                                <span
+                                  className='plaza-group-card-logo'
+                                  aria-hidden='true'
+                                >
+                                  {getLobeIcon(vendorMark, 97)}
+                                </span>
+                              )}
                               <span className='plaza-group-card-title'>
-                                <span className='plaza-group-name'>
-                                  {groupLabel(group)}
+                                <Check aria-hidden='true' strokeWidth={3} />
+                                {groupLabel(group)}
+                              </span>
+                              {description && (
+                                <span className='plaza-group-card-description'>
+                                  {description}
+                                </span>
+                              )}
+                              <span className='plaza-group-card-ratio'>
+                                <span>
+                                  {t('Multiplier')}{' '}
+                                  <b>{Number(ratio.toPrecision(4))}×</b>
+                                </span>
+                                <span>
+                                  {t('Approx.')}{' '}
+                                  <b>
+                                    {t('{{discount}}折', {
+                                      discount: discountInZhe.toFixed(1),
+                                      percent: (discountInZhe * 10).toFixed(0),
+                                    })}
+                                  </b>
                                 </span>
                                 {savings > 0 && (
                                   <span className='plaza-group-savings'>
-                                    {t('Save {{percent}}%', {
-                                      percent: Math.round(savings),
-                                    })}
+                                    {t('You save')}{' '}
+                                    <b>{Math.round(savings)}%</b>
                                   </span>
                                 )}
-                              </span>
-                              <span className='plaza-group-card-ratio'>
-                                {Number(ratio.toPrecision(4))}×{' '}
-                                {t('Multiplier')}
-                                <span>
-                                  {t('About {{discount}}折', {
-                                    discount: discountInZhe.toFixed(1),
-                                    percent: (discountInZhe * 10).toFixed(0),
-                                  })}
-                                </span>
                               </span>
                             </Button>
                           )
@@ -319,66 +333,52 @@ export function Pricing() {
                       </div>
 
                       {groupModels.length > 0 && (
-                        <div className='plaza-group-description'>
-                          {groupDescription && (
-                            <div className='plaza-group-description-copy'>
-                              <Info
-                                className='plaza-group-description-icon'
-                                role='img'
-                                aria-label={t('Group introduction')}
-                              />
-                              <span title={groupDescription}>
-                                {groupDescription}
-                              </span>
+                        <div className='plaza-view-controls'>
+                          <DataTableViewModeToggle
+                            className='plaza-view-toggle'
+                            icons={{ card: LayoutGrid, table: List }}
+                            value={viewMode}
+                            onChange={setViewMode}
+                          />
+                          {showPeriodSwitch && (
+                            <MarketplaceBillingPeriodSwitch
+                              period={period}
+                              onChange={setPeriod}
+                            />
+                          )}
+                          {contextThreshold !== undefined && (
+                            <div
+                              className='plaza-context-switch'
+                              role='group'
+                              aria-label={t('Context length')}
+                            >
+                              <span>{t('Context length')}</span>
+                              <div>
+                                <Button
+                                  type='button'
+                                  variant='ghost'
+                                  aria-pressed={contextTier === 'short'}
+                                  onClick={() => setContextTier('short')}
+                                >
+                                  {t('≤ {{length}}', {
+                                    length:
+                                      formatContextLength(contextThreshold),
+                                  })}
+                                </Button>
+                                <Button
+                                  type='button'
+                                  variant='ghost'
+                                  aria-pressed={contextTier === 'long'}
+                                  onClick={() => setContextTier('long')}
+                                >
+                                  {t('> {{length}}', {
+                                    length:
+                                      formatContextLength(contextThreshold),
+                                  })}
+                                </Button>
+                              </div>
                             </div>
                           )}
-                          <div className='plaza-view-controls'>
-                            <DataTableViewModeToggle
-                              className='plaza-view-toggle'
-                              icons={{ card: LayoutGrid, table: List }}
-                              value={viewMode}
-                              onChange={setViewMode}
-                            />
-                            {showPeriodSwitch && (
-                              <MarketplaceBillingPeriodSwitch
-                                period={period}
-                                onChange={setPeriod}
-                              />
-                            )}
-                            {contextThreshold !== undefined && (
-                              <div
-                                className='plaza-context-switch'
-                                role='group'
-                                aria-label={t('Context length')}
-                              >
-                                <span>{t('Context length')}</span>
-                                <div>
-                                  <Button
-                                    type='button'
-                                    variant='ghost'
-                                    aria-pressed={contextTier === 'short'}
-                                    onClick={() => setContextTier('short')}
-                                  >
-                                    {t('≤ {{length}}', {
-                                      length:
-                                        formatContextLength(contextThreshold),
-                                    })}
-                                  </Button>
-                                  <Button
-                                    type='button'
-                                    variant='ghost'
-                                    aria-pressed={contextTier === 'long'}
-                                    onClick={() => setContextTier('long')}
-                                  >
-                                    {t('> {{length}}', {
-                                      length:
-                                        formatContextLength(contextThreshold),
-                                    })}
-                                  </Button>
-                                </div>
-                              </div>
-                            )}
-                          </div>
                         </div>
                       )}
 
@@ -447,6 +447,7 @@ export function Pricing() {
               autoGroups={pricing.autoGroups}
               priceRate={pricing.priceRate}
               usdExchangeRate={pricing.usdExchangeRate}
+              currencyCodeOverride={getMarketplaceCurrencyLabel()}
               tokenUnit='M'
               showRechargePrice
             />

@@ -73,7 +73,7 @@ export function useSidebarData(badges: SidebarBadges = {}): SidebarData {
       },
       {
         id: 'chat',
-        title: t('Online Workspace'),
+        title: t('Creative Workspace'),
         items: [
           {
             title: t('Creative Studio'),

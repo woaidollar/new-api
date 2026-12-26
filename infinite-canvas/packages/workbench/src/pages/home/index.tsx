@@ -209,6 +209,10 @@ export default function HomePage() {
                     {promptsQuery.isFetchingNextPage ? canvasTranslate("加载中…") : promptsQuery.hasNextPage ? canvasTranslate("继续向下滚动加载更多") : canvasTranslate("已经到底了")}
                 </p> : null}
             </section>
+            <footer className="mt-12 border-t border-border/70 pt-5 text-center text-xs leading-6 text-muted-foreground">
+                <p className="font-medium">{canvasTranslate("隐私与数据保存")}</p>
+                <p className="mx-auto mt-1 w-full max-w-[1000px]">{canvasTranslate("创作数据仅保存在当前浏览器的 IndexedDB 本地数据库。清除当前浏览器缓存，将导致数据永久丢失。请定期下载备份。")}</p>
+            </footer>
         </div>
         <PromptDetailDialog prompt={selectedPrompt} onClose={() => setSelectedPrompt(null)} onCopy={(text) => void copyText(text, canvasTranslate("提示词已复制"))} onSaveAsset={(item) => void savePromptAsset(item)} />
         <PromptSelectDialog open={promptDialogOpen} onOpenChange={setPromptDialogOpen} onSelect={setPrompt} />
