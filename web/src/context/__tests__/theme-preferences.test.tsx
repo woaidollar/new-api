@@ -233,11 +233,11 @@ describe('theme preference persistence', () => {
     expect(document.body).not.toHaveAttribute('data-theme-preset')
   })
 
-  it('preserves saved theme preferences during frontend cache initialization', () => {
+  it('preserves saved preferences and user data during frontend cache initialization', () => {
     for (const [key, value] of Object.entries(savedPreferences)) {
       localStorage.setItem(key, value)
     }
-    localStorage.setItem('stale-ui-cache', 'old')
+    localStorage.setItem('playground_messages:1', 'saved conversation')
 
     initializeFrontendCache()
     initializeFrontendCache()
@@ -248,7 +248,9 @@ describe('theme preference persistence', () => {
     for (const [key, value] of Object.entries(savedPreferences)) {
       expect(localStorage.getItem(key)).toBe(value)
     }
-    expect(localStorage.getItem('stale-ui-cache')).toBeNull()
+    expect(localStorage.getItem('playground_messages:1')).toBe(
+      'saved conversation'
+    )
   })
 })
 

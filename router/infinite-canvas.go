@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"net/http"
 	"path"
+	"regexp"
 	"strings"
 	"time"
 
@@ -13,6 +14,8 @@ import (
 )
 
 const infiniteCanvasPrefix = "/infinite-canvas"
+
+var canvasFingerprintedAsset = regexp.MustCompile(`-[A-Za-z0-9_-]{8}\.[^.]+$`)
 
 func registerInfiniteCanvas(router *gin.Engine, build fs.FS) {
 	handler := serveInfiniteCanvas(build)
@@ -60,6 +63,9 @@ func serveInfiniteCanvas(build fs.FS) gin.HandlerFunc {
 				file.Close()
 			} else {
 				defer file.Close()
+				if strings.HasPrefix(name, "assets/") && canvasFingerprintedAsset.MatchString(path.Base(name)) {
+					c.Header("Cache-Control", "public, max-age=31536000, immutable")
+				}
 				var content io.ReadSeeker
 				if seeker, ok := file.(io.ReadSeeker); ok {
 					content = seeker
