@@ -101,7 +101,7 @@ export function PublicHeader(props: PublicHeaderProps) {
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
   const isHome = pathname === '/'
-  const compact = scrolled && props.compactOnScroll !== false && !isHome
+  const compact = scrolled && props.compactOnScroll !== false
   const useDashboardBrandSize = [
     '/',
     '/pricing',
@@ -192,14 +192,16 @@ export function PublicHeader(props: PublicHeaderProps) {
           data-compact={compact}
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-            compact ? 'max-w-[52rem] px-3 pt-3' : 'max-w-7xl px-4 pt-0 md:px-6'
+            compact
+              ? 'max-w-[70rem] px-[clamp(12px,3vw,32px)] pt-4 max-[600px]:pt-2.5'
+              : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
             className={cn(
               'flex items-center justify-between gap-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
               compact
-                ? 'bg-background/60 ring-border/50 h-12 rounded-2xl pr-1.5 pl-4 shadow-[0_2px_16px_-6px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.02)] ring-[0.5px] backdrop-blur-2xl dark:shadow-[0_2px_16px_-6px_rgba(0,0,0,0.4)]'
+                ? 'bg-background/75 ring-border/50 h-16 gap-4 rounded-[20px] border border-border/50 px-[clamp(12px,2vw,24px)] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_8px_32px_rgba(0,0,0,0.18)] ring-0 backdrop-blur-2xl max-[600px]:h-[58px] max-[600px]:gap-2'
                 : 'h-16 px-2'
             )}
           >
