@@ -17,21 +17,28 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PublicLayout } from '@/components/layout'
 import { PageTransition } from '@/components/page-transition'
 import { Skeleton } from '@/components/ui/skeleton'
 
-import {
-  MarketShareSection,
-  ModelsSection,
-  PulseSection,
-  RankingsHero,
-} from './components'
+import { PulseSection } from './components/pulse-section'
+import { RankingsHero } from './components/rankings-hero'
 import { useRankings } from './hooks/use-rankings'
 import type { RankingPeriod } from './types'
+
+const ModelsSection = lazy(() =>
+  import('./components/models-section').then(({ ModelsSection }) => ({
+    default: ModelsSection,
+  }))
+)
+const MarketShareSection = lazy(() =>
+  import('./components/market-share-section').then(
+    ({ MarketShareSection }) => ({ default: MarketShareSection })
+  )
+)
 
 const VALID_PERIODS = new Set<RankingPeriod>(['today', 'week', 'month', 'year'])
 
@@ -71,7 +78,7 @@ export function Rankings() {
     )
   } else {
     rankingContent = (
-      <>
+      <Suspense fallback={<RankingsLoading />}>
         <ModelsSection
           history={snapshot.models_history}
           rows={snapshot.models}
@@ -88,7 +95,7 @@ export function Rankings() {
           movers={snapshot.top_movers}
           droppers={snapshot.top_droppers}
         />
-      </>
+      </Suspense>
     )
   }
 
