@@ -182,6 +182,7 @@ export function PublicHeader(props: PublicHeaderProps) {
         className={cn(
           'pointer-events-none fixed inset-x-0 top-0 z-50',
           props.compactOnScroll === false && 'bg-background border-b',
+          compact && 'bg-background border-b',
           isHome && 'public-wide-header border-b transition-colors',
           isHome &&
             (scrolled ? 'bg-background' : 'border-transparent bg-transparent'),
@@ -193,16 +194,13 @@ export function PublicHeader(props: PublicHeaderProps) {
           className={cn(
             'pointer-events-auto mx-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
             compact
-              ? 'max-w-[70rem] px-[clamp(12px,3vw,32px)] pt-4 max-[600px]:pt-2.5'
+              ? 'max-w-[1448px] px-4 pt-0 md:px-6'
               : 'max-w-7xl px-4 pt-0 md:px-6'
           )}
         >
           <nav
             className={cn(
-              'flex items-center justify-between gap-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]',
-              compact
-                ? 'bg-background/75 ring-border/50 h-16 gap-4 rounded-[20px] border border-border/50 px-[clamp(12px,2vw,24px)] shadow-[0_0_0_1px_rgba(0,0,0,0.04),0_8px_32px_rgba(0,0,0,0.18)] ring-0 backdrop-blur-2xl max-[600px]:h-[58px] max-[600px]:gap-2'
-                : 'h-16 px-2'
+              'flex h-16 items-center justify-between gap-2 px-2 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'
             )}
           >
             {/* Logo */}
