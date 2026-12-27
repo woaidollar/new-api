@@ -81,6 +81,10 @@ export default defineConfig(({ envMode }) => {
     // Rsbuild 2: replaces deprecated `performance.chunkSplit` (RSPack 2 aligned)
     splitChunks: {
       preset: 'default',
+      // Keep route transitions from fanning out into dozens of tiny requests.
+      // This leaves the homepage preload group unchanged while reducing the
+      // number of files needed when opening workspace and public pages.
+      minSize: 500_000,
       cacheGroups: {
         // Keep pricing logic out of shared UI chunks used by unrelated routes.
         'home-shared': {
