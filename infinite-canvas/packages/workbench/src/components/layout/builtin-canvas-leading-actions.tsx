@@ -1,3 +1,4 @@
+import { LocalCodexStatus } from "@workbench/components/agent/local-codex-chat";
 import { canvasTranslate, useCanvasLocale } from "@infinite-canvas/plugin-sdk/i18n";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@infinite-canvas/plugin-sdk/ui/popover";
@@ -143,6 +144,7 @@ function CanvasProjectTitle({ ctx, canvasScope }: CanvasActionProps) {
         >
             {project.title || canvasTranslate("未命名画布")}
         </button>}
+        <LocalCodexStatus />
         {saveStatus ? <span role="status" className="shrink-0 text-xs opacity-60">{{ saved: canvasTranslate("已保存"), pending: canvasTranslate("待保存"), saving: canvasTranslate("保存中"), error: canvasTranslate("未保存") }[saveStatus]}</span> : null}
     </div>;
 }

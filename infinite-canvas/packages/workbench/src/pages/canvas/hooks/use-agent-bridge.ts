@@ -1,4 +1,5 @@
-import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useCallback, useLayoutEffect, useMemo, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
+import { restoreAgent } from "@workbench/lib/agent/local-canvas-agent";
 import { useAgentStore } from "@workbench/stores/use-agent-store";
 import type { CanvasAgentOp } from "@infinite-canvas/shared/canvas/tools/types";
 import { executeCanvasAgentOps, type CanvasAgentSnapshot } from "@workbench/lib/canvas/canvas-agent-ops";
@@ -33,6 +34,12 @@ export function useAgentBridge({ session, title, setContextMenu }: AgentBridgePa
         if (session.signal.aborted) close();
         return () => { session.signal.removeEventListener("abort", close); close(); };
     }, [session, setAgentCanvasContext]);
+
+    useEffect(() => {
+        restoreAgent();
+        window.addEventListener("pageshow", restoreAgent);
+        return () => window.removeEventListener("pageshow", restoreAgent);
+    }, [session]);
 
     return { applyAgentOps };
 }

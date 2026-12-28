@@ -23,7 +23,7 @@ function CommandRow({ value, json = false }: { value: string; json?: boolean }) 
 
 export function LocalAgentConnection() {
     useCanvasLocale();
-    const { status, url, error, disconnect } = useLocalAgent();
+    const { status, url, error, disconnect, paired } = useLocalAgent();
     const project = useAgentStore(state => state.canvasContext?.snapshot.projectId);
     const [address, setAddress] = useState(url);
     const [token, setToken] = useState("");
@@ -41,7 +41,7 @@ export function LocalAgentConnection() {
         setVisible(false);
     };
     const toggle = () => {
-        if (pending || connected) return disconnect();
+        if (pending || connected || paired) return disconnect();
         void connectLocalAgent(address.trim(), token.trim());
         if (useLocalAgent.getState().status === "connecting") {
             setToken("");
@@ -58,14 +58,14 @@ export function LocalAgentConnection() {
             <div className="flex flex-wrap items-center justify-between gap-2">
                 <span role="status" className="flex items-center gap-2 font-medium">
                     <span className={connected ? "size-2 rounded-full bg-emerald-500" : pending ? "size-2 animate-pulse rounded-full bg-amber-500" : "size-2 rounded-full bg-muted-foreground/50"} />
-                    {t(connected ? "Agent 连接已就绪" : pending ? "正在连接…" : "尚未连接")}
+                    {t(connected ? "Agent 连接已就绪" : paired ? "已配对" : pending ? "正在连接…" : "尚未连接")}
                 </span>
-                <Button type="button" size="sm" variant={connected || pending ? "outline" : "default"} disabled={!project && status === "idle"} onClick={toggle}>
-                    <PlugZap className="size-4" />{t(connected ? "断开连接" : pending ? "取消" : "连接")}
+                <Button type="button" size="sm" variant={connected || pending ? "outline" : "default"} onClick={toggle}>
+                    <PlugZap className="size-4" />{t(connected || paired ? "断开连接" : pending ? "取消" : "连接")}
                 </Button>
             </div>
-            {!project && <p className="text-muted-foreground">{t("请先打开一张画布。")}</p>}
-            {status === "idle" ? <>
+            {!project && <p className="text-muted-foreground">{t(paired ? "打开画布后将自动连接。" : "可先配对，再打开画布。")}</p>}
+            {status === "idle" && !paired ? <>
                 <p className="text-xs leading-5 text-muted-foreground">{t("将终端中的 Local URL 和 Connect token 两行一起粘贴到令牌框，或分别填写。浏览器询问时请允许访问本机。")}</p>
                 <label className="block space-y-1.5">
                     <span className="flex items-center gap-1.5 text-xs"><Link2 className="size-3.5" />{t("本地地址")}</span>
@@ -76,7 +76,7 @@ export function LocalAgentConnection() {
                         <span className="flex items-center gap-1.5 text-xs"><KeyRound className="size-3.5" />{t("连接令牌")}</span>
                         <Input type={visible ? "text" : "password"} autoComplete="off" spellCheck={false} placeholder="Connect token" className="pr-10" value={token}
                             onChange={event => setToken(event.target.value)} onPaste={paste}
-                            onKeyDown={event => { if (event.key === "Enter" && project) { event.preventDefault(); toggle(); } }} />
+                            onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); toggle(); } }} />
                     </label>
                     <Button type="button" variant="ghost" size="icon-sm" className="absolute bottom-0.5 right-1" aria-label={t(visible ? "隐藏令牌" : "显示令牌")} onClick={() => setVisible(!visible)}>
                         {visible ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
@@ -84,11 +84,11 @@ export function LocalAgentConnection() {
                 </div>
             </> : <p className="font-mono text-xs">{url}</p>}
             {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
-            <p className="text-xs leading-5 text-muted-foreground">{t("连接后，助手可读取和编辑当前画布。删除和生成需要确认，离开画布会断开连接。")}</p>
+            <p className="text-xs leading-5 text-muted-foreground">{t("本标签页暂存连接令牌，刷新后自动重连。断开连接会清除令牌。删除或提交生成任务前需要确认。")}</p>
         </section>
         <section className="space-y-2">
-            <h4 className="font-medium">{t("在 AI 助手中启用 MCP")}</h4>
-            <p className="text-xs leading-5 text-muted-foreground">{t("首次使用时，选择对应的命令注册画布工具，然后重启助手。已配置此 Agent 的用户可跳过。")}</p>
+            <h4 className="font-medium">{t("从外部助手操作画布（可选）")}</h4>
+            <p className="text-xs leading-5 text-muted-foreground">{t("在画布里使用 Codex 无需安装 MCP。仅从外部助手操作画布时，才需要执行对应命令并重启助手。")}</p>
             <details><summary className="cursor-pointer py-1">Codex</summary><CommandRow value={"codex mcp add paxapi-canvas -- " + command + " mcp"} /></details>
             <details><summary className="cursor-pointer py-1">Claude Code</summary><CommandRow value={"claude mcp add --transport stdio paxapi-canvas -- " + command + " mcp"} /></details>
             <details><summary className="cursor-pointer py-1">{t("手动配置")} · JSON</summary><CommandRow value={mcp} json /></details>

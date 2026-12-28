@@ -3,6 +3,8 @@ import { create } from "zustand";
 import { canvasToolError } from "@infinite-canvas/shared/canvas/tools/errors";
 import { compactNodes, parseToolInput } from "@infinite-canvas/shared/canvas/tools/tools";
 import { useAgentStore } from "@workbench/stores/use-agent-store";
+import { createLocalCodex, type LocalCodex } from "./local-codex";
+import { canvasHost } from "@workbench/services/channels/site";
 import { executeCanvasTool } from "./canvas-tools";
 
 export const defaultAgentUrl = "http://127.0.0.1:17371";
@@ -12,6 +14,8 @@ type Connection = {
     url: string;
     error: string;
     approval?: Approval;
+    codex?: LocalCodex;
+    paired?: boolean;
     disconnect: () => void;
 };
 
@@ -60,35 +64,96 @@ function askApproval(generate: boolean, remove: boolean, signal: AbortSignal) {
     });
 }
 
-export async function connectLocalAgent(address: string, token: string) {
+type Pair = { url: string; token: string; projectId?: string; clientId: string; thread: string; panelOpen?: boolean };
+const storageKey = () => "paxapi:local-agent:" + (canvasHost()?.userId ?? "standalone");
+let temporary: { key: string; pair: Pair } | undefined;
+function savePair(pair?: Pair) {
+    temporary = pair ? { key: storageKey(), pair } : undefined;
+    try {
+        if (pair) sessionStorage.setItem(storageKey(), JSON.stringify(pair));
+        else sessionStorage.removeItem(storageKey());
+    } catch { /* Private browsing can disable session storage. */ }
+}
+export function restoreAgent() {
+    if (useLocalAgent.getState().status !== "idle") return;
+    let pair = temporary?.key === storageKey() ? temporary.pair : undefined;
+    try { pair = JSON.parse(sessionStorage.getItem(storageKey()) || "null") ?? pair; } catch { /* memory only */ }
+    const project = useAgentStore.getState().canvasContext?.snapshot.projectId;
+    if (pair && project && (!pair.projectId || pair.projectId === project)) void connectLocalAgent(pair.url, pair.token, pair);
+}
+
+export async function connectLocalAgent(address: string, token: string, saved?: Pair, attempts = 0) {
     if (useLocalAgent.getState().status !== "idle") return;
     const context = useAgentStore.getState().canvasContext;
     const url = loopbackOrigin(address);
-    if (!context || context.signal.aborted) return useLocalAgent.setState({ error: "请先打开一张画布。" });
+    if (context?.signal.aborted) return;
     if (!url) return useLocalAgent.setState({ error: "仅支持本机地址，例如 http://127.0.0.1:17371。" });
     if (!/^[a-f0-9]{36}$/i.test(token)) return useLocalAgent.setState({ error: invalidToken });
 
     const controller = new AbortController();
     const { signal } = controller;
-    const { projectId } = context.snapshot;
-    const clientId = crypto.randomUUID();
+    const projectId = context?.snapshot.projectId;
+    const clientId = saved?.clientId ?? crypto.randomUUID();
+    const pair: Pair = { url, token, projectId, clientId, thread: saved?.thread ?? "", panelOpen: saved?.panelOpen };
+    let codex: LocalCodex | undefined;
     const headers = { "x-canvas-agent-token": token };
     const options: RequestInit = { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal };
+    const cancel = () => {
+        savePair();
+        controller.abort();
+        useLocalAgent.setState({ status: "idle", paired: false, error: "", codex: undefined, disconnect: () => {} });
+    };
+    if (!context || !projectId) {
+        useLocalAgent.setState({ status: "connecting", url, error: "", disconnect: cancel });
+        try {
+            const check = { ...options, signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) };
+            const config = await fetch(url + "/config", check);
+            if ((await config.json()).protocolVersion !== 6) throw new Error(wrongService);
+            const response = await fetch(url + "/agent/codex/workspace", { ...check, headers });
+            if (!response.ok || !(await response.json()).ok) throw new Error(invalidToken);
+            signal.throwIfAborted();
+            savePair(pair);
+            useLocalAgent.setState({ status: "idle", paired: true, disconnect: cancel });
+            restoreAgent();
+        } catch (error) {
+            if (!signal.aborted) useLocalAgent.setState({ status: "idle", error: error instanceof Error && [wrongService, invalidToken].includes(error.message) ? error.message : unavailable });
+        }
+        return;
+    }
     let ready = false;
     let busy = false;
     let unsubscribe = () => {};
     let timer: ReturnType<typeof setTimeout>;
     const disconnect = () => stop("");
+    const hide = () => {
+        if (ready) savePair({ ...pair, panelOpen: useAgentStore.getState().panelOpen });
+        disconnect();
+    };
     const stop = (error = unavailable) => {
         if (signal.aborted) return;
         controller.abort();
+        if (error === invalidToken || error === wrongService) savePair();
         clearTimeout(timer);
         unsubscribe();
         context.signal.removeEventListener("abort", disconnect);
-        window.removeEventListener("pagehide", disconnect);
+        window.removeEventListener("pagehide", hide);
         window.removeEventListener("focus", activate);
         document.removeEventListener("visibilitychange", activate);
-        useLocalAgent.setState({ status: "idle", error, disconnect: () => {} });
+        useLocalAgent.setState({ status: "idle", codex: undefined, paired: false, error, disconnect: () => {} });
+        if (error && error !== invalidToken && error !== wrongService && (saved || ready) && attempts < 3) {
+            const retry = window.setTimeout(() => {
+                if (!context.signal.aborted && useAgentStore.getState().canvasContext?.signal === context.signal) {
+                    useLocalAgent.setState({ status: "idle", error: "" });
+                    void connectLocalAgent(url, token, pair, attempts + 1);
+                }
+            }, 1500 * 2 ** attempts);
+            useLocalAgent.setState({ status: "connecting", disconnect: () => { clearTimeout(retry); cancel(); } });
+            context.signal.addEventListener("abort", () => {
+                clearTimeout(retry);
+                if (useLocalAgent.getState().disconnect === retryCancel) useLocalAgent.setState({ status: "idle" });
+            }, { once: true });
+            const retryCancel = useLocalAgent.getState().disconnect;
+        }
     };
     const clientPath = (path: string) => url + path + "?clientId=" + clientId;
     const post = async (path: string, body: unknown) => {
@@ -138,9 +203,9 @@ export async function connectLocalAgent(address: string, token: string) {
         } finally { busy = false; }
     };
 
-    useLocalAgent.setState({ status: "connecting", url, error: "", disconnect });
+    useLocalAgent.setState({ status: "connecting", paired: false, url, error: "", disconnect: () => { savePair(); disconnect(); } });
     context.signal.addEventListener("abort", disconnect, { once: true });
-    window.addEventListener("pagehide", disconnect, { once: true });
+    window.addEventListener("pagehide", hide, { once: true });
     const timeout = setTimeout(() => stop(), 15000);
     try {
         // Check the service before sending the token. The standalone CLI uses the same port.
@@ -168,12 +233,29 @@ export async function connectLocalAgent(address: string, token: string) {
                 if (signal.aborted) return;
                 clearTimeout(timeout);
                 ready = true;
-                useLocalAgent.setState({ status: "connected" });
+                attempts = 0;
+                savePair(pair);
+                codex = createLocalCodex(hello, clientId, pair.thread, thread => {
+                    if (!signal.aborted) { pair.thread = thread; savePair(pair); }
+                }, async (path, body) => {
+                    const response = await fetch(url + "/agent/codex/" + path, {
+                        ...options, headers: { ...headers, "Content-Type": "application/json" },
+                        method: body ? "POST" : "GET", body: JSON.stringify(body),
+                        signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
+                    });
+                    return response.json();
+                }, publish);
+                useLocalAgent.setState({ status: "connected", codex });
+                const ui = useAgentStore.getState();
+                ui.setAgentState({ activeTab: "chat" });
+                if (saved?.panelOpen || (saved && !saved.projectId)) ui.openPanel();
                 window.addEventListener("focus", activate);
                 document.addEventListener("visibilitychange", activate);
                 activate();
             } else if (ready && value.event === "tool_call") {
                 void handleCall(JSON.parse(value.data)).catch(() => stop());
+            } else if (ready && value.event) {
+                codex?.receive(value.event, value.data);
             }
         }
     } catch { /* Never expose network errors containing request details. */ }
