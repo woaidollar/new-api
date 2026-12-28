@@ -51,7 +51,10 @@ export default defineConfig(({ envMode }) => {
       { target: serverUrl, changeOrigin: true },
     ])
   ) as Record<string, { target: string; changeOrigin: boolean }>
-  devProxy['/docs'] = { target: 'http://127.0.0.1:4174', changeOrigin: true }
+  devProxy['/docs'] = {
+    target: env.rawPublicVars.VITE_DOCS_SERVER_URL || 'http://127.0.0.1:4174',
+    changeOrigin: true,
+  }
 
   return {
     plugins: [
@@ -147,7 +150,7 @@ export default defineConfig(({ envMode }) => {
     },
     html: {
       template: './index.html',
-      favicon: './public/favicon.ico',
+      favicon: './public/paxapi-x-32.png',
     },
     server: {
       host: '0.0.0.0',

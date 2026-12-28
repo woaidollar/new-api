@@ -25,6 +25,8 @@ import { useStatus } from '@/hooks/use-status'
 import { useSystemConfig } from '@/hooks/use-system-config'
 import { cn } from '@/lib/utils'
 
+import { HeaderLogo } from './header-logo'
+
 interface FooterLink {
   text: string
   href: string
@@ -37,7 +39,6 @@ interface FooterColumnProps {
 
 interface FooterProps {
   home?: boolean
-  logo?: string
   name?: string
   columns?: FooterColumnProps[]
   copyright?: string
@@ -154,15 +155,9 @@ function ProjectAttribution(props: { currentYear: number; inline?: boolean }) {
 export function Footer(props: FooterProps) {
   const { t } = useTranslation()
   const { status } = useStatus()
-  const {
-    systemName,
-    logo: systemLogo,
-    footerHtml,
-    demoSiteEnabled,
-  } = useSystemConfig()
+  const { systemName, footerHtml, demoSiteEnabled } = useSystemConfig()
 
-  const displayLogo = systemLogo || props.logo || '/logo.png'
-  const displayName = systemName || props.name || 'New API'
+  const displayName = systemName || props.name || 'PAXAPI'
   const isDemoSiteMode = Boolean(demoSiteEnabled)
   const currentYear = new Date().getFullYear()
 
@@ -273,8 +268,7 @@ export function Footer(props: FooterProps) {
           <div className='gateway-footer-grid'>
             <div className='gateway-footer-brand'>
               <Link to='/'>
-                <img src={displayLogo} alt='' />
-                <strong>{displayName}</strong>
+                <HeaderLogo />
               </Link>
               <p>{t('One entry point for leading AI models worldwide.')}</p>
             </div>
@@ -362,14 +356,7 @@ export function Footer(props: FooterProps) {
           {/* Brand column */}
           <div className='shrink-0'>
             <Link to='/' className='group flex items-center gap-2.5'>
-              <img
-                src={displayLogo}
-                alt={displayName}
-                className='size-7 rounded-lg object-contain'
-              />
-              <span className='text-sm font-semibold tracking-tight'>
-                {displayName}
-              </span>
+              <HeaderLogo />
             </Link>
             <p className='text-muted-foreground/60 mt-3 max-w-[200px] text-xs leading-relaxed'>
               {t('Powerful API Management Platform')}

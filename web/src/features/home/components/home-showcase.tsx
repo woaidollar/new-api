@@ -117,7 +117,7 @@ function ProviderDiagram() {
         <User size={20} />
       </span>
       <span className='route-hub'>
-        <img src={logo || '/logo.png'} alt='' width={36} height={36} />
+        <img src={logo || '/paxapi-x.svg'} alt='' width={36} height={36} />
       </span>
       <div className='route-providers'>
         {providerIcons.map((icon) => (

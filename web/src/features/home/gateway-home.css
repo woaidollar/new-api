@@ -2654,15 +2654,6 @@
   color: var(--home-content-text, #f4f4f5);
   text-decoration: none;
 }
-.gateway-footer-brand img {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-}
-.gateway-footer-brand strong {
-  font-size: 23px;
-  font-weight: 600;
-}
 .gateway-footer-brand p {
   margin-top: 25px;
   max-width: 250px;
@@ -2873,6 +2864,7 @@
 /* The header stays dark over the hero, then follows the content theme once
    the panel reaches the navigation's vertical midpoint. */
 .gateway-home-shell:not([data-header-over-content='true']) header {
+  --brand-letter-color: #f4f5f7;
   --background: #000;
   --foreground: #f4f5f7;
   --muted: #17191e;

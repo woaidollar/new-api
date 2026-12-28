@@ -85,7 +85,7 @@ export function CanvasChrome({ session, view }: { session: CanvasSession; view: 
                                     <h3 className="mb-2 px-2 text-xs font-medium text-muted-foreground">{canvasTranslate(group.title)}</h3>
                                     <div className={groupIndex === 2 ? "grid gap-x-8 lg:grid-cols-2" : undefined}>
                                         {group.items.map((item) => (
-                                            <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-foreground/[0.04]">
+                                            <div key={item.label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg px-2 py-2 transition-colors duration-150 hover:bg-foreground/[0.04] dark:hover:bg-accent">
                                                 <span className="min-w-0 flex-1 basis-48 text-sm text-foreground/85">{canvasTranslate(item.label)}</span>
                                                 <span className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-1.5">
                                                     {item.combos.map((combo, comboIndex) => (
@@ -94,7 +94,7 @@ export function CanvasChrome({ session, view }: { session: CanvasSession; view: 
                                                             {combo.map((key, keyIndex) => (
                                                                 <span key={key} className="inline-flex items-center gap-1">
                                                                     {keyIndex > 0 ? <span className="text-[11px] text-muted-foreground/55">+</span> : null}
-                                                                    <kbd className="inline-flex min-w-6 items-center justify-center rounded-[6px] border border-foreground/12 bg-foreground/[0.045] px-1.5 py-1 font-mono text-[11px] font-medium leading-none text-foreground/90">
+                                                                    <kbd className="inline-flex min-w-6 items-center justify-center rounded-[6px] border border-foreground/12 bg-foreground/[0.045] px-1.5 py-1 font-mono text-[11px] font-medium leading-none text-foreground/90 dark:border-input dark:bg-muted">
                                                                         {canvasTranslate(key)}
                                                                     </kbd>
                                                                 </span>

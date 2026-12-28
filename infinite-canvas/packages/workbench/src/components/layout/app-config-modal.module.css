@@ -83,8 +83,5 @@
 }
 
 :global(html.dark[data-newapi-embedded]) .channels {
-    --channel-line: color-mix(in srgb, var(--popover-foreground) 24%, var(--popover));
-}
-:global(html.dark[data-newapi-embedded]) .channels {
     --channel-segment: var(--secondary);
 }

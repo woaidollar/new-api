@@ -97,10 +97,21 @@ export const useSystemConfigStore = create<SystemConfigState>()(
     }),
     {
       name: 'system-config-storage',
-      partialize: (state) => ({
-        config: state.config,
-        loadedLogoUrl: state.loadedLogoUrl,
-      }),
+      partialize: (state) => ({ config: state.config }),
+      merge: (persisted, current) => {
+        const cached = persisted as
+          | Pick<SystemConfigState, 'config'>
+          | undefined
+        return {
+          ...current,
+          config: {
+            ...current.config,
+            ...cached?.config,
+            systemName: DEFAULT_SYSTEM_NAME,
+            logo: DEFAULT_LOGO,
+          },
+        }
+      },
     }
   )
 )

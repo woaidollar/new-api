@@ -41,6 +41,12 @@
     box-shadow: 0 2px 0 light-dark(rgb(0 0 0 / 2%), rgb(255 255 255 / 4%));
 }
 .generation-workspace-controls [data-variant="outline"]:enabled:hover { border-color: var(--workbench-button-hover); color: var(--workbench-button-hover); }
+html.dark[data-newapi-embedded] .generation-workspace-controls {
+    --generation-control: var(--muted);
+    --generation-border: var(--input);
+    --generation-input-hover: var(--ring);
+    --generation-input-focus: var(--primary);
+}
 .generation-workspace-controls :where(button)[data-variant]:focus-visible { outline: 3px solid var(--workbench-button-focus); outline-offset: 1px; }
 .generation-workspace-controls [data-size="xs"] { height: 24px; padding: 0 7px; border-radius: 4px; }
 .workbench-checkbox { appearance: none; cursor: pointer; border: 1px solid var(--generation-border); border-radius: 4px; background: var(--generation-control); }

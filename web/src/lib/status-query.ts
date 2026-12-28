@@ -94,8 +94,9 @@ export function mapStatusDataToConfig(
   }
 
   return {
-    systemName: (data.system_name as string | undefined) || DEFAULT_SYSTEM_NAME,
-    logo: (data.logo as string | undefined) || DEFAULT_LOGO,
+    // This fork uses fixed PAXAPI branding, independent of the upstream instance settings.
+    systemName: DEFAULT_SYSTEM_NAME,
+    logo: DEFAULT_LOGO,
     groupDisplayNames:
       parseGroupDisplayNames(
         typeof data.group_display_names === 'string'

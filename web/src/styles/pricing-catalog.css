@@ -25,7 +25,7 @@
 .dark .rankings-page,
 .dark .about-page,
 .dark .pricing-details {
-  --background: #14161a;
+  --background: var(--shell-background);
   --foreground: #e7e9ed;
   --card: #1d2025;
   --card-foreground: #e7e9ed;
@@ -257,7 +257,7 @@
   font-family: var(--font-sans);
 }
 .dark .marketplace-catalog {
-  --background: #14161a;
+  --background: var(--shell-background);
   --foreground: #eceef2;
   --muted-foreground: #a3a9b4;
   --border: #343840;

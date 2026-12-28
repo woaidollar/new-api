@@ -1,7 +1,7 @@
 :is(.asset-toolbar, .asset-card, .asset-detail, .asset-dialog-body, .asset-folder-card, .asset-breadcrumb, .asset-batch-bar, .asset-folder-menu, .asset-context-menu) {
-    --asset-control: light-dark(#fff, #1a1a1a);
-    --asset-border: light-dark(#d9d9d9, #3a3a3a);
-    --asset-card-border: light-dark(#f0f0f0, #2e2e2e);
+    --asset-control: light-dark(#fff, var(--muted));
+    --asset-border: light-dark(#d9d9d9, var(--input));
+    --asset-card-border: light-dark(#f0f0f0, var(--border));
     --asset-secondary: light-dark(rgb(0 0 0 / 45%), rgb(255 255 255 / 45%));
     --asset-accent: light-dark(#171717, #d8d8d8);
     --asset-accent-text: light-dark(#fff, #171717);
@@ -11,8 +11,8 @@
     line-height: 22px;
 }
 :root[data-workbench-palette] :is(.asset-toolbar, .asset-card, .asset-detail, .asset-dialog-body, .asset-folder-card, .asset-breadcrumb, .asset-batch-bar, .asset-folder-menu, .asset-context-menu) {
-    --asset-control: var(--card);
-    --asset-border: var(--border);
+    --asset-control: light-dark(var(--card), var(--muted));
+    --asset-border: var(--input);
     --asset-card-border: var(--border);
     --asset-accent: var(--primary);
     --asset-accent-text: var(--primary-foreground);
@@ -86,6 +86,12 @@
 .asset-context-menu button:hover, .asset-context-menu button:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
 .asset-context-menu .asset-context-menu-danger { color: light-dark(#d4380d, #ff7875); }
 .asset-context-menu-separator { height: 1px; margin: 4px 0; background: var(--asset-border); }
+html.dark[data-newapi-asset-embedded] :is(.asset-toolbar-button:not(.asset-toolbar-primary, [aria-pressed="true"]), .asset-toolbar-select, .asset-toolbar-search:not(:focus-within), .asset-folder-card):hover {
+    background: var(--accent);
+    border-color: var(--input);
+}
+html.dark[data-newapi-asset-embedded] .asset-tag { background: var(--input); }
+
 html[data-newapi-asset-embedded],
 html[data-newapi-asset-embedded] body,
 html[data-newapi-asset-embedded] #root,

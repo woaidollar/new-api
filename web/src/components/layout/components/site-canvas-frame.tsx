@@ -170,6 +170,8 @@ function SiteCanvasFrame({ page }: { page: CanvasPage }) {
             'popover-foreground',
             'secondary',
             'secondary-foreground',
+            'accent',
+            'accent-foreground',
           ].map((name) => [name, style.getPropertyValue(`--${name}`).trim()])
         ),
       },

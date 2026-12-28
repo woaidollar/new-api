@@ -995,6 +995,7 @@ function PriceComparison({
 
 type GroupPricingSectionProps = {
   includeBase: boolean
+  currencyCodeOverride?: string
   model: PricingModel
   groupRatio: Record<string, number>
   usableGroup: Record<string, { desc: string; ratio: number }>

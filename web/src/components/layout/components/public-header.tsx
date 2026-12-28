@@ -17,14 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { Link, useRouterState } from '@tanstack/react-router'
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LanguageSwitcher } from '@/components/language-switcher'
@@ -80,7 +73,6 @@ export function PublicHeader(props: PublicHeaderProps) {
     showThemeSwitch = true,
     showLanguageSwitcher = true,
     logo: customLogo,
-    siteName: customSiteName,
     homeUrl = '/',
     showAuthButtons = true,
     showNotifications = true,
@@ -90,40 +82,17 @@ export function PublicHeader(props: PublicHeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const { auth } = useAuthStore()
-  const {
-    systemName,
-    logo: systemLogo,
-    loading,
-    logoLoaded,
-  } = useSystemConfig()
+  const { loading } = useSystemConfig()
   const dynamicLinks = useTopNavLinks()
   const notifications = useNotifications()
   const routerState = useRouterState()
   const pathname = routerState.location.pathname
   const isHome = pathname === '/'
   const compact = scrolled && props.compactOnScroll !== false
-  const useDashboardBrandSize = [
-    '/',
-    '/pricing',
-    '/rankings',
-    '/about',
-  ].includes(pathname.replace(/\/$/, '') || '/')
 
   const user = auth.user
   const isAuthenticated = !!user
-  const displaySiteName = customSiteName || systemName
   const links = dynamicLinks.length > 0 ? dynamicLinks : navLinks
-
-  let logoContent: ReactNode = (
-    <HeaderLogo
-      src={systemLogo}
-      loading={loading}
-      logoLoaded={logoLoaded}
-      className='size-full rounded-lg object-contain'
-    />
-  )
-  if (customLogo) logoContent = customLogo
-  if (loading) logoContent = <Skeleton className='size-full rounded-lg' />
 
   let authContent = <AuthDialog onOpen={() => setMobileOpen(false)} />
   if (isAuthenticated) {
@@ -181,6 +150,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       <header
         className={cn(
           'pointer-events-none fixed inset-x-0 top-0 z-50',
+          (!isHome || scrolled) && 'public-nav-surface',
           props.compactOnScroll === false && 'bg-background border-b',
           compact && 'bg-background border-b',
           isHome && 'public-wide-header border-b transition-colors',
@@ -207,34 +177,10 @@ export function PublicHeader(props: PublicHeaderProps) {
             <div className='@container/system-brand flex min-w-0 flex-1 items-center gap-1 lg:min-w-36'>
               <Link
                 to={homeUrl}
-                className={cn(
-                  'group flex min-w-0 items-center',
-                  useDashboardBrandSize ? 'gap-1.5 md:gap-2' : 'gap-2.5'
-                )}
+                aria-label={t('Go to home')}
+                className='flex min-w-0 items-center'
               >
-                <div
-                  className={cn(
-                    'flex shrink-0 items-center justify-center',
-                    useDashboardBrandSize
-                      ? 'size-5 md:size-7'
-                      : 'size-7 transition-all duration-300 group-hover:scale-105'
-                  )}
-                >
-                  {logoContent}
-                </div>
-                <span
-                  className={cn(
-                    'max-w-48 truncate text-sm font-semibold',
-                    useDashboardBrandSize ? 'md:text-xl' : 'tracking-tight'
-                  )}
-                  title={displaySiteName}
-                >
-                  {loading ? (
-                    <Skeleton className='h-4 w-16' />
-                  ) : (
-                    displaySiteName
-                  )}
-                </span>
+                {customLogo || <HeaderLogo />}
               </Link>
               {user && user.role >= ROLE.ADMIN && (
                 <Suspense fallback={null}>
@@ -357,7 +303,7 @@ export function PublicHeader(props: PublicHeaderProps) {
       {/* Mobile full-screen overlay */}
       <div
         className={cn(
-          'bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
+          'public-nav-surface bg-background/98 fixed inset-0 z-40 backdrop-blur-2xl transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pointer-events-none lg:hidden',
           mobileOpen
             ? 'pointer-events-auto opacity-100'
             : 'pointer-events-none opacity-0'

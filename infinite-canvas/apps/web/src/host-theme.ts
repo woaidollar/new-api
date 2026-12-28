@@ -17,7 +17,13 @@ export function connectHostTheme() {
     if (window.frameElement.hasAttribute("data-newapi-asset-frame")) {
         document.documentElement.setAttribute("data-newapi-asset-embedded", "");
     }
-    useThemeStore.setState({ hostTheme: initial });
+    const applyTheme = (hostTheme: ThemeName) => {
+        // Opt into the shared control palette for embedded dark mode.
+        if (hostTheme === "dark") document.documentElement.dataset.workbenchPalette = "newapi";
+        else delete document.documentElement.dataset.workbenchPalette;
+        useThemeStore.setState({ hostTheme });
+    };
+    applyTheme(initial);
     if (!window.frameElement.hasAttribute("data-newapi-asset-frame")) connectHostDialogs();
     const applyColors = (primary: unknown, foreground: unknown) => {
         if (typeof primary === "string" && CSS.supports("color", primary)) {
@@ -27,12 +33,13 @@ export function connectHostTheme() {
             document.documentElement.style.setProperty("--newapi-primary-foreground", foreground);
         }
     };
-    const surfaceNames = ["background", "foreground", "card", "card-foreground", "muted", "muted-foreground", "border", "input", "popover", "popover-foreground", "secondary", "secondary-foreground"];
+    const surfaceNames = ["background", "foreground", "card", "card-foreground", "muted", "muted-foreground", "border", "input", "popover", "popover-foreground", "secondary", "secondary-foreground", "accent", "accent-foreground"];
     const applySurfaces = (surfaces: Record<string, unknown>) => {
         for (const name of surfaceNames) {
             const value = surfaces[name];
             if (typeof value === "string" && CSS.supports("color", value)) {
-                document.documentElement.style.setProperty(`--${name}`, value);
+                const prefix = name.startsWith("accent") ? "--newapi-" : "--";
+                document.documentElement.style.setProperty(`${prefix}${name}`, value);
             }
         }
     };
@@ -46,7 +53,7 @@ export function connectHostTheme() {
             if (event.data.surfaces && typeof event.data.surfaces === "object") applySurfaces(event.data.surfaces);
         }
         if (event.data?.type === "newapi:canvas-theme" && isTheme(event.data.theme)) {
-            useThemeStore.setState({ hostTheme: event.data.theme });
+            applyTheme(event.data.theme);
         }
     });
 }

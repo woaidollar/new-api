@@ -97,6 +97,7 @@ For commercial licensing, please contact support@quantumnous.com
 :root {
   --radius: 1rem;
   --app-header-height: 3rem;
+  --brand-letter-color: #303238;
   /* Static build-channel fallback consumed when JS hasn't booted yet. */
   --app-rev: '2k6e8r7p';
   /* Auto starts with the browser font, including before JS applies the
@@ -179,6 +180,8 @@ For commercial licensing, please contact support@quantumnous.com
 }
 
 .dark {
+  --brand-letter-color: #f4f5f7;
+  --shell-background: #14161a;
   /* Native controls follow the theme; Dark Reader also reads this to detect
      the built-in dark theme. */
   color-scheme: dark;
@@ -187,7 +190,7 @@ For commercial licensing, please contact support@quantumnous.com
   --foreground: oklch(0.965 0 0);
   --card: oklch(0.285 0 0);
   --card-foreground: oklch(0.965 0 0);
-  --popover: oklch(0.305 0 0);
+  --popover: #1c1f25;
   --popover-foreground: oklch(0.965 0 0);
   --primary: oklch(0.54 0.142 248.516);
   --primary-foreground: oklch(1 0 0);

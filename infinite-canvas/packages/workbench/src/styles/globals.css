@@ -198,42 +198,42 @@
 
 .dark {
     --workbench-button-hover: #e8e8e8;
-    --workbench-button-focus: #595959;
-    --workbench-button-disabled-border: #424242;
-    --workbench-elevated-panel: #1c1917;
+    --workbench-button-focus: #39414d;
+    --workbench-button-disabled-border: #39414d;
+    --workbench-elevated-panel: #1c1f25;
     --workbench-elevated-text: rgb(255 255 255 / 85%);
     --workbench-message-success: #49aa19;
     --workbench-message-error: #dc4446;
-    --background: oklch(0.145 0 0);
+    --background: #14161a;
     --foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
+    --border: #2c3038;
     --ring: oklch(0.556 0 0);
-    --card: oklch(0.205 0 0);
+    --card: #1c1f25;
     --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
+    --popover: #1c1f25;
     --popover-foreground: oklch(0.985 0 0);
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
+    --secondary: #222831;
     --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
+    --muted: #222831;
     --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
+    --accent: #222831;
     --accent-foreground: oklch(0.985 0 0);
     --destructive: oklch(0.704 0.191 22.216);
-    --input: oklch(1 0 0 / 15%);
+    --input: #39414d;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
     --chart-4: oklch(0.371 0 0);
     --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
+    --sidebar: #14161a;
     --sidebar-foreground: oklch(0.985 0 0);
     --sidebar-primary: oklch(0.488 0.243 264.376);
     --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent: #222831;
     --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-border: #2c3038;
     --sidebar-ring: oklch(0.556 0 0);
 }
 
@@ -642,9 +642,38 @@ html[data-newapi-dialog-open] #root .h-dvh {
     height: 100%;
 }
 
-/* Match the site's dark surface in the embedded canvas editor. */
+/* Keep editor controls and portals on the same palette as the host. */
 html.dark[data-newapi-embedded] {
+    --primary: var(--newapi-primary, #1072bc);
+    --primary-foreground: var(--newapi-primary-foreground, white);
+    --accent: var(--newapi-accent, #29323e);
+    --accent-foreground: var(--newapi-accent-foreground, var(--foreground));
+    --workbench-elevated-panel: var(--popover);
+    --workbench-elevated-text: var(--popover-foreground);
+    --workbench-button-focus: var(--ring);
+    --color-stone-100: var(--foreground);
+    --color-stone-200: var(--foreground);
+    --color-stone-300: var(--foreground);
+    --color-stone-400: var(--muted-foreground);
+    --color-stone-500: var(--muted-foreground);
+    --color-stone-600: var(--muted-foreground);
+    --color-stone-700: var(--input);
+    --color-stone-800: var(--muted);
+    --color-stone-900: var(--background);
     --canvas-canvas-background: var(--background);
+    --canvas-node-label: var(--muted-foreground);
+    --canvas-node-fill: var(--muted);
+    --canvas-node-panel: var(--popover);
+    --canvas-node-stroke: var(--input);
+    --canvas-node-placeholder: var(--muted-foreground);
+    --canvas-node-text: var(--foreground);
+    --canvas-node-muted: var(--muted-foreground);
+    --canvas-toolbar-panel: var(--popover);
+    --canvas-toolbar-border: var(--border);
+    --canvas-toolbar-item: var(--popover-foreground);
+    --canvas-toolbar-itemHover: var(--accent);
+    --canvas-toolbar-activeBg: var(--accent);
+    --canvas-toolbar-activeText: var(--accent-foreground);
 }
 
 html[data-newapi-embedded] [data-newapi-config-overlay] {
@@ -676,13 +705,13 @@ html[data-newapi-dialog-open] #root {
     clip-path: inset(0);
 }
 
-html.dark[data-newapi-embedded] [data-newapi-config-overlay] .workbench-dialog {
-    --workbench-elevated-panel: var(--popover);
-    --workbench-elevated-text: var(--popover-foreground);
+html.dark[data-newapi-embedded] .workbench-dialog {
+    background-color: var(--popover);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 35%), 0 0 0 1px var(--border);
 }
-html.dark[data-newapi-embedded] [data-newapi-config-overlay] .generation-workspace-controls {
-    --generation-control: color-mix(in srgb, var(--input) 30%, var(--popover));
-    --generation-border: var(--input);
-    --generation-input-hover: var(--border);
-    --generation-input-focus: var(--primary);
+
+html.dark[data-newapi-embedded] :is(.generation-workspace-controls, .prompt-detail, .asset-dialog-body) [data-variant="outline"]:enabled:hover {
+    border-color: var(--input);
+    background: var(--accent);
+    color: var(--accent-foreground);
 }

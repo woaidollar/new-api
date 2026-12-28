@@ -19,7 +19,21 @@ For commercial licensing, please contact support@quantumnous.com
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { DEFAULT_LOGO } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+
+// Match the initial HTML while the router and language resources load.
+export function AppLoadingState() {
+  const { t } = useTranslation(undefined, { useSuspense: false })
+  return (
+    <div className='boot-shell'>
+      <div className='boot-status' role='status'>
+        <img src={DEFAULT_LOGO} alt='' width={48} height={38} />
+        <span>{t('Loading...')}</span>
+      </div>
+    </div>
+  )
+}
 
 interface LoadingStateProps {
   className?: string

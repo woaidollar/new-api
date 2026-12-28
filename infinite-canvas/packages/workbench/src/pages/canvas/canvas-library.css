@@ -40,7 +40,7 @@ html.dark[data-newapi-embedded] .canvas-library header button[data-variant="outl
     background: transparent;
 }
 html.dark[data-newapi-embedded] .canvas-library header button[data-variant="outline"]:enabled:hover {
-    background: rgb(255 255 255 / 6%);
+    background: var(--accent);
 }
 
 .canvas-library-frame {

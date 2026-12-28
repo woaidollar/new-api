@@ -28,6 +28,7 @@ import {
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { useEffect } from 'react'
 
+import { AppLoadingState } from '@/components/loading-state'
 import { NavigationProgress } from '@/components/navigation-progress'
 import { Toaster } from '@/components/ui/sonner'
 import { ThemeCustomizationProvider } from '@/context/theme-customization-provider'
@@ -211,21 +212,7 @@ export const Route = createRootRouteWithContext<{
   },
   component: RootComponent,
   pendingMs: 150,
-  pendingComponent: () => (
-    <div
-      className='bg-background text-foreground grid min-h-svh place-items-center'
-      role='status'
-      aria-label='Loading application'
-    >
-      <div className='text-muted-foreground flex items-center gap-3 text-sm'>
-        <span
-          className='size-5 animate-spin rounded-full border-2 border-current border-r-transparent'
-          aria-hidden='true'
-        />
-        <span>Loading...</span>
-      </div>
-    </div>
-  ),
+  pendingComponent: AppLoadingState,
   notFoundComponent: NotFoundError,
   errorComponent: GeneralError,
 })

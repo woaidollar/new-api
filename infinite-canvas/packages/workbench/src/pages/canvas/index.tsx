@@ -129,7 +129,7 @@ export default function CanvasPage() {
                 {!hydrated ? (
                     <section role="status" aria-label={canvasTranslate("正在加载画布")} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
                         {Array.from({ length: 6 }, (_, index) => (
-                            <div key={index} className="flex min-h-44 flex-col justify-between rounded-2xl bg-[#f1eee8] p-5 dark:bg-white/5">
+                            <div key={index} className="flex min-h-44 flex-col justify-between rounded-2xl bg-[#f1eee8] p-5 dark:bg-card">
                                 <div className="space-y-3">
                                     <Skeleton className="h-6 w-2/3 rounded-lg" />
                                     <Skeleton className="h-4 w-1/2 rounded" />

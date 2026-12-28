@@ -278,7 +278,7 @@
   flex-direction: column;
   gap: 8px;
 }
-.dark .sample-route img {
+.dark .sample-route .route-providers img {
   filter: brightness(0) invert(1);
 }
 .sample-calendar {

@@ -66,7 +66,11 @@ export default defineConfig({
   cleanUrls: true,
   title: 'New API 文档',
   description: 'New API 使用、部署与开发文档',
-  head: [['link', { rel: 'icon', href: '/docs/logo.png' }]],
+  head: [
+    ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/docs/paxapi-x-32.png' }],
+    ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/docs/paxapi-touch.png' }],
+    ['link', { rel: 'mask-icon', color: '#3ea4ec', href: '/docs/paxapi-mask.svg' }],
+  ],
   locales: {
     root: {
       label: '简体中文',
