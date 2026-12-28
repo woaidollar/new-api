@@ -54,6 +54,22 @@ function installApiFixtures(createdPayloads: Array<Record<string, unknown>>) {
     switch (url) {
       case '/api/status':
         return { data: { data: { default_use_auto_group: true } } }
+      case '/api/pricing':
+        return {
+          data: {
+            success: true,
+            vendors: [
+              { id: 1, name: 'OpenAI' },
+              { id: 2, name: 'Anthropic' },
+              { id: 3, name: 'Unavailable' },
+            ],
+            data: [
+              { vendor_id: 1, enable_groups: ['default', 'private'] },
+              { vendor_id: 2, enable_groups: ['vip', 'default'] },
+              { vendor_id: 3, enable_groups: ['private'] },
+            ],
+          },
+        }
       case '/api/user/models':
         return { data: { success: true, data: [] } }
       case '/api/user/self/groups':
@@ -205,6 +221,51 @@ afterEach(() => {
   }
 })
 
+describe('API key vendor shortcuts', () => {
+  test('limits choices to usable vendor groups and never submits a hidden group', async () => {
+    const payloads: Array<Record<string, unknown>> = []
+    installApiFixtures(payloads)
+    await renderCreateDrawer()
+    const group = getControlByLabel('Group')
+    const all = await screen.findByRole('button', { name: 'All model vendors' })
+    expect(all).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: 'Unavailable' })).toBeNull()
+    changeInput(getControlByLabel('Name'), 'vendor-key')
+    fireEvent.click(findButton('OpenAI', true))
+    expect(group).toHaveTextContent('Select a group')
+    expect(findButton('Save changes', true)).toBeDisabled()
+    expect(screen.queryByText('Auto group order')).toBeNull()
+    const form = group.closest('form')
+    if (!form) throw new Error('Missing API key form')
+    await act(async () => {
+      fireEvent.submit(form)
+    })
+    expect(payloads).toHaveLength(0)
+    fireEvent.click(group)
+    expect(screen.queryByText('Priority access')).toBeNull()
+    expect(screen.queryByText('Automatic routing')).toBeNull()
+    fireEvent.click(screen.getByText('Standard access'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Anthropic' }))
+    expect(group).toHaveTextContent('Standard access')
+    selectComboboxOption(group, 'Priority access')
+    fireEvent.click(all)
+    expect(group).toHaveTextContent('Priority access')
+    fireEvent.click(findButton('Save changes', true))
+    await waitFor(() => expect(payloads).toHaveLength(1))
+    expect(payloads[0].group).toBe('vip')
+    expect(payloads[0]).not.toHaveProperty('vendor_id')
+  })
+
+  test('restores the original auto group when the vendor filter is cleared', async () => {
+    installApiFixtures([])
+    await renderCreateDrawer()
+    fireEvent.click(await screen.findByRole('button', { name: 'Anthropic' }))
+    fireEvent.click(findButton('All model vendors', true))
+    expect(getControlByLabel('Group')).toHaveTextContent('Automatic routing')
+    expect(findButton('Save changes', true)).toBeEnabled()
+  })
+})
+
 describe('API keys mutate drawer Auto group integration', () => {
   test('inherits the root Auto order and sends an empty override for every batch-created key', async () => {
     const createdPayloads: Array<Record<string, unknown>> = []
@@ -345,6 +406,9 @@ describe('API key expiry across editing sessions', () => {
       )
       await waitFor(() => expect(screen.getByLabelText('Time')).toBeEnabled())
 
+      expect(getControlByLabel('Group')).toHaveTextContent('Standard access')
+      fireEvent.click(await screen.findByRole('button', { name: 'OpenAI' }))
+      expect(getControlByLabel('Group')).toHaveTextContent('Standard access')
       if (finish === 'save') {
         fireEvent.click(findButton('Save changes', true))
         await waitFor(() => expect(put).toHaveBeenCalled())
@@ -373,6 +437,10 @@ describe('API key expiry across editing sessions', () => {
         screen.getByRole('button', { name: 'Never expires' })
       ).toBeVisible()
       expect(screen.getByLabelText('Time')).toBeDisabled()
+      expect(findButton('All model vendors', true)).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      )
       fireEvent.click(findButton('Save changes', true))
       await waitFor(() =>
         expect(put).toHaveBeenLastCalledWith(

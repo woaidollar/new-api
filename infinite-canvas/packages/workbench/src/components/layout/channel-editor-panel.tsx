@@ -16,13 +16,14 @@ import { ModelIcon } from "@workbench/components/model-icon";
 import { workbenchMessageOptions } from "@workbench/components/ui/sonner";
 import { defaultCallScriptId, detectChannelModel } from "@workbench/lib/model-utils";
 import { channels } from "@workbench/services/channels/runtime";
-import { channelWrites, createModelGroup, useConfigStore } from "@workbench/stores/use-config-store";
+import { channelWrites, createModelGroup, siteApiOnly, useConfigStore } from "@workbench/stores/use-config-store";
 import { listCallScripts, useCallScriptStore } from "@workbench/stores/use-call-script-store";
 import { modelCapabilities } from "@infinite-canvas/shared/models";
 import { ModelCallSelectModal } from "./model-call-select-modal";
 import { ModelSelectModal, type FetchedModelList } from "./model-select-modal";
 import { ChannelRemoveConfirmation } from "./channel-remove-confirmation";
 import { ChannelSegments } from "./channel-segments";
+import { SiteTokenSelect } from "./site-token-select";
 import { SettingsPasswordInput } from "./settings-network-controls";
 import styles from "./app-config-modal.module.css";
 
@@ -62,6 +63,16 @@ export function ChannelEditorPanel({ channel, groupId, onChange, newChannel }: {
         void fetchModels(fetchButton.current);
     }, [autoFetch]);
 
+    const selectToken = (siteTokenId: number) => {
+        request.current?.abort();
+        setFetched(null);
+        setLoading(false);
+        setSelected(new Set());
+        const next = { ...(group ?? createModelGroup({ name: "NO.1" })), siteTokenId };
+        onChange({ ...channel, groups: group ? channel.groups.map(item => item.id === next.id ? next : item) : [...channel.groups, next] });
+        useConfigStore.setState({ autoFetchGroupId: next.id });
+    };
+
     const patchGroup = (value: Partial<ModelGroup>) => {
         if (value.apiKey !== undefined) {
             request.current?.abort();
@@ -93,8 +104,8 @@ export function ChannelEditorPanel({ channel, groupId, onChange, newChannel }: {
         setManual("");
     };
     const fetchModels = async (trigger: HTMLButtonElement) => {
-        if (!channel.baseUrl || (!group?.apiKey && !group?.hasApiKey)) {
-            toast.error(canvasTranslate("请先填写渠道服务地址和此分组的 API Key"), workbenchMessageOptions.error);
+        if (!channel.baseUrl || (siteApiOnly ? !group?.siteTokenId : !group?.apiKey && !group?.hasApiKey)) {
+            toast.error(canvasTranslate(siteApiOnly ? "请在渠道设置中选择本站 API Key。" : "请先填写渠道服务地址和此分组的 API Key"), workbenchMessageOptions.error);
             return;
         }
         request.current?.abort();
@@ -127,10 +138,11 @@ export function ChannelEditorPanel({ channel, groupId, onChange, newChannel }: {
         <div className="flex h-6 items-center">
             <label htmlFor={keyInputId} className="text-xs font-medium">API Key</label>
         </div>
+        {siteApiOnly ? <SiteTokenSelect id={keyInputId} tokenId={group?.siteTokenId} onSelect={selectToken} /> :
         <SettingsPasswordInput id={keyInputId} label={canvasTranslate("密钥")} value={keyDraft ?? group?.apiKey ?? ""} onChange={(event) => setKeyDraft(event.target.value)} onBlur={() => {
             if (keyDraft !== undefined && keyDraft !== (group?.apiKey ?? "")) patchGroup({ apiKey: keyDraft, hasApiKey: Boolean(keyDraft) });
             setKeyDraft(undefined);
-        }} placeholder={group?.hasApiKey ? canvasTranslate("已保存，输入新密钥可替换") : canvasTranslate("填写此分组的密钥")} />
+        }} placeholder={group?.hasApiKey ? canvasTranslate("已保存，输入新密钥可替换") : canvasTranslate("填写此分组的密钥")} />}
     </div>;
     const formatControl = <div className="flex shrink-0 items-center gap-2">
         <span className="whitespace-nowrap text-(--channel-secondary)">{canvasTranslate("列表格式")}</span>
@@ -214,10 +226,10 @@ export function ChannelEditorPanel({ channel, groupId, onChange, newChannel }: {
                                         </article>
                                     );
                                 }) : <div className="py-8 text-center text-xs text-(--channel-secondary)">{canvasTranslate("没有匹配的模型，请调整搜索词。")}</div>}
-                            </div> : <div className="py-6 text-center text-xs text-(--channel-secondary)">{canvasTranslate("填写 API Key 后点击「拉取模型列表」，拉取到的模型会显示在这里；也可以直接输入模型名称添加。")}</div>}
+                            </div> : <div className="py-6 text-center text-xs text-(--channel-secondary)">{canvasTranslate(siteApiOnly ? "选择本站 API Key 后会自动拉取模型列表。" : "填写 API Key 后点击「拉取模型列表」，拉取到的模型会显示在这里；也可以直接输入模型名称添加。")}</div>}
                         </>
                     </div>
-                ) : <div className="py-8 text-center text-sm text-(--channel-secondary)">{canvasTranslate("选择或新增 Key 分组，填写密钥并管理模型。")}</div>}
+                ) : <div className="py-8 text-center text-sm text-(--channel-secondary)">{canvasTranslate(siteApiOnly ? "请在渠道设置中选择本站 API Key。" : "选择或新增 Key 分组，填写密钥并管理模型。")}</div>}
             </div>
             {fetched && group ? <ModelSelectModal group={group} {...fetched} onConfirm={addModels} onClose={() => setFetched(null)} /> : null}
             {callTarget ? <ModelCallSelectModal {...callTarget} onSelect={updateModel} onClose={() => setCallTarget(null)} /> : null}

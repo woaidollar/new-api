@@ -20,7 +20,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, Settings2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useForm, type SubmitErrorHandler } from 'react-hook-form'
+import { useForm, useWatch, type SubmitErrorHandler } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 
@@ -41,6 +41,15 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
 import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
   Form,
   FormControl,
   FormDescription,
@@ -50,17 +59,13 @@ import {
   FormMessage,
 } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { LabelledSwitch } from '@/components/ui/labelled-switch'
 import { Textarea } from '@/components/ui/textarea'
+import { usePricingData } from '@/features/pricing/hooks/use-pricing-data'
+import {
+  getGroupsForModels,
+  getModelVendors,
+} from '@/features/pricing/lib/model-category'
 import { RelatedPolicyLink } from '@/features/system-settings/request-policies/related-policy-link'
 import { useGroupLabel } from '@/hooks/use-group-label'
 import { useStatus } from '@/hooks/use-status'
@@ -93,6 +98,7 @@ import {
   ApiKeyGroupCombobox,
   type ApiKeyGroupOption,
 } from './api-key-group-combobox'
+import { ApiKeyVendorBar } from './api-key-vendor-bar'
 import { useApiKeys } from './api-keys-provider'
 import { AutoGroupOrderEditor } from './auto-group-order-editor'
 
@@ -179,6 +185,24 @@ export function ApiKeysMutateDrawer({
       })),
     [groupsData, t, i18n.language, groupLabel]
   )
+  const [vendorId, setVendorId] = useState<number | null>(null)
+  const pricing = usePricingData(open, false)
+  const vendorOptions = useMemo(() => {
+    if (!open) return []
+    return getModelVendors(pricing.vendors, pricing.models).flatMap(
+      (vendor) => {
+        const names = new Set(
+          getGroupsForModels(
+            pricing.models.filter((model) => model.vendor_id === vendor.id)
+          )
+        )
+        const options = groups.filter((group) => names.has(group.value))
+        return options.length ? [{ ...vendor, options }] : []
+      }
+    )
+  }, [open, pricing.vendors, pricing.models, groups])
+  const activeVendor = vendorOptions.find((vendor) => vendor.id === vendorId)
+  const visibleGroups = activeVendor?.options ?? groups
   const backendHasAuto = groups.some((g) => g.value === 'auto')
   const availableAutoGroupNames = useMemo(
     () => groups.filter((group) => group.value !== 'auto').map((g) => g.value),
@@ -212,13 +236,22 @@ export function ApiKeysMutateDrawer({
     defaultValues: getApiKeyFormDefaultValues(defaultUseAutoGroup),
   })
 
+  const formTarget =
+    isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
+  if (
+    initializedTarget !== null &&
+    (!open || initializedTarget !== formTarget)
+  ) {
+    setVendorId(null)
+    setInitializedTarget(null)
+  }
+
   // Load existing data when updating
   useEffect(() => {
     if (!open) {
       form.reset(
         getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
       )
-      setInitializedTarget(null)
       return
     }
     if (
@@ -232,25 +265,24 @@ export function ApiKeysMutateDrawer({
     if (isUpdate && (!apiKeyFetched || apiKeyFetching)) return
     if (!isUpdate && statusLoading) return
 
-    const target = isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
-    if (initializedTarget === target) return
+    if (initializedTarget === formTarget) return
     if (isUpdate && currentRow) {
-      if (apiKeyData?.success && apiKeyData.data) {
-        form.reset(
-          transformApiKeyToFormDefaults(
-            apiKeyData.data,
-            availableAutoGroupNames,
-            maxAutoGroups
-          )
+      if (!apiKeyData?.success || !apiKeyData.data) return
+      form.reset(
+        transformApiKeyToFormDefaults(
+          apiKeyData.data,
+          availableAutoGroupNames,
+          maxAutoGroups
         )
-        setInitializedTarget(target)
-      }
+      )
     } else {
       form.reset(
         getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto)
       )
-      setInitializedTarget(target)
     }
+    // Unlock the dialog only after React Hook Form has reset to this target.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setInitializedTarget(formTarget)
   }, [
     open,
     isUpdate,
@@ -269,12 +301,18 @@ export function ApiKeysMutateDrawer({
     availableAutoGroupNames,
     maxAutoGroups,
     initializedTarget,
+    formTarget,
   ])
-
-  const formTarget =
-    isUpdate && currentRow ? `update:${currentRow.id}` : 'create'
   const isFormInitialized = initializedTarget === formTarget
-  const selectedGroup = form.watch('group')
+  const [selectedGroup, autoGroupsMode, unlimitedQuota] = useWatch({
+    control: form.control,
+    name: ['group', 'auto_groups_mode', 'unlimited_quota'],
+  })
+  // Keep the original value until the user picks a replacement. Clearing the
+  // filter restores it, including an unsaved custom Auto order.
+  const needsGroup =
+    !!activeVendor &&
+    !visibleGroups.some((group) => group.value === selectedGroup)
 
   // Correct group after groups load: if the form value is not in available groups, fall back
   useEffect(() => {
@@ -295,6 +333,13 @@ export function ApiKeysMutateDrawer({
   }, [groups, form, selectedGroup])
 
   const onSubmit = async (data: ApiKeyFormValues) => {
+    if (
+      activeVendor &&
+      !visibleGroups.some((group) => group.value === data.group)
+    ) {
+      form.setError('group', { message: t('Select a group') })
+      return
+    }
     setIsSubmitting(true)
     try {
       const basePayload = transformFormDataToPayload(data)
@@ -374,14 +419,10 @@ export function ApiKeysMutateDrawer({
   const quotaPlaceholder = tokensOnly
     ? t('Enter quota in tokens')
     : t('Enter quota in {{currency}}', { currency: currencyLabel })
-  const autoGroupsMode = form.watch('auto_groups_mode')
-  const unlimitedQuota = form.watch('unlimited_quota')
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className='api-key-drawer bg-background text-foreground flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[620px]'
-      >
+      <DialogContent className='api-key-drawer bg-background text-foreground flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[620px]'>
         <DialogHeader className={sideDrawerHeaderClassName()}>
           <DialogTitle className='text-foreground/85 text-[16px] font-medium'>
             {isUpdate ? t('Update API Key') : t('Create API Key')}
@@ -395,10 +436,12 @@ export function ApiKeysMutateDrawer({
         <Form {...form}>
           <form
             id='api-key-form'
-            onSubmit={form.handleSubmit(onSubmit, onInvalid)}
+            onSubmit={(event) => form.handleSubmit(onSubmit, onInvalid)(event)}
             aria-busy={!isFormInitialized}
             inert={!isFormInitialized || isSubmitting ? true : undefined}
-            className={sideDrawerFormClassName('gap-5')}
+            className={sideDrawerFormClassName(
+              'min-w-0 gap-5 [&>section]:shrink-0'
+            )}
           >
             <SideDrawerSection className='border-0 pb-0'>
               <FormField
@@ -415,15 +458,34 @@ export function ApiKeysMutateDrawer({
                 )}
               />
 
+              {vendorOptions.length > 0 && (
+                <ApiKeyVendorBar
+                  vendors={vendorOptions}
+                  value={activeVendor?.id ?? null}
+                  onChange={(id) => {
+                    form.clearErrors('group')
+                    setVendorId(id)
+                  }}
+                />
+              )}
+
               <FormField
                 control={form.control}
                 name='group'
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('Group')}</FormLabel>
+                    <div className='flex items-center gap-2'>
+                      <FormLabel>{t('Group')}</FormLabel>
+                      <span
+                        aria-live='polite'
+                        className='text-muted-foreground text-xs tabular-nums'
+                      >
+                        ({visibleGroups.length})
+                      </span>
+                    </div>
                     <FormControl>
                       <ApiKeyGroupCombobox
-                        options={groups}
+                        options={visibleGroups}
                         value={field.value}
                         onValueChange={(group) => {
                           field.onChange(group)
@@ -445,7 +507,7 @@ export function ApiKeysMutateDrawer({
                 )}
               />
 
-              {selectedGroup === 'auto' && (
+              {!needsGroup && selectedGroup === 'auto' && (
                 <FormField
                   control={form.control}
                   name='auto_groups'
@@ -486,7 +548,7 @@ export function ApiKeysMutateDrawer({
                 />
               )}
 
-              {selectedGroup === 'auto' && (
+              {!needsGroup && selectedGroup === 'auto' && (
                 <FormField
                   control={form.control}
                   name='cross_group_retry'
@@ -520,16 +582,16 @@ export function ApiKeysMutateDrawer({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('Expiration Time')}</FormLabel>
-                    <div className='grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center'>
+                    <div className='flex flex-wrap items-center gap-2 [&>div:first-child]:flex-auto'>
                       <FormControl>
                         <DateTimePicker
                           value={field.value ?? undefined}
                           onChange={(date) => field.onChange(date ?? null)}
                           placeholder={t('Never expires')}
-                          className='min-w-0 [&_input[type=time]]:w-24 sm:[&_input[type=time]]:w-32'
+                          className='min-w-0 flex-wrap [&_button:first-child]:min-w-fit [&_input[type=time]]:w-24 sm:[&_input[type=time]]:w-32'
                         />
                       </FormControl>
-                      <div className='grid grid-cols-4 gap-2 sm:flex'>
+                      <div className='flex flex-wrap gap-2 max-sm:[&>button]:flex-auto'>
                         <Button
                           type='button'
                           variant='outline'
@@ -643,7 +705,9 @@ export function ApiKeysMutateDrawer({
                 control={form.control}
                 name='unlimited_quota'
                 render={({ field }) => (
-                  <FormItem className={sideDrawerSwitchItemClassName('border-0')}>
+                  <FormItem
+                    className={sideDrawerSwitchItemClassName('border-0')}
+                  >
                     <div className='flex flex-col gap-0.5'>
                       <FormLabel className='text-sm'>
                         {t('Unlimited Quota')}
@@ -788,8 +852,8 @@ export function ApiKeysMutateDrawer({
           </DialogClose>
           <Button
             type='button'
-            onClick={form.handleSubmit(onSubmit, onInvalid)}
-            disabled={!isFormInitialized || isSubmitting}
+            onClick={(event) => form.handleSubmit(onSubmit, onInvalid)(event)}
+            disabled={!isFormInitialized || isSubmitting || needsGroup}
             className='w-full text-[13px] font-normal sm:w-auto'
           >
             {isSubmitting ? t('Saving...') : t('Save changes')}

@@ -1,3 +1,4 @@
+import { siteApiOnly } from "../services/channels/site";
 import { canvasTranslate } from "@infinite-canvas/plugin-sdk/i18n";
 import { StorageError } from "@infinite-canvas/shared/storage-data";
 import { useMemo } from "react";
@@ -54,20 +55,18 @@ export type AiConfig = {
 
 export const CONFIG_STORE_KEY = "infinite-canvas-v1:ai_config_store";
 const GROUP_MODEL_SEPARATOR = "::";
-export const siteApiOnly = import.meta.env?.VITE_SITE_API_ONLY === "true";
+export { siteApiOnly };
 export const siteApiBase = () => window.location.origin;
 
 function normalizeSiteChannels(channels: ModelChannel[]): ModelChannel[] {
     if (!siteApiOnly) return channels;
-    const origin = siteApiBase();
-    return channels.map(channel => {
-        let sameSite = false;
-        try { sameSite = new URL(channel.baseUrl).origin === origin; } catch { /* no valid address */ }
-        return {
-            ...channel, name: "本站 NewAPI", baseUrl: origin,
-            groups: sameSite ? channel.groups : channel.groups.map(group => ({ ...group, apiKey: "", hasApiKey: false })),
-        };
-    });
+    return channels.map(channel => ({
+        ...channel, name: "本站 NewAPI", baseUrl: siteApiBase(),
+        groups: channel.groups.map(group => ({
+            ...group, apiKey: "", hasApiKey: false,
+            siteTokenId: Number.isSafeInteger(group.siteTokenId) && (group.siteTokenId ?? 0) > 0 ? group.siteTokenId : undefined,
+        })),
+    }));
 }
 
 const OPENAI_BASE_URL = "https://api.openai.com";
@@ -176,13 +175,13 @@ export function getModelConfigIssue(config: AiConfig, value: string, scripts: Ca
     else if (decoded && !group) reason = "groupUnavailable";
     else if (!channel || !group || !model) reason = "modelUnavailable";
     else if (!channel.baseUrl) reason = "baseUrlRequired";
-    else if (!group.apiKey && !group.hasApiKey) reason = "apiKeyRequired";
+    else if (siteApiOnly ? !group.siteTokenId : !group.apiKey && !group.hasApiKey) reason = "apiKeyRequired";
     else if (!scriptId) reason = "scriptRequired";
     else if (!script) reason = "scriptUnavailable";
     else if (script.capability !== model.capability) reason = "scriptCapabilityMismatch";
     else if (!script.source) reason = "scriptEmpty";
     else return null;
-    return { message: ({ "modelRequired": "尚未选择模型，请关闭设置，在生成面板选择模型后重新发送。", "groupUnavailable": `模型「${name}」原来使用的渠道或分组已不存在，请在生成面板重新选择。`, "modelUnavailable": `当前分组无法确定模型「${name}」，请添加该模型，或在生成面板重新选择对应分组的模型。`, "baseUrlRequired": `渠道「${channel?.name}」未填写服务地址，请编辑该渠道并填写服务地址。`, "apiKeyRequired": `分组「${group?.name}」未填写密钥，请编辑该分组并填写 API Key。`, "scriptRequired": `模型「${name}」尚未选择调用方式，请在渠道设置中选择。`, "scriptUnavailable": `模型「${name}」所选调用方式已被删除或不可用，请在渠道设置中重新选择。`, "scriptCapabilityMismatch": `模型「${name}」所选调用方式与模型用途不匹配，请在渠道设置中重新选择。`, "scriptEmpty": `模型「${name}」所选调用方式没有内容，请重新选择或补全调用脚本。` } as Record<string, string>)[reason], channelId: channel?.id, groupId: group?.id };
+    return { message: ({ "modelRequired": "尚未选择模型，请关闭设置，在生成面板选择模型后重新发送。", "groupUnavailable": `模型「${name}」原来使用的渠道或分组已不存在，请在生成面板重新选择。`, "modelUnavailable": `当前分组无法确定模型「${name}」，请添加该模型，或在生成面板重新选择对应分组的模型。`, "baseUrlRequired": `渠道「${channel?.name}」未填写服务地址，请编辑该渠道并填写服务地址。`, "apiKeyRequired": siteApiOnly ? canvasTranslate("请在渠道设置中选择本站 API Key。") : `分组「${group?.name}」未填写密钥，请编辑该分组并填写 API Key。`, "scriptRequired": `模型「${name}」尚未选择调用方式，请在渠道设置中选择。`, "scriptUnavailable": `模型「${name}」所选调用方式已被删除或不可用，请在渠道设置中重新选择。`, "scriptCapabilityMismatch": `模型「${name}」所选调用方式与模型用途不匹配，请在渠道设置中重新选择。`, "scriptEmpty": `模型「${name}」所选调用方式没有内容，请重新选择或补全调用脚本。` } as Record<string, string>)[reason], channelId: channel?.id, groupId: group?.id };
 }
 
 export const useConfigStore = create<ConfigStore>()(persist(
@@ -225,8 +224,8 @@ export function normalizeChannelModels(models: ChannelModel[]): ChannelModel[] {
     }).map((model) => ({ ...model, scriptId: model.scriptId ?? defaultCallScriptId(model.name, model.capability) }));
 }
 
-export function createModelGroup({ id = nanoid(), name = "新分组", apiKey = "", hasApiKey = false, models = [] }: Partial<ModelGroup> = {}): ModelGroup {
-    return { id, name, apiKey, hasApiKey, models: normalizeChannelModels(models) };
+export function createModelGroup({ id = nanoid(), name = "新分组", apiKey = "", hasApiKey = false, siteTokenId, models = [] }: Partial<ModelGroup> = {}): ModelGroup {
+    return { id, name, apiKey, hasApiKey, siteTokenId, models: normalizeChannelModels(models) };
 }
 
 export function nextModelGroupName(groups: Pick<ModelGroup, "name">[]) {
@@ -283,7 +282,8 @@ export function resolveModelRequestConfig(config: AiConfig, value: string, reque
         groupId: group.id,
         model: model!.name,
         baseUrl: channel.baseUrl,
-        apiKey: group.apiKey,
+        apiKey: siteApiOnly ? "site" : group.apiKey,
+        siteTokenId: group.siteTokenId,
         systemPrompt: config.systemPrompt,
         reasoningEffort: config.reasoningEffort,
         scriptId,

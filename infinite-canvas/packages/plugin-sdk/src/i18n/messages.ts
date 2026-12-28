@@ -1,6 +1,16 @@
 // Built-in interface messages. User-authored content is stored unchanged.
 // Use en-US spelling and plain international English. Prefer direct instructions and avoid idioms.
 export const canvasMessages: Record<string, readonly [string, string]> = {
+  "选择本站 API Key": ["Select an API key from your account", "選擇本站 API 金鑰"],
+  "请在渠道设置中选择本站 API Key。": ["Select an API key from your account in Channel settings.", "請在渠道設定中選擇本站 API 金鑰。"],
+  "选择本站 API Key 后会自动拉取模型列表。": ["Select an API key to load its models automatically.", "選擇本站 API 金鑰後會自動載入模型清單。"],
+  "请从本站控制台打开画布并选择 API Key": ["Open the canvas in the dashboard to select an API key", "請從本站控制台開啟畫布並選擇 API 金鑰"],
+  "密钥列表加载失败，请重试": ["Couldn’t load API keys. Try again.", "無法載入金鑰清單，請重試"],
+  "正在加载密钥…": ["Loading API keys…", "正在載入金鑰…"],
+  "暂无可用密钥，请先创建": ["No available API keys. Create one to get started.", "目前沒有可用的金鑰，請先建立"],
+  "原密钥不可用，请重新选择": ["This API key is unavailable. Select another.", "原金鑰已無法使用，請重新選擇"],
+  "创建新的 API Key": ["Create a new API key", "建立新的 API 金鑰"],
+  "刷新密钥列表": ["Refresh API keys", "重新整理金鑰清單"],
   "创作数据仅保存在当前浏览器的 IndexedDB 本地数据库。清除当前浏览器缓存，将导致数据永久丢失。请定期下载备份。": [
     "Your creative data is stored only in this browser's local IndexedDB database. Clearing this browser's cache will permanently erase it. Download backups regularly.",
     "創作資料僅儲存在目前瀏覽器的 IndexedDB 本機資料庫。清除目前瀏覽器快取將導致資料永久遺失。請定期下載備份。"

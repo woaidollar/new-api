@@ -29,6 +29,8 @@ export type ModelGroup = {
      * 本分组拉取模型和生成时使用的密钥。
      */
     apiKey: string;
+    /** 本站模式仅保存令牌 ID，由宿主验证当前登录用户。 */
+    siteTokenId?: number;
     /**
      * 本地服务已保存密钥，页面不会收到其原文。
      */
@@ -62,13 +64,13 @@ export type ChannelSnapshot = { channels: ModelChannel[] };
 
 /** 每笔任务单独加盐，持久记录不需要保存渠道密钥。 */
 export function modelConnectionFingerprint(token: string, channel: ModelChannel, group: ModelGroup) {
-    return sha256(new TextEncoder().encode(JSON.stringify([token, channel.id, channel.baseUrl, group.id, group.apiKey])).buffer);
+    return sha256(new TextEncoder().encode(JSON.stringify([token, channel.id, channel.baseUrl, group.id, group.siteTokenId ?? group.apiKey])).buffer);
 }
 
 export const channelsSchema = z.array(z.object({
     id: z.string(), name: z.string(), baseUrl: z.string(),
     groups: z.array(z.object({
-        id: z.string(), name: z.string(), apiKey: z.string(), hasApiKey: z.boolean().optional(),
+        id: z.string(), name: z.string(), apiKey: z.string(), siteTokenId: z.number().int().positive().optional(), hasApiKey: z.boolean().optional(),
         models: z.array(z.object({
             name: z.string(), capability: z.enum(modelCapabilities), scriptId: z.string().optional(),
             agentSettings: z.object({ contextWindow: z.number().optional(), reasoningEffort: z.enum(["auto", "low", "medium", "high", "xhigh"]).optional(), autoCompact: z.boolean().optional() }).optional(),

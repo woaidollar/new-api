@@ -11,6 +11,9 @@ import { useTranslation } from 'react-i18next'
 
 import { AnimatedOutlet } from '@/components/page-transition'
 import { useTheme } from '@/context/theme-provider'
+import { useAuthStore } from '@/stores/auth-store'
+
+import { createCanvasHost } from './site-canvas-host'
 
 type CanvasPage = 'create' | 'canvas' | 'prompts'
 
@@ -38,7 +41,19 @@ function SiteCanvasFrame({ page }: { page: CanvasPage }) {
     prompts: t('Prompt Library'),
   }[page]
   const search = useRouterState({ select: (state) => state.location.searchStr })
+  const userId = useAuthStore((state) => state.auth.user?.id)
   const frame = useRef<HTMLIFrameElement>(null)
+  const attachFrame = useCallback(
+    (element: HTMLIFrameElement | null) => {
+      frame.current = element
+      if (element && userId) {
+        Object.assign(element, {
+          canvasHost: createCanvasHost(element, userId),
+        })
+      }
+    },
+    [userId]
+  )
   const [src] = useState(() => {
     const params = new URLSearchParams(search)
     const project = params.get('project')
@@ -198,7 +213,8 @@ function SiteCanvasFrame({ page }: { page: CanvasPage }) {
           document.body
         )}
       <iframe
-        ref={frame}
+        key={userId}
+        ref={attachFrame}
         data-newapi-canvas-frame
         src={src}
         title={title}

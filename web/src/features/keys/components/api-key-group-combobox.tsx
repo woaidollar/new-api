@@ -122,7 +122,7 @@ export function ApiKeyGroupCombobox({
           <span className='min-w-0 flex-1'>
             <span
               className={cn(
-                'block truncate text-[13px] font-normal',
+                'block text-[13px] font-normal [overflow-wrap:anywhere] whitespace-normal',
                 selectedOption ? 'text-foreground/75' : 'text-muted-foreground'
               )}
             >
@@ -160,7 +160,7 @@ export function ApiKeyGroupCombobox({
             value={searchValue}
             onValueChange={setSearchValue}
           />
-          <CommandList className='max-h-[360px]'>
+          <CommandList className='max-h-[min(360px,45dvh,calc(var(--available-height,100dvh)-3rem))]'>
             <CommandEmpty>{t('No group found.')}</CommandEmpty>
             <CommandGroup>
               {filteredOptions.map((option) => {
@@ -194,7 +194,7 @@ export function ApiKeyGroupCombobox({
                       )}
                     />
                     <span className='min-w-0 flex-1'>
-                      <span className='text-foreground/75 block truncate text-[13px] font-normal'>
+                      <span className='text-foreground/75 block text-[13px] font-normal [overflow-wrap:anywhere] whitespace-normal'>
                         {option.label}
                       </span>
                       {option.desc && (

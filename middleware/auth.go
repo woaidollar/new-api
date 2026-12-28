@@ -531,51 +531,103 @@ func TokenAuthReadOnly() func(c *gin.Context) {
 	}
 }
 
-func TokenAuth() func(c *gin.Context) {
-	return func(c *gin.Context) {
-		// 先检测是否为ws
-		applyWebSocketSubprotocolAuthorization(c.Request.Header)
-		// 检查path包含/v1/messages 或 /v1/models
-		if strings.Contains(c.Request.URL.Path, "/v1/messages") || strings.Contains(c.Request.URL.Path, "/v1/models") {
-			anthropicKey := c.Request.Header.Get("x-api-key")
-			if anthropicKey != "" {
-				c.Request.Header.Set("Authorization", "Bearer "+anthropicKey)
-			}
+// Canvas requests carry a dashboard session and a non-secret token ID.
+// Never put either the dashboard credential or the resolved key in upstream headers.
+func authenticateCanvasToken(c *gin.Context, credential string) (*model.Token, error) {
+	c.Request.Header.Del("Authorization")
+	path := c.Request.URL.Path
+	if (!strings.HasPrefix(path, "/v1/") && !strings.HasPrefix(path, "/v1beta/")) ||
+		(c.Request.Method != http.MethodGet && c.Request.Method != http.MethodPost) ||
+		c.GetHeader("Upgrade") != "" || c.GetHeader("Sec-WebSocket-Protocol") != "" ||
+		c.GetHeader("x-api-key") != "" || c.GetHeader("x-goog-api-key") != "" ||
+		c.GetHeader("mj-api-secret") != "" || c.Request.URL.Query().Has("key") {
+		return nil, model.ErrTokenInvalid
+	}
+	id, raw, ok := strings.Cut(credential, " ")
+	tokenID, err := strconv.Atoi(id)
+	if !ok || err != nil || tokenID <= 0 {
+		return nil, model.ErrTokenInvalid
+	}
+	identity, err := service.ParseAccessToken(raw)
+	if err != nil {
+		return nil, model.ErrTokenInvalid
+	}
+	_, user, err := service.ValidateLoginSession(identity)
+	if err != nil || user.Role < common.RoleCommonUser || !validUserInfo(user.Username, user.Role) {
+		return nil, model.ErrTokenInvalid
+	}
+	token, err := model.GetTokenByIds(tokenID, user.Id)
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, model.ErrTokenInvalid
+	}
+	if err != nil {
+		return nil, model.ErrDatabase
+	}
+	if token.Status != common.TokenStatusEnabled || token.Key == "" ||
+		(token.ExpiredTime != -1 && token.ExpiredTime <= common.GetTimestamp()) ||
+		(!token.UnlimitedQuota && token.RemainQuota <= 0) {
+		return nil, model.ErrTokenInvalid
+	}
+	// Redis may already reflect quota usage pending a batched database write.
+	if common.RedisEnabled {
+		cached, err := model.ValidateUserToken(token.Key)
+		if err != nil || cached == nil || cached.Id != tokenID || cached.UserId != user.Id {
+			return nil, model.ErrTokenInvalid
 		}
-		// gemini api 从query中获取key
-		if c.Request.URL.Path == "/v1/models" ||
-			strings.HasPrefix(c.Request.URL.Path, "/v1beta/models") ||
-			strings.HasPrefix(c.Request.URL.Path, "/v1beta/openai/models") ||
-			strings.HasPrefix(c.Request.URL.Path, "/v1/models/") {
-			skKey := c.Query("key")
-			if skKey != "" {
-				c.Request.Header.Set("Authorization", "Bearer "+skKey)
-			}
-			// 从x-goog-api-key header中获取key
-			xGoogKey := c.Request.Header.Get("x-goog-api-key")
-			if xGoogKey != "" {
-				c.Request.Header.Set("Authorization", "Bearer "+xGoogKey)
-			}
+		if !token.UnlimitedQuota && !cached.UnlimitedQuota {
+			token.RemainQuota = min(token.RemainQuota, cached.RemainQuota)
 		}
-		key := c.Request.Header.Get("Authorization")
-		parts := make([]string, 0)
+	}
+	return token, nil
+}
+
+func relayCredentials(c *gin.Context) (*model.Token, []string, error) {
+	if raw, ok := strings.CutPrefix(c.GetHeader("Authorization"), "Canvas "); ok {
+		token, err := authenticateCanvasToken(c, raw)
+		return token, nil, err
+	}
+	// 先检测是否为ws
+	applyWebSocketSubprotocolAuthorization(c.Request.Header)
+	// 检查path包含/v1/messages 或 /v1/models
+	if strings.Contains(c.Request.URL.Path, "/v1/messages") || strings.Contains(c.Request.URL.Path, "/v1/models") {
+		anthropicKey := c.Request.Header.Get("x-api-key")
+		if anthropicKey != "" {
+			c.Request.Header.Set("Authorization", "Bearer "+anthropicKey)
+		}
+	}
+	// gemini api 从query中获取key
+	if c.Request.URL.Path == "/v1/models" ||
+		strings.HasPrefix(c.Request.URL.Path, "/v1beta/models") ||
+		strings.HasPrefix(c.Request.URL.Path, "/v1beta/openai/models") ||
+		strings.HasPrefix(c.Request.URL.Path, "/v1/models/") {
+		skKey := c.Query("key")
+		if skKey != "" {
+			c.Request.Header.Set("Authorization", "Bearer "+skKey)
+		}
+		// 从x-goog-api-key header中获取key
+		xGoogKey := c.Request.Header.Get("x-goog-api-key")
+		if xGoogKey != "" {
+			c.Request.Header.Set("Authorization", "Bearer "+xGoogKey)
+		}
+	}
+	key := c.Request.Header.Get("Authorization")
+	if strings.HasPrefix(key, "Bearer ") || strings.HasPrefix(key, "bearer ") {
+		key = strings.TrimSpace(key[7:])
+	}
+	if key == "" || key == "midjourney-proxy" {
+		key = c.Request.Header.Get("mj-api-secret")
 		if strings.HasPrefix(key, "Bearer ") || strings.HasPrefix(key, "bearer ") {
 			key = strings.TrimSpace(key[7:])
 		}
-		if key == "" || key == "midjourney-proxy" {
-			key = c.Request.Header.Get("mj-api-secret")
-			if strings.HasPrefix(key, "Bearer ") || strings.HasPrefix(key, "bearer ") {
-				key = strings.TrimSpace(key[7:])
-			}
-			key = strings.TrimPrefix(key, "sk-")
-			parts = strings.Split(key, "-")
-			key = parts[0]
-		} else {
-			key = strings.TrimPrefix(key, "sk-")
-			parts = strings.Split(key, "-")
-			key = parts[0]
-		}
-		token, err := model.ValidateUserToken(key)
+	}
+	parts := strings.Split(strings.TrimPrefix(key, "sk-"), "-")
+	token, err := model.ValidateUserToken(parts[0])
+	return token, parts, err
+}
+
+func TokenAuth() func(c *gin.Context) {
+	return func(c *gin.Context) {
+		token, parts, err := relayCredentials(c)
 		if token != nil {
 			id := c.GetInt("id")
 			if id == 0 {

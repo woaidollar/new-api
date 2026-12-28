@@ -35,6 +35,7 @@ export type ModelExecutionConfig = {
      * 此次调用使用的凭据，不随任务结果保存。
      */
     apiKey: string;
+    siteTokenId?: number;
     /**
      * 配置的系统提示词，保留给调用脚本使用。
      */

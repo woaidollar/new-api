@@ -665,3 +665,63 @@ func TestApplyWebSocketSubprotocolAuthorizationReadsRepeatedHeaders(t *testing.T
 	assert.True(t, applyWebSocketSubprotocolAuthorization(header))
 	assert.Equal(t, "Bearer sk-later-field", header.Get("Authorization"))
 }
+
+func TestCanvasTokenAuth(t *testing.T) {
+	require.NoError(t, i18n.Init())
+	gin.SetMode(gin.TestMode)
+	setupDashboardAuthMiddlewareTest(t)
+	require.NoError(t, model.DB.AutoMigrate(&model.Token{}))
+	owner := createMiddlewarePATUser(t, "canvas-owner", "canvas-owner-pat")
+	other := createMiddlewarePATUser(t, "canvas-other", "canvas-other-pat")
+	session, err := service.CreateLoginSession(owner.Id, "password", "127.0.0.1", "canvas-test")
+	require.NoError(t, err)
+	identity, err := service.ParseAccessToken(session.AccessToken)
+	require.NoError(t, err)
+	token := &model.Token{UserId: owner.Id, Key: "canvasmodelkey", Status: common.TokenStatusEnabled,
+		ExpiredTime: -1, RemainQuota: 100, ModelLimitsEnabled: true, ModelLimits: "test-model"}
+	require.NoError(t, model.DB.Create(token).Error)
+	foreign := &model.Token{UserId: other.Id, Key: "othermodelkey", UnlimitedQuota: true}
+	require.NoError(t, model.DB.Create(foreign).Error)
+
+	router := gin.New()
+	router.GET("/v1/models", TokenAuth(), func(c *gin.Context) {
+		assert.Empty(t, c.GetHeader("Authorization"))
+		assert.Equal(t, owner.Id, c.GetInt("id"))
+		assert.Equal(t, token.Id, c.GetInt("token_id"))
+		assert.Equal(t, 100, c.GetInt("token_quota"))
+		assert.True(t, c.GetBool("token_model_limit_enabled"))
+		c.Status(http.StatusOK)
+	})
+	request := func(id int, jwt, query string) int {
+		req := httptest.NewRequest(http.MethodGet, "/v1/models"+query, nil)
+		req.Header.Set("Authorization", fmt.Sprintf("Canvas %d %s", id, jwt))
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		assert.NotContains(t, rec.Body.String(), token.Key)
+		assert.NotContains(t, rec.Body.String(), session.AccessToken)
+		return rec.Code
+	}
+	valid := session.AccessToken
+	assert.Equal(t, http.StatusOK, request(token.Id, valid, ""))
+	assert.Equal(t, http.StatusUnauthorized, request(foreign.Id, valid, ""))
+	assert.Equal(t, http.StatusUnauthorized, request(token.Id, tamperDashboardToken(valid), ""))
+	assert.Equal(t, http.StatusUnauthorized, request(token.Id, issueExpiredDashboardAccessToken(t, identity), ""))
+	assert.Equal(t, http.StatusUnauthorized, request(token.Id, valid, "?key=other"))
+	for _, change := range []struct {
+		field             string
+		invalid, original any
+		status            int
+	}{
+		{"status", common.TokenStatusDisabled, common.TokenStatusEnabled, http.StatusUnauthorized},
+		{"expired_time", time.Now().Unix() - 1, -1, http.StatusUnauthorized},
+		{"remain_quota", 0, 100, http.StatusUnauthorized},
+		{"allow_ips", "10.0.0.1", "", http.StatusForbidden},
+	} {
+		require.NoError(t, model.DB.Model(token).Update(change.field, change.invalid).Error)
+		assert.Equal(t, change.status, request(token.Id, valid, ""), change.field)
+		require.NoError(t, model.DB.Model(token).Update(change.field, change.original).Error)
+	}
+	_, err = model.RevokeUserSession(owner.Id, session.Session.SID, "logout")
+	require.NoError(t, err)
+	assert.Equal(t, http.StatusUnauthorized, request(token.Id, valid, ""))
+}

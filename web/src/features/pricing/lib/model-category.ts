@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { EXCLUDED_GROUPS } from '../constants'
-import type { PricingModel } from '../types'
+import type { PricingModel, PricingVendor } from '../types'
 
 export type ModelCategory = 'text' | 'image' | 'video'
 
@@ -59,4 +59,30 @@ export function getGroupsForModels(models: PricingModel[]): string[] {
       )
     ),
   ].sort((a, b) => a.localeCompare(b, 'en'))
+}
+
+const VENDOR_ORDER = [
+  'anthropic',
+  'openai',
+  'google',
+  'meta',
+  'spacexsi',
+  'deepseek',
+]
+
+export function getModelVendors(
+  vendors: PricingVendor[],
+  models: PricingModel[]
+) {
+  const ids = new Set(models.map((model) => model.vendor_id))
+  const rank = (name: string) => {
+    const index = VENDOR_ORDER.indexOf(name.trim().toLowerCase())
+    return index < 0 ? VENDOR_ORDER.length : index
+  }
+  return vendors
+    .filter((vendor) => ids.has(vendor.id))
+    .sort(
+      (a, b) =>
+        rank(a.name) - rank(b.name) || a.name.localeCompare(b.name, 'en')
+    )
 }
