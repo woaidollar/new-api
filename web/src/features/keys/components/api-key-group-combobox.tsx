@@ -16,7 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { Check, ChevronsUpDown } from 'lucide-react'
+import { ChevronsUpDown } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -34,6 +34,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { getMarketplacePriceAmounts } from '@/features/pricing/lib/marketplace-prices'
 import { useMediaQuery } from '@/hooks'
 import { cn } from '@/lib/utils'
 
@@ -55,6 +56,8 @@ type ApiKeyGroupComboboxProps = {
   value?: string
   onValueChange: (value: string) => void
   placeholder?: string
+  priceRate?: number
+  benchmarkRate?: number
   disabled?: boolean
 }
 
@@ -63,6 +66,8 @@ export function ApiKeyGroupCombobox({
   value,
   onValueChange,
   placeholder,
+  priceRate,
+  benchmarkRate,
   disabled,
 }: ApiKeyGroupComboboxProps) {
   const { t } = useTranslation()
@@ -105,7 +110,7 @@ export function ApiKeyGroupCombobox({
             data-auto-group-effect={isAutoSelected ? 'trigger' : undefined}
             disabled={disabled}
             className={cn(
-              'border-input bg-muted/40 hover:bg-muted/55 hover:text-foreground active:bg-background data-popup-open:border-ring data-popup-open:bg-background data-popup-open:ring-ring/20 relative h-auto min-h-14 w-full justify-between gap-2 rounded-lg px-3 py-2 text-start shadow-none transition-[background-color,border-color,box-shadow] duration-150 data-popup-open:ring-[3px] sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3',
+              'border-input bg-background hover:bg-muted/40 data-popup-open:border-ring data-popup-open:ring-ring/20 relative h-auto min-h-8 w-full justify-between gap-2 rounded-lg px-2.5 py-1.5 text-start shadow-none data-popup-open:ring-1',
               isAutoSelected &&
                 cn(
                   AUTO_GROUP_FRAME_CLASS_NAME,
@@ -118,29 +123,13 @@ export function ApiKeyGroupCombobox({
         {isAutoSelected && (
           <AutoGroupFlowBorder shouldReduceMotion={shouldReduceMotion} />
         )}
-        <span className='flex min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3'>
-          <span className='min-w-0 flex-1'>
-            <span
-              className={cn(
-                'block text-[13px] font-normal [overflow-wrap:anywhere] whitespace-normal',
-                selectedOption ? 'text-foreground/75' : 'text-muted-foreground'
-              )}
-            >
-              {selectedOption?.label || placeholder || t('Select a group')}
-            </span>
-            {selectedOption?.desc && (
-              <span className='text-muted-foreground block max-w-full text-[10px] leading-snug [overflow-wrap:anywhere] break-words whitespace-normal sm:text-[11px]'>
-                {selectedOption.desc}
-              </span>
-            )}
-          </span>
-          <span className='hidden sm:block'>
-            <GroupRatioBadge
-              ratio={selectedOption?.ratio}
-              isAuto={isAutoSelected}
-              shouldReduceMotion={shouldReduceMotion}
-            />
-          </span>
+        <span
+          className={cn(
+            'min-w-0 text-[13px] font-normal leading-5 [overflow-wrap:anywhere] whitespace-normal',
+            !selectedOption && 'text-muted-foreground'
+          )}
+        >
+          {selectedOption?.label || placeholder || t('Select a group')}
         </span>
         <ChevronsUpDown
           aria-hidden='true'
@@ -153,7 +142,10 @@ export function ApiKeyGroupCombobox({
         onTouchMove={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
       >
-        <Command shouldFilter={false}>
+        <Command
+          shouldFilter={false}
+          className='p-0 [&_[data-slot=command-input-wrapper]]:p-2 [&_[data-slot=command-input-wrapper]]:pb-0'
+        >
           <CommandInput
             className='text-[13px] font-normal'
             placeholder={t('Search...')}
@@ -162,9 +154,23 @@ export function ApiKeyGroupCombobox({
           />
           <CommandList className='max-h-[min(360px,45dvh,calc(var(--available-height,100dvh)-3rem))]'>
             <CommandEmpty>{t('No group found.')}</CommandEmpty>
-            <CommandGroup>
+            <CommandGroup className='[&_[cmdk-group-items]]:divide-border p-0 [&_[cmdk-group-items]]:divide-y [&_[cmdk-group-items]]:divide-dashed'>
               {filteredOptions.map((option) => {
                 const isAutoOption = option.value === 'auto'
+                const comparison =
+                  !isAutoOption &&
+                  typeof option.ratio === 'number' &&
+                  Number.isFinite(option.ratio) &&
+                  option.ratio >= 0 &&
+                  priceRate &&
+                  benchmarkRate
+                    ? getMarketplacePriceAmounts(
+                        1,
+                        option.ratio,
+                        priceRate,
+                        benchmarkRate
+                      )
+                    : undefined
 
                 return (
                   <CommandItem
@@ -173,7 +179,7 @@ export function ApiKeyGroupCombobox({
                     data-auto-group-effect={isAutoOption ? 'option' : undefined}
                     onSelect={() => handleSelect(option.value)}
                     className={cn(
-                      'data-[selected=true]:bg-muted items-start gap-3 rounded-lg px-3 py-3 transition-colors',
+                      'data-[selected=true]:bg-muted items-start rounded-none px-3 py-3 transition-colors [&>svg:last-child]:hidden',
                       isAutoOption &&
                         cn(
                           AUTO_GROUP_FRAME_CLASS_NAME,
@@ -186,28 +192,59 @@ export function ApiKeyGroupCombobox({
                         shouldReduceMotion={shouldReduceMotion}
                       />
                     )}
-                    <Check
-                      aria-hidden='true'
-                      className={cn(
-                        'mt-0.5 size-4',
-                        value === option.value ? 'opacity-100' : 'opacity-0'
-                      )}
-                    />
                     <span className='min-w-0 flex-1'>
-                      <span className='text-foreground/75 block text-[13px] font-normal [overflow-wrap:anywhere] whitespace-normal'>
-                        {option.label}
+                      <span className='flex flex-wrap items-center gap-x-3 gap-y-1.5'>
+                        <span className='text-foreground min-w-0 text-[13px] font-medium [overflow-wrap:anywhere] whitespace-normal'>
+                          {option.label}
+                        </span>
+                        <span className='ml-auto flex max-w-full flex-wrap items-center justify-end gap-x-1.5 gap-y-1 text-xs tabular-nums'>
+                          <GroupRatioBadge
+                            ratio={option.ratio}
+                            isAuto={isAutoOption}
+                            shouldReduceMotion={shouldReduceMotion}
+                          />
+                          {comparison && (
+                            <>
+                              <span aria-hidden='true' className='text-border'>
+                                丨
+                              </span>
+                              <span className='text-muted-foreground whitespace-nowrap'>
+                                {t('Approx.')}{' '}
+                                <b className='text-foreground font-medium'>
+                                  {t('{{discount}}折', {
+                                    discount: (
+                                      comparison.groupPrice * 10
+                                    ).toFixed(1),
+                                    percent: (
+                                      comparison.groupPrice * 100
+                                    ).toFixed(0),
+                                  })}
+                                </b>
+                              </span>
+                              {Math.round(comparison.savingsPercent) > 0 && (
+                                <>
+                                  <span
+                                    aria-hidden='true'
+                                    className='text-border'
+                                  >
+                                    丨
+                                  </span>
+                                  <span className='font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400'>
+                                    {t('Group savings')}{' '}
+                                    {Math.round(comparison.savingsPercent)}%
+                                  </span>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </span>
                       </span>
-                      {option.desc && (
-                        <span className='text-muted-foreground block max-w-full text-[10px] leading-snug [overflow-wrap:anywhere] break-words whitespace-normal sm:text-xs'>
+                      {option.desc && option.desc !== option.label && (
+                        <span className='text-muted-foreground mt-1 block text-xs leading-relaxed [overflow-wrap:anywhere] whitespace-normal'>
                           {option.desc}
                         </span>
                       )}
                     </span>
-                    <GroupRatioBadge
-                      ratio={option.ratio}
-                      isAuto={isAutoOption}
-                      shouldReduceMotion={shouldReduceMotion}
-                    />
                   </CommandItem>
                 )
               })}

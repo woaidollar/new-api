@@ -7,6 +7,7 @@ import type { PluginLayout, PluginLayoutProps } from "@infinite-canvas/plugin-sd
 import { layouts, pages } from "@infinite-canvas/plugin-sdk/builtin";
 import type { RegisteredContribution, ScopeBinding } from "@infinite-canvas/plugin-sdk/runtime";
 import type { PluginScope } from "@infinite-canvas/plugin-sdk/scope";
+import { LocalAgentApproval } from "@workbench/components/agent/local-agent-connection";
 import { CanvasMcpBridge } from "@workbench/components/agent/canvas-mcp-bridge";
 import { AgentPanel } from "@workbench/components/agent/agent-panel";
 import { AppConfigModal } from "@workbench/components/layout/app-config-modal";
@@ -122,6 +123,7 @@ export default function UserLayout({ children }: { children: ReactNode }) {
             {createPortal(children, pageRoot)}
             <StorageNotice>{(noticeOpen) => <AppConfigModal noticeOpen={noticeOpen} />}</StorageNotice>
             <CanvasMcpBridge />
+            <LocalAgentApproval />
             <AgentPanel />
         </div>
     </NavigationCatalogContext.Provider>;

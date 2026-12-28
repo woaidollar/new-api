@@ -186,7 +186,7 @@ export function ApiKeysMutateDrawer({
     [groupsData, t, i18n.language, groupLabel]
   )
   const [vendorId, setVendorId] = useState<number | null>(null)
-  const pricing = usePricingData(open, false)
+  const pricing = usePricingData(open)
   const vendorOptions = useMemo(() => {
     if (!open) return []
     return getModelVendors(pricing.vendors, pricing.models).flatMap(
@@ -486,6 +486,8 @@ export function ApiKeysMutateDrawer({
                     <FormControl>
                       <ApiKeyGroupCombobox
                         options={visibleGroups}
+                        priceRate={pricing.priceRate}
+                        benchmarkRate={pricing.benchmarkUsdExchangeRate}
                         value={field.value}
                         onValueChange={(group) => {
                           field.onChange(group)

@@ -40,7 +40,7 @@ export function readCanvasNodes(state: CanvasSnapshot, ids: string[]) {
 }
 
 /** 白名单输出，不序列化图片编码、临时链接、脚本或原始错误。 */
-function compactNodes(nodes: CanvasNode[], allNodes: CanvasNode[], detail = false) {
+export function compactNodes(nodes: CanvasNode[], allNodes: CanvasNode[], detail = false) {
     const members = new Map<string, string[]>();
     for (const node of allNodes) {
         const groupId = node.metadata?.groupId as string | undefined;

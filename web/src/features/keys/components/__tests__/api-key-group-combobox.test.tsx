@@ -48,6 +48,8 @@ await i18n.use(initReactI18next).init({
       translation: {
         Auto: 'Auto',
         Ratio: 'Ratio',
+        '{{discount}}折': '{{percent}}%',
+        'Group savings': 'Save',
         'Search...': 'Search...',
         'No group found.': 'No group found.',
         'Select a group': 'Select a group',
@@ -74,6 +76,8 @@ function Harness(props: { initialValue: string }) {
     <I18nextProvider i18n={i18n}>
       <ApiKeyGroupCombobox
         options={options}
+        priceRate={1}
+        benchmarkRate={4}
         value={value}
         onValueChange={setValue}
       />
@@ -97,7 +101,7 @@ function getCommandItem(label: string): HTMLElement {
 }
 
 describe('API key group combobox Auto effect', () => {
-  test('uses the compact table capsules in the selected group and dropdown options', () => {
+  test('shows only the group name in the trigger and keeps ratio badges in the list', () => {
     setReducedMotion(false)
     render(<Harness initialValue='auto' />)
 
@@ -116,23 +120,9 @@ describe('API key group combobox Auto effect', () => {
       'auto-group-flow-border'
     )
 
-    const triggerRatio = within(trigger)
-      .getByText('Auto')
-      .closest('[data-slot="badge"]')
-    expect(triggerRatio).toHaveTextContent('Auto')
-    expect(triggerRatio).not.toHaveTextContent('Ratio')
-    expect(triggerRatio).not.toHaveTextContent('x')
-    expect(trigger).not.toHaveTextContent('自动')
-    expect(triggerRatio).toHaveClass(
-      'relative',
-      'overflow-visible',
-      'rounded-md',
-      'h-5',
-      'min-w-12'
-    )
-    expect(
-      triggerRatio?.querySelector('[data-auto-group-flow-border]')
-    ).toHaveClass('auto-group-flow-border-subtle')
+    expect(trigger).toHaveTextContent('auto')
+    expect(trigger.querySelector('[data-slot="badge"]')).toBeNull()
+    expect(trigger).not.toHaveTextContent('Global automatic routing')
 
     fireEvent.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
@@ -156,6 +146,9 @@ describe('API key group combobox Auto effect', () => {
 
     const defaultOption = getCommandItem('User group')
     expect(defaultOption).not.toHaveAttribute('data-auto-group-effect')
+    expect(defaultOption).toHaveTextContent('Approx. 25%')
+    expect(defaultOption).toHaveTextContent('Save 75%')
+    expect(autoOption).not.toHaveTextContent('Save')
     expect(defaultOption.querySelector('[data-auto-group-flow-border]')).toBe(
       null
     )
@@ -212,7 +205,7 @@ describe('API key group combobox Auto effect', () => {
     const trigger = getTrigger()
     expect(trigger).toHaveAttribute('data-auto-group-effect', 'trigger')
     expect(trigger.querySelector('[data-auto-group-flow-border]')).toBe(null)
-    expect(within(trigger).getByText('Auto')).toBeInTheDocument()
+    expect(trigger).toHaveTextContent('auto')
 
     fireEvent.click(trigger)
     const autoOption = getCommandItem('Global automatic routing')

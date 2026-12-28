@@ -1,6 +1,27 @@
 // Built-in interface messages. User-authored content is stored unchanged.
 // Use en-US spelling and plain international English. Prefer direct instructions and avoid idioms.
 export const canvasMessages: Record<string, readonly [string, string]> = {
+  "连接本地 Agent": ["Connect to a local Agent", "連線至本機 Agent"],
+  "在终端运行命令，保持终端开启，再回到这里连接。": ["Run this command in a local terminal. Keep it open and return here to connect.", "在終端機執行指令，保持終端機開啟，再回到這裡連線。"],
+  "复制命令": ["Copy command", "複製指令"],
+  "命令已复制": ["Command copied", "已複製指令"],
+  "请先打开一张画布。": ["Open a canvas first.", "請先開啟一張畫布。"],
+  "将终端中的 Local URL 和 Connect token 两行一起粘贴到令牌框，或分别填写。浏览器询问时请允许访问本机。": ["Paste both terminal lines (Local URL and Connect token) into the token field, or enter them separately. Allow local network access if prompted.", "將終端機中的 Local URL 和 Connect token 兩行一起貼到權杖欄位，或分別填寫。瀏覽器詢問時，請允許存取本機網路。"],
+  "本地地址": ["Local URL", "本機位址"],
+  "连接令牌": ["Connection token", "連線權杖"],
+  "隐藏令牌": ["Hide token", "隱藏權杖"],
+  "显示令牌": ["Show token", "顯示權杖"],
+  "连接后，助手可读取和编辑当前画布。删除和生成需要确认，离开画布会断开连接。": ["The assistant can read and edit this canvas. Deletion and generation require approval. Leaving the canvas disconnects the Agent.", "連線後，助手可讀取和編輯目前的畫布。刪除和生成前需經您確認，離開畫布即會中斷連線。"],
+  "在 AI 助手中启用 MCP": ["Enable MCP in your AI assistant", "在 AI 助手中啟用 MCP"],
+  "首次使用时，选择对应的命令注册画布工具，然后重启助手。已配置此 Agent 的用户可跳过。": ["Run the command for your assistant once to register the canvas tools, then restart the assistant. Skip this if already configured.", "首次使用時，請執行對應的指令以註冊畫布工具，再重新啟動助手。已設定此 Agent 即可略過。"],
+  "允许本地 Agent 操作画布？": ["Allow the local Agent to make changes?", "允許本機 Agent 操作畫布嗎？"],
+  "此次操作会删除节点或连线。": ["This will delete nodes or connections. ", "此操作將刪除節點或連線。"],
+  "此次操作将提交生成任务，可能扣除账号余额。": ["This will start generation and may use your account balance.", "此操作將提交生成工作，可能會扣除帳戶餘額。"],
+  "允许本次操作": ["Allow once", "允許這次操作"],
+  "连接失败，请检查终端中的地址、令牌和浏览器本地网络权限。": ["Connection failed. Check the URL and token in your terminal and allow local network access in your browser.", "連線失敗。請檢查終端機中的位址、權杖及瀏覽器的本機網路存取權限。"],
+  "端口上的服务不兼容。请关闭独立版画布，再运行上方的 Agent 命令。": ["Incompatible service on this port. Stop the standalone canvas and run the Agent command above.", "此連接埠的服務不相容。請關閉獨立版畫布，再執行上方的 Agent 指令。"],
+  "连接令牌无效，请复制终端中的 Connect token。": ["Invalid token. Copy the Connect token from the terminal.", "連線權杖無效，請複製終端機中的 Connect token。"],
+  "仅支持本机地址，例如 http://127.0.0.1:17371。": ["Use a loopback address such as http://127.0.0.1:17371.", "僅支援本機位址，例如 http://127.0.0.1:17371。"],
   "选择本站 API Key": ["Select an API key from your account", "選擇本站 API 金鑰"],
   "请在渠道设置中选择本站 API Key。": ["Select an API key from your account in Channel settings.", "請在渠道設定中選擇本站 API 金鑰。"],
   "选择本站 API Key 后会自动拉取模型列表。": ["Select an API key to load its models automatically.", "選擇本站 API 金鑰後會自動載入模型清單。"],
@@ -98,10 +119,6 @@ export const canvasMessages: Record<string, readonly [string, string]> = {
   "Agent配置": [
     "Agent settings",
     "Agent 設定"
-  ],
-  "Codex、Claude Code 等 AI 助手只能操作本地版画布。在本机终端运行以下命令，打开它显示的地址，再到该页面的「设置 → Agent配置」完成配置。": [
-    "AI assistants such as Codex and Claude Code can control canvases only in the local app. Run the command below in your terminal. Open the URL it displays and go to Settings → Agent settings to finish setup.",
-    "Codex、Claude Code 等 AI 助手只能操作本機版畫布。請在電腦的終端機執行下方指令，用瀏覽器開啟終端機顯示的網址，再到該頁面的「設定 → Agent 設定」完成設定。"
   ],
   "GPT-Image 0.015 元/张的多模型 API": [
     "Multi-model API with GPT-Image at ¥0.015 per image",
@@ -5298,10 +5315,6 @@ export const canvasMessages: Record<string, readonly [string, string]> = {
   "需要和上面命令启动后打印的地址一致。": [
     "Use the URL shown in your terminal after running the command above.",
     "請輸入執行上方指令後，終端機顯示的網址。"
-  ],
-  "需要本机安装 Node.js 22 或更高版本。本地版的作品保存在本机目录，与当前浏览器里的作品分开。": [
-    "You need Node.js 22 or later. The local app saves projects in a folder on your device. Projects saved in this browser remain separate.",
-    "請先在電腦上安裝 Node.js 22 或更新版本。本機版的作品會儲存在電腦的資料夾中，與這個瀏覽器裡的作品分開存放。"
   ],
   "需要本机安装 Node.js 22 或更高版本。源码开发时，也可使用启动终端输出的配置。": [
     "You need Node.js 22 or later. If you run the app from source, you can also use the configuration your terminal displays at startup.",
