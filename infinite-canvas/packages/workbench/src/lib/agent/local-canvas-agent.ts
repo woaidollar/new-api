@@ -64,7 +64,7 @@ function askApproval(generate: boolean, remove: boolean, signal: AbortSignal) {
     });
 }
 
-type Pair = { url: string; token: string; projectId?: string; clientId: string; thread: string; panelOpen?: boolean };
+type Pair = { url: string; token: string; projectId?: string; clientId: string; thread: string; model?: string; panelOpen?: boolean };
 const storageKey = () => "paxapi:local-agent:" + (canvasHost()?.userId ?? "standalone");
 let temporary: { key: string; pair: Pair } | undefined;
 function savePair(pair?: Pair) {
@@ -94,7 +94,7 @@ export async function connectLocalAgent(address: string, token: string, saved?: 
     const { signal } = controller;
     const projectId = context?.snapshot.projectId;
     const clientId = saved?.clientId ?? crypto.randomUUID();
-    const pair: Pair = { url, token, projectId, clientId, thread: saved?.thread ?? "", panelOpen: saved?.panelOpen };
+    const pair: Pair = { url, token, projectId, clientId, thread: saved?.thread ?? "", model: saved?.model, panelOpen: saved?.panelOpen };
     let codex: LocalCodex | undefined;
     const headers = { "x-canvas-agent-token": token };
     const options: RequestInit = { credentials: "omit", redirect: "error", referrerPolicy: "no-referrer", cache: "no-store", signal };
@@ -244,7 +244,13 @@ export async function connectLocalAgent(address: string, token: string, saved?: 
                         signal: AbortSignal.any([signal, AbortSignal.timeout(60000)]),
                     });
                     return response.json();
-                }, publish);
+                }, publish, pair.model);
+                codex.store.subscribe((state, previous) => {
+                    if (!signal.aborted && state.model !== previous.model) {
+                        pair.model = state.model;
+                        savePair(pair);
+                    }
+                });
                 useLocalAgent.setState({ status: "connected", codex });
                 const ui = useAgentStore.getState();
                 ui.setAgentState({ activeTab: "chat" });

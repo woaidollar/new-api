@@ -186,7 +186,7 @@
 .gateway-home h1 {
   margin: 22px 0 0;
   font-family: var(--home-font);
-  font-size: clamp(38px, 4.4vw, 72px);
+  font-size: clamp(40px, 4.4vw, 66px);
   font-weight: 300;
   line-height: 1.16;
   letter-spacing: -0.01em;
@@ -194,6 +194,14 @@
 }
 .gateway-home h1 span {
   color: #f4f5f7;
+}
+.gateway-home h1 .gateway-hero-tagline-cjk {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .gateway-home h1 .gateway-hero-tagline-cjk {
+    font-size: clamp(16px, 4.4vw, 24px);
+  }
 }
 .gateway-actions {
   display: flex;

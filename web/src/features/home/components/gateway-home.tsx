@@ -24,7 +24,7 @@ const HomeShowcase = lazy(() =>
 )
 
 export function GatewayHome(props: { isAuthenticated: boolean }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const heroRef = useRef<HTMLElement>(null)
   const showcaseRef = useRef<HTMLDivElement>(null)
   const [showcaseReady, setShowcaseReady] = useState(() =>
@@ -211,7 +211,7 @@ export function GatewayHome(props: { isAuthenticated: boolean }) {
             <h1>
               {t('One gateway.')}
               <br />
-              <span>{t('Connect to the world’s leading AI models.')}</span>
+              <span className={i18n.language.toLowerCase().startsWith('zh') ? 'gateway-hero-tagline-cjk' : undefined}>{t('Connect to the world’s leading AI models.')}</span>
             </h1>
             <div className='gateway-actions'>
               <Button

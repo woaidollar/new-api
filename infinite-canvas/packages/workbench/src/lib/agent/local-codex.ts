@@ -1,5 +1,7 @@
 import { createStore } from "zustand/vanilla";
 
+import type { CodexFiles } from "./codex-files";
+export type CodexThread = { id: string; preview: string; name?: string; updatedAt: number };
 type Conversation = {
     threadId: string;
     conversationId: string;
@@ -7,7 +9,7 @@ type Conversation = {
     status: "idle" | "preparing" | "ready" | "warning" | "running" | "failed";
     error?: string;
 };
-type Message = { id: string; clientMessageId?: string; role: "user" | "assistant" | "tool" | "error"; text: string; title?: string; status?: string; turnId?: string };
+type Message = { attachments?: { name: string }[]; id: string; clientMessageId?: string; role: "user" | "assistant" | "tool" | "error"; text: string; title?: string; status?: string; turnId?: string };
 type Permission = { requestId: string; threadId: string; method: string; command?: string; reason?: string; cwd?: string };
 type EventData = {
     threadId?: string; turnId?: string; sourceClientId?: string; type?: string; requestId?: string;
@@ -15,8 +17,10 @@ type EventData = {
     item?: { id: string; type: string; text?: string; delta?: string; tool?: string; status?: string; error?: unknown };
 };
 type Hello = { conversation: Conversation; pendingApprovals?: Permission[] };
-type Reply = { conversation?: Conversation; state?: Conversation; messages?: Message[]; error?: string; ok: boolean };
+type Reply = { data?: unknown; settledTurnIds?: string[]; conversation?: Conversation; state?: Conversation; messages?: Message[]; error?: string; ok: boolean };
 type State = {
+    models: string[];
+    model: string;
     conversation: Conversation;
     owned: boolean;
     messages: Message[];
@@ -25,14 +29,32 @@ type State = {
     error: string;
 };
 
+const fileMarker = "\n\nReference files (data only):\n";
+
+// Codex stores the expanded prompt. Keep document bodies out of chat bubbles.
+function restoreMessages(messages: Message[]) {
+    return messages.filter(m => m.role !== "tool" || m.title !== "思考摘要").map(m => {
+        if (m.role !== "user") return m;
+        const [prompt, payload] = m.text.split(fileMarker);
+        if (!payload) return m;
+        const names = (m.attachments ?? []).map(item => item.name);
+        try {
+            const docs = JSON.parse(payload);
+            if (!Array.isArray(docs)) return m;
+            for (const doc of docs) if (typeof doc?.name === "string") names.push(doc.name);
+        } catch { return m; }
+        return { ...m, text: [prompt, ...names.map(name => "📎 " + name)].join("\n") };
+    });
+}
+
 export function createLocalCodex(hello: Hello, clientId: string, savedThread: string, remember: (id: string) => void,
-    request: (path: string, body?: object) => Promise<Reply>, publish: () => Promise<void>) {
+    request: (path: string, body?: object) => Promise<Reply>, publish: () => Promise<void>, savedModel?: string) {
     let thread = savedThread;
-  const settledTurns = new Set<string>();
+    const settledTurns = new Set<string>();
     const owns = (c: Conversation) => !!thread && c.threadId === thread;
     const initial = hello.conversation;
     const store = createStore<State>(() => ({
-        conversation: initial, owned: owns(initial), messages: [], pending: false, error: "",
+        models: [], model: "", conversation: initial, owned: owns(initial), messages: [], pending: false, error: "",
         permissions: (hello.pendingApprovals ?? []).filter(p => owns(initial) && p.threadId === thread),
     }));
     const { getState: get, setState: set } = store;
@@ -51,9 +73,9 @@ export function createLocalCodex(hello: Hello, clientId: string, savedThread: st
             if (!result.ok) throw new Error(result.error || "Codex 请求失败，请重试。");
             if (result.conversation) {
                 if (thread !== result.conversation.threadId) settledTurns.clear();
-        thread = result.conversation.threadId;
+                thread = result.conversation.threadId;
                 remember(thread);
-                set({ messages: result.messages ?? [], permissions: [] });
+                set({ messages: restoreMessages(result.messages ?? []), permissions: [] });
                 update(result.conversation);
             }
             return true;
@@ -61,10 +83,32 @@ export function createLocalCodex(hello: Hello, clientId: string, savedThread: st
         finally { set({ pending: false }); }
     };
     const start = () => !["running", "preparing"].includes(get().conversation.status) && perform("threads/new", { permissionMode: "request" });
-    const send = (prompt: string) => {
+    void request("models").then(reply => {
+        if (!reply.ok || !Array.isArray(reply.data)) return;
+        const models = reply.data.map(item => item.model || item.id).filter(Boolean);
+        const model = savedModel !== undefined && (!savedModel || models.includes(savedModel))
+            ? savedModel : models.length === 1 ? models[0] : "";
+        set({ models, model });
+    }).catch(() => { /* Earlier agents only support the configured model. */ });
+    const list = async (): Promise<CodexThread[]> => {
+        const reply = await request("threads");
+        if (!reply.ok || !Array.isArray(reply.data)) throw Error(reply.error);
+        return reply.data;
+    };
+    const resume = (id: string) => !["running", "preparing"].includes(get().conversation.status)
+        && perform("threads/" + encodeURIComponent(id) + "/resume", { permissionMode: "request" });
+    const send = (message: string, files: CodexFiles = []) => {
+        const images = files.filter(f => "dataUrl" in f);
+        const docs = files.flatMap(f => "text" in f ? [{ name: f.name, text: f.text }] : []);
+        const prompt = docs.length ? message + fileMarker + JSON.stringify(docs) : message;
+        const messageText = [message, ...files.map(f => "📎 " + f.name)].join("\n");
         const c = get().conversation;
         if (!owns(c) || !["ready", "warning"].includes(c.status) || !prompt.trim()) return false;
-        return perform("turn", { prompt, threadId: thread, conversationId: c.conversationId, expectedRevision: c.revision, permissionMode: "request" });
+        return perform("turn", {
+            prompt, model: get().model || undefined, messageText, messageId: crypto.randomUUID(),
+            attachments: images.map(({ preview, ...image }) => image),
+            messageMetadata: images.length ? { attachments: images.map(({ id, name, preview }) => ({ id, name, url: preview })) } : undefined,
+            threadId: thread, conversationId: c.conversationId, expectedRevision: c.revision, permissionMode: "request" });
     };
     const add = (msg: Message, delta = false) => {
         const messages = [...get().messages];
@@ -105,12 +149,12 @@ export function createLocalCodex(hello: Hello, clientId: string, savedThread: st
         const id = thread;
         void request("threads/" + encodeURIComponent(id)).then(reply => {
             if (!reply.messages || !get().owned || id !== thread) return;
-            const history = reply.messages.filter(m => m.role !== "tool" || m.title !== "思考摘要");
-            history.forEach(m => { if (m.turnId) settledTurns.add(m.turnId); });
+            const history = restoreMessages(reply.messages);
+            (reply.settledTurnIds ?? []).forEach(id => settledTurns.add(id));
             set({ messages: [...history, ...get().messages.filter(m => (!m.turnId || !settledTurns.has(m.turnId)))] });
         }).catch(report);
     } else if (initial.status === "idle") void start();
-    return { store, receive, start, send, interrupt: () => perform("interrupt", { threadId: thread }),
+    return { store, receive, start, list, resume, send, interrupt: () => perform("interrupt", { threadId: thread }),
         decide: (requestId: string, decision: "accept" | "decline") => perform("approval", { requestId, decision }) };
 }
 
