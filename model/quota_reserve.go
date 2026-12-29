@@ -116,6 +116,7 @@ func persistUserQuotaDelta(id int, delta int) error {
 	if result.RowsAffected != 1 {
 		return gorm.ErrRecordNotFound
 	}
+	notifyDashboardWallet(id)
 	return nil
 }
 
@@ -144,6 +145,9 @@ func reserveUserQuotaDB(id int, quota int) (bool, error) {
 	result := DB.Model(&User{}).
 		Where("id = ? AND quota >= ?", id, quota).
 		Update("quota", gorm.Expr("quota - ?", quota))
+	if result.Error == nil && result.RowsAffected == 1 {
+		notifyDashboardWallet(id)
+	}
 	return result.RowsAffected == 1, result.Error
 }
 

@@ -1451,7 +1451,9 @@ func UpdateUserUsedQuota(id int, quota int) {
 	}
 	if err := DB.Model(&User{}).Where("id = ?", id).Update("used_quota", gorm.Expr("used_quota + ?", quota)).Error; err != nil {
 		common.SysLog(common.LogText("failed to update user used quota: %s", err.Error()))
+		return
 	}
+	notifyDashboardWallet(id)
 }
 
 func updateUserUsedQuotaAndRequestCount(id int, quota int, count int) {
@@ -1466,10 +1468,7 @@ func updateUserUsedQuotaAndRequestCount(id int, quota int, count int) {
 		return
 	}
 
-	//// 更新缓存
-	//if err := invalidateUserCache(id); err != nil {
-	//	common.SysError("failed to invalidate user cache: " + err.Error())
-	//}
+	notifyDashboardWallet(id)
 }
 
 func updateUserQuotaUsedQuotaAndRequestCount(id int, quota int, usedQuota int, requestCount int) {
@@ -1486,7 +1485,9 @@ func updateUserQuotaUsedQuotaAndRequestCount(id int, quota int, usedQuota int, r
 	).Error
 	if err != nil {
 		common.SysLog(common.LogText("failed to batch update user quota, used quota and request count: %s", err.Error()))
+		return
 	}
+	notifyDashboardWallet(id)
 }
 
 // GetUsernameById gets username from Redis first, falls back to DB if needed

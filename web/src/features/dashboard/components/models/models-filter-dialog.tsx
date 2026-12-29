@@ -156,7 +156,13 @@ export function ModelsFilter(props: ModelsFilterProps) {
     field: keyof DashboardFilters,
     value: Date | string | undefined
   ) => {
-    setFilters((prev) => ({ ...prev, [field]: value }))
+    setFilters((prev) => ({
+      ...prev,
+      [field]: value,
+      ...(field === 'start_timestamp' || field === 'end_timestamp'
+        ? { rollingDays: undefined }
+        : {}),
+    }))
     if (field === 'start_timestamp' || field === 'end_timestamp') {
       setSelectedRange(null)
     }
@@ -167,6 +173,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
 
     setFilters((prev) => ({
       ...prev,
+      rollingDays: days,
       start_timestamp: start,
       end_timestamp: end,
       time_granularity: granularityForRangeDays(days),
@@ -218,6 +225,7 @@ export function ModelsFilter(props: ModelsFilterProps) {
               const range = getRollingDateRange(days)
               props.onFilterChange({
                 ...props.currentFilters,
+                rollingDays: days,
                 start_timestamp: range.start,
                 end_timestamp: range.end,
                 time_granularity: granularityForRangeDays(days),

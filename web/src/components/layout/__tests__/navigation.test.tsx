@@ -123,7 +123,7 @@ it('loads the new navigation translations and switches between Chinese and Engli
   await i18n.init({ resources, lng: 'zh', fallbackLng: false })
   expect(keys.map((key) => i18n.t(key))).toEqual([
     '接入与调用',
-    '创作工作区',
+    '轻量创作区',
     '无限画布',
     '状态与监控',
     '账户与资金',

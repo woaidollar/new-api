@@ -11,7 +11,7 @@ import { ModelPicker } from "@workbench/components/model-picker";
 import { VideoSettingsPanel, videoResolutionLabel, videoSecondsLabel, videoSizeLabel } from "@workbench/components/video-settings-panel";
 import { audioFormatLabel, audioSpeedLabel, audioVoiceLabel } from "@workbench/lib/audio-generation";
 import { canvasThemes } from "@workbench/lib/canvas-theme";
-import { selectableModelsByCapability, useConfigStore, type AiConfig } from "@workbench/stores/use-config-store";
+import { resolveModelForCapability, selectableModelsByCapability, useConfigStore, type AiConfig } from "@workbench/stores/use-config-store";
 import { clampVideoSeconds, computeMediaSize, computeVideoSize } from "@workbench/lib/media-size";
 import { useThemeStore } from "@workbench/stores/use-theme-store";
 import type { CreateAgentItem } from "@workbench/services/create/agent-logs";
@@ -99,6 +99,7 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
     if (!kind) return null;
     const meta = kindMeta[kind];
     const panelConfig = { ...config, ...values };
+    const model = resolveModelForCapability(config, values[meta.modelKey], kind);
     const prompt = readPrompt(item.input);
     // 有生成记录时以记录状态为准，避免旧会话快照把已生成的卡片显示成「失败」或一直「生成中」。
     const displayStatus = log ? (log.status === "success" ? "done" : log.status === "failed" || log.status === "interrupted" ? "failed" : "generating") : item.status;
@@ -134,8 +135,11 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
                 </div> : null}
                 {compact ? (item.status === "rejected" ? <p className="text-xs text-muted-foreground">{canvasTranslate("已拒绝这张生成卡片，等 Agent 调整后续操作。")}</p> : null) : <>
                 <div className="flex flex-wrap items-center gap-2">
-                    <ModelPicker config={config} value={panelConfig[meta.modelKey]} capability={meta.capability} className="max-w-[220px]"
-                        onChange={(model) => update(meta.modelKey, model)} onMissingConfig={() => openConfigDialog(true, "builtin:channels")} />
+                    <ModelPicker config={config} value={model} capability={meta.capability} className="max-w-[220px]"
+                        onChange={(selected) => {
+                            useConfigStore.getState().updateConfig(meta.modelKey, selected);
+                            update(meta.modelKey, selected);
+                        }} onMissingConfig={() => openConfigDialog(true, "builtin:channels")} />
                     <Popover>
                         <PopoverTrigger asChild>
                             <Button type="button" variant="outline" className="h-8 min-w-0 rounded-full px-3 font-normal">
@@ -155,7 +159,7 @@ export function CreateAgentGenerationCard({ item, config, log, actions, onConfir
                         <Button type="button" size="sm" disabled={disabled || !prompt} aria-busy={disabled} onClick={async () => {
                             if (busy) return;
                             setBusy(true);
-                            try { await onConfirm(values); } finally { setBusy(false); }
+                            try { await onConfirm({ ...values, [meta.modelKey]: model }); } finally { setBusy(false); }
                         }}>
                             {disabled ? <LoaderCircle className="size-4 animate-spin" /> : null}
                             {item.status === "generating" ? canvasTranslate("生成中…") : canvasTranslate("确认生成")}

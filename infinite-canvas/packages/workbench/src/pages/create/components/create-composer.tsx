@@ -156,7 +156,7 @@ export function CreateComposer({ type, onTypeChange, prompt, onPromptChange, ref
                     </LayoutGroup>
                     <ModelPicker
                         config={config}
-                        value={type === "agent" ? config.textModel : config[modelKey] || config.model}
+                        value={config[modelKey]}
                         capability={type === "agent" ? "text" : type}
                         onChange={(model) => updateConfig(modelKey, model)}
                         className="min-w-0 flex-1 sm:max-w-[220px] sm:min-w-[9rem] sm:flex-none"

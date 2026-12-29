@@ -16,7 +16,6 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useQuery } from '@tanstack/react-query'
 import {
   Activity,
   Bell,
@@ -34,14 +33,12 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CheckinCalendarCard } from '@/features/profile/components/checkin-calendar-card'
 import { formatNumber, formatQuota } from '@/lib/format'
 import { ROLE } from '@/lib/roles'
-import { requireServerSuccess } from '@/lib/server-error-message'
-import { computeTimeRange } from '@/lib/time'
 import { useAuthStore } from '@/stores/auth-store'
 
-import { getUserQuotaDates } from '../../api'
 import { USAGE_COLORS } from '../../constants'
+import { useDashboardEvents } from '../../hooks/use-dashboard-events'
+import { useLiveUsage } from '../../hooks/use-live-usage'
 import { useDashboardContentVisibility } from '../../hooks/use-status-data'
-import { buildQueryParams, getDefaultDays } from '../../lib/filters'
 import type {
   DashboardChartPreferences,
   DashboardFilters,
@@ -83,27 +80,9 @@ export function OverviewDashboard({
   const visible = useDashboardContentVisibility()
   const user = useAuthStore((state) => state.auth.user)
   const isAdmin = (user?.role ?? 0) >= ROLE.ADMIN
-  const params = useMemo(
-    () =>
-      buildQueryParams(
-        computeTimeRange(
-          getDefaultDays(filters.time_granularity),
-          filters.start_timestamp,
-          filters.end_timestamp
-        ),
-        filters
-      ),
-    [filters]
-  )
-  const usage = useQuery({
-    queryKey: ['dashboard', 'usage', user?.id, isAdmin, params],
-    queryFn: async () =>
-      requireServerSuccess(await getUserQuotaDates(params, isAdmin)).data ?? [],
-    enabled: !!user,
-    staleTime: 60000,
-    retry: false,
-  })
-  const rows = usage.data ?? emptyRows
+  const ready = useDashboardEvents(user?.id)
+  const usage = useLiveUsage(ready ? user?.id : undefined, filters, isAdmin)
+  const rows = usage.data?.rows ?? emptyRows
   const ranking = useMemo(() => {
     const totals = new Map<string, number>()
     for (const row of rows) {
@@ -163,7 +142,7 @@ export function OverviewDashboard({
                     )}
                   />
                 </div>
-                <SummaryCards />
+                <SummaryCards ready={ready} />
               </header>
             </div>
             <div className='flex min-w-0 flex-col gap-3 sm:gap-5'>
@@ -175,7 +154,7 @@ export function OverviewDashboard({
                 data={rows}
                 ranking={ranking}
                 preferences={preferences}
-                minutes={(params.end_timestamp - params.start_timestamp) / 60}
+                minutes={usage.data?.minutes ?? 0}
                 granularity={
                   filters.time_granularity ?? preferences.defaultTimeGranularity
                 }
@@ -184,7 +163,7 @@ export function OverviewDashboard({
                 }
                 onClearFilters={hasFilters ? onReset : undefined}
                 loading={usage.isPending}
-                error={usage.isError}
+                error={usage.isError && !usage.data}
                 onRetry={() => void usage.refetch()}
               />
               {isAdmin && <PerformanceHealthPanel />}
@@ -198,7 +177,7 @@ export function OverviewDashboard({
                   filtered={hasFilters}
                   ranking={ranking}
                   loading={usage.isPending}
-                  error={usage.isError}
+                  error={usage.isError && !usage.data}
                 />
                 <DashboardLinks visible={visible} />
               </div>

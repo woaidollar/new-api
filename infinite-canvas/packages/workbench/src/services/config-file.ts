@@ -5,7 +5,7 @@ import saveAs from "file-saver";
 
 import { callScriptsSaved, updateCallScripts, useCallScriptStore } from "@workbench/stores/use-call-script-store";
 import type { CallScript } from "@infinite-canvas/shared/models";
-import { siteApiOnly, updateChannels, channelWrites, useConfigStore, type AiConfig } from "@workbench/stores/use-config-store";
+import { siteApiOnly, updateChannels, channelWrites, useConfigStore, withChannels, type AiConfig } from "@workbench/stores/use-config-store";
 import { workspaceConfigWrites, saveWorkspaceConfig } from "@workbench/stores/use-workspace-config-store";
 import { usePromptSourceStore, type PromptSourceSchedule } from "@workbench/stores/use-prompt-source-store";
 import type { PromptSource } from "@workbench/services/api/prompt-source-presets";
@@ -62,6 +62,6 @@ export async function importAppConfig(file: File) {
     }) })));
     await channelWrites.flush();
     await saveWorkspaceConfig(workspace.data);
-    useConfigStore.setState({ config: { ...config, channels: useConfigStore.getState().config.channels } });
+    useConfigStore.setState((state) => ({ config: withChannels(config, state.config.channels) }));
     usePromptSourceStore.getState().saveConfig(data.promptSources);
 }

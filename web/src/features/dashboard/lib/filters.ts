@@ -146,6 +146,7 @@ export function buildDefaultDashboardFilters(
   const { start, end } = getRollingDateRange(preferences.defaultTimeRangeDays)
   return {
     ...EMPTY_DASHBOARD_FILTERS,
+    rollingDays: preferences.defaultTimeRangeDays,
     start_timestamp: start,
     end_timestamp: end,
     time_granularity: preferences.defaultTimeGranularity,

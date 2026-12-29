@@ -55,6 +55,9 @@ func UpdateQuotaData() {
 var CacheQuotaData = make(map[string]*QuotaData)
 var CacheQuotaDataLock = sync.Mutex{}
 
+// Only pointers into CacheQuotaData, reset with the cache on each flush.
+var pendingByUser = make(map[int][]*QuotaData)
+
 func logQuotaDataCache(quotaData *QuotaData) {
 	key := fmt.Sprintf("%d\x00%s\x00%s\x00%d\x00%s\x00%d\x00%d\x00%s",
 		quotaData.UserID,
@@ -77,6 +80,8 @@ func logQuotaDataCache(quotaData *QuotaData) {
 		cachedQuotaData.CacheReadTokens += quotaData.CacheReadTokens
 		cachedQuotaData.CacheCreationTokens += quotaData.CacheCreationTokens
 		quotaData = cachedQuotaData
+	} else {
+		pendingByUser[quotaData.UserID] = append(pendingByUser[quotaData.UserID], quotaData)
 	}
 	CacheQuotaData[key] = quotaData
 }
@@ -101,8 +106,9 @@ func LogQuotaData(params QuotaDataLogParams) {
 	}
 
 	CacheQuotaDataLock.Lock()
-	defer CacheQuotaDataLock.Unlock()
 	logQuotaDataCache(quotaData)
+	CacheQuotaDataLock.Unlock()
+	notifyDashboardUsage(params.UserID)
 }
 
 func SaveQuotaDataCache() {
@@ -129,6 +135,10 @@ func SaveQuotaDataCache() {
 		}
 	}
 	CacheQuotaData = make(map[string]*QuotaData)
+	pendingByUser = make(map[int][]*QuotaData)
+	if size > 0 {
+		dashboardRevision = common.GetUUID()
+	}
 	common.SysLog(common.LogText("saved dashboard data, %d records", size))
 }
 
@@ -190,4 +200,95 @@ func GetAllQuotaDates(startTime int64, endTime int64, username string) (quotaDat
 	//err = DB.Table("quota_data").Where("created_at >= ? and created_at <= ?", startTime, endTime).Find(&quotaDatas).Error
 	err = DB.Table("quota_data").Select("model_name, sum(count) as count, sum(quota) as quota, sum(token_used) as token_used, sum(cache_read_tokens) as cache_read_tokens, sum(cache_creation_tokens) as cache_creation_tokens, created_at").Where("created_at >= ? and created_at <= ?", startTime, endTime).Group("model_name, created_at").Find(&quotaDatas).Error
 	return quotaDatas, err
+}
+
+// Protected by CacheQuotaDataLock. Rotating on flush makes the persisted
+// rows and in-memory rows one snapshot, without holding the log lock over SQL.
+var dashboardRevision = common.GetUUID()
+
+type DashboardWallet struct {
+	ID        int `json:"id"`
+	Quota     int `json:"quota"`
+	UsedQuota int `json:"used_quota"`
+}
+
+func GetDashboardWallet(userID int) (*DashboardWallet, error) {
+	var wallet DashboardWallet
+	err := DB.Model(&User{}).Select("id", "quota", "used_quota").
+		Where("id = ?", userID).Take(&wallet).Error
+	return &wallet, err
+}
+
+type DashboardUsage struct {
+	Revision string       `json:"revision"`
+	Stored   []*QuotaData `json:"stored"`
+	Pending  []*QuotaData `json:"pending"`
+}
+
+func GetDashboardUsage(userID int, username string, start, end int64, previous string) (*DashboardUsage, error) {
+	for {
+		CacheQuotaDataLock.Lock()
+		revision := dashboardRevision
+		CacheQuotaDataLock.Unlock()
+
+		snapshot := &DashboardUsage{Revision: revision}
+		if previous != revision {
+			var err error
+			if userID > 0 {
+				snapshot.Stored, err = GetQuotaDataByUserId(userID, start, end)
+			} else {
+				snapshot.Stored, err = GetAllQuotaDates(start, end, username)
+			}
+			if err != nil {
+				return nil, err
+			}
+		}
+
+		CacheQuotaDataLock.Lock()
+		if revision != dashboardRevision {
+			CacheQuotaDataLock.Unlock()
+			continue
+		}
+		snapshot.Pending = pendingDashboardRows(userID, username, start, end)
+		CacheQuotaDataLock.Unlock()
+		return snapshot, nil
+	}
+}
+
+// Caller holds CacheQuotaDataLock. Copy only the dimensions exposed by the
+// usage chart, never the token, channel or node identifiers in the cache.
+func pendingDashboardRows(userID int, username string, start, end int64) []*QuotaData {
+	type bucket struct {
+		model string
+		hour  int64
+	}
+	totals := make(map[bucket]*QuotaData)
+	rows := make([]*QuotaData, 0)
+	add := func(row *QuotaData) {
+		if row.CreatedAt < start || row.CreatedAt > end || (username != "" && row.Username != username) {
+			return
+		}
+		key := bucket{row.ModelName, row.CreatedAt}
+		total := totals[key]
+		if total == nil {
+			total = &QuotaData{ModelName: key.model, CreatedAt: key.hour}
+			totals[key] = total
+			rows = append(rows, total)
+		}
+		total.Count += row.Count
+		total.Quota += row.Quota
+		total.TokenUsed += row.TokenUsed
+		total.CacheReadTokens += row.CacheReadTokens
+		total.CacheCreationTokens += row.CacheCreationTokens
+	}
+	if userID > 0 {
+		for _, row := range pendingByUser[userID] {
+			add(row)
+		}
+	} else {
+		for _, row := range CacheQuotaData {
+			add(row)
+		}
+	}
+	return rows
 }

@@ -148,15 +148,14 @@ export function modelCapabilityOf(config: AiConfig, value: string): ModelCapabil
 }
 
 export function resolveModelForCapability(config: AiConfig, currentModel: string | undefined, capability: ModelCapability) {
-    const defaultModel = capability === "image" ? config.imageModel : capability === "video" ? config.videoModel : capability === "audio" ? config.audioModel : config.textModel;
-    for (const model of [currentModel, defaultModel]) {
-        if (!model) continue;
-        const configuredCapability = modelCapabilityOf(config, model);
-        // Keep unavailable selections visible so the readiness check blocks the
-        // request. Only a known capability switch may choose another model.
-        if (!configuredCapability || configuredCapability === capability) return model;
+    // 保留节点自己的选择，其次使用同类型偏好，失效时按下拉列表顺序选择。
+    const modelKey = `${capability}Model` as const;
+    for (const value of [currentModel, config[modelKey]]) {
+        if (!value) continue;
+        const model = normalizeModelOptionValue(value, config.channels);
+        if (modelCapabilityOf(config, model) === capability) return model;
     }
-    return "";
+    return selectableModelsByCapability(config, capability)[0] ?? "";
 }
 
 export function selectableModelsByCapability(config: AiConfig, capability?: ModelCapability) {
@@ -353,7 +352,7 @@ export function updateChannels(value: ModelChannel[]) {
     return channelWrites.save(value);
 }
 
-function withChannels(config: AiConfig, channels: ModelChannel[]): AiConfig {
+export function withChannels(config: AiConfig, channels: ModelChannel[]): AiConfig {
     const next: AiConfig = {
         ...config,
         channels,
@@ -362,16 +361,10 @@ function withChannels(config: AiConfig, channels: ModelChannel[]): AiConfig {
     return {
         ...next,
         generationOptions: normalizeGenerationOptions(config.generationOptions),
-        imageModel: pickDefaultModel(next, "image", config.imageModel),
-        videoModel: pickDefaultModel(next, "video", config.videoModel),
-        textModel: pickDefaultModel(next, "text", config.textModel),
-        audioModel: pickDefaultModel(next, "audio", config.audioModel),
+        imageModel: resolveModelForCapability(next, undefined, "image"),
+        videoModel: resolveModelForCapability(next, undefined, "video"),
+        textModel: resolveModelForCapability(next, undefined, "text"),
+        audioModel: resolveModelForCapability(next, undefined, "audio"),
     };
-}
-
-function pickDefaultModel(config: AiConfig, capability: ModelCapability, current: string) {
-    const options = selectableModelsByCapability(config, capability);
-    const normalized = normalizeModelOptionValue(current, config.channels);
-    return current ? normalized : options[0] || "";
 }
 

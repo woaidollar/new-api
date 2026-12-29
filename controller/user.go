@@ -486,6 +486,16 @@ func GetAffCode(c *gin.Context) {
 
 func GetSelf(c *gin.Context) {
 	id := c.GetInt("id")
+	if c.Query("wallet_only") == "1" {
+		wallet, err := model.GetDashboardWallet(id)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		c.Header("Cache-Control", "private, no-store")
+		common.ApiSuccess(c, wallet)
+		return
+	}
 	userRole := c.GetInt("role")
 	user, err := model.GetSelfUserById(id)
 	if err != nil {

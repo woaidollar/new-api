@@ -22,10 +22,10 @@ import { ArrowRight } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getUserQuotaDates } from '@/features/dashboard/api'
+import { useLiveUsage } from '@/features/dashboard/hooks/use-live-usage'
+import { api } from '@/lib/api'
 import { formatNumber, formatQuota } from '@/lib/format'
 import { requireServerSuccess } from '@/lib/server-error-message'
-import { computeTimeRange } from '@/lib/time'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/auth-store'
 
@@ -39,42 +39,45 @@ function getRunwayDays(
   return days
 }
 
-export function SummaryCards() {
+export function SummaryCards({ ready }: { ready: boolean }) {
   const { t } = useTranslation()
   const user = useAuthStore((state) => state.auth.user)
 
-  const summaryTimeRange = useMemo(() => computeTimeRange(1), [])
-  const remainQuota = Number(user?.quota ?? 0)
-  const usedQuota = Number(user?.used_quota ?? 0)
+  const walletQuery = useQuery({
+    queryKey: ['dashboard', 'live', user?.id, 'wallet'],
+    queryFn: async ({ signal }) => {
+      const response = await api.get<{
+        success: boolean
+        data: { id: number; quota: number; used_quota: number }
+      }>('/api/user/self', {
+        params: { wallet_only: 1 },
+        signal,
+        disableDuplicate: true,
+      })
+      const wallet = requireServerSuccess(response.data).data
+      if (wallet.id !== user?.id) throw new Error('Invalid dashboard user')
+      return { quota: wallet.quota, used_quota: wallet.used_quota }
+    },
+    enabled: ready && !!user,
+    retry: false,
+  })
+  const remainQuota = Number(walletQuery.data?.quota ?? user?.quota ?? 0)
+  const usedQuota = Number(
+    walletQuery.data?.used_quota ?? user?.used_quota ?? 0
+  )
 
-  const recentUsageQuery = useQuery({
-    queryKey: [
-      'dashboard',
-      'overview',
-      'personal-usage-24h',
-      user?.id,
-      summaryTimeRange.start_timestamp,
-      summaryTimeRange.end_timestamp,
-    ],
-    queryFn: async () =>
-      requireServerSuccess(
-        await getUserQuotaDates({
-          start_timestamp: summaryTimeRange.start_timestamp,
-          end_timestamp: summaryTimeRange.end_timestamp,
-          default_time: 'hour',
-        })
-      ),
-    enabled: !!user,
-    staleTime: 60 * 1000,
+  const recentUsageQuery = useLiveUsage(ready ? user?.id : undefined, {
+    rollingDays: 1,
+    time_granularity: 'hour',
   })
 
   const recentUsage = useMemo(
     () =>
-      (recentUsageQuery.data?.data ?? []).reduce(
+      (recentUsageQuery.data?.rows ?? []).reduce(
         (total, item) => total + (Number(item.quota) || 0),
         0
       ),
-    [recentUsageQuery.data?.data]
+    [recentUsageQuery.data?.rows]
   )
 
   const runwayDays = getRunwayDays(remainQuota, recentUsage)
@@ -94,7 +97,7 @@ export function SummaryCards() {
     runwayDisplay = t('No recent usage')
   }
 
-  const usageAvailable = recentUsageQuery.isSuccess
+  const usageAvailable = !!recentUsageQuery.data
   return (
     <section className='@container/wallet col-start-2 row-start-1 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-1.5 border-s border-blue-100 bg-linear-to-br from-blue-50/40 to-blue-100/65 p-2.5 @[40rem]/main:gap-2 @[40rem]/main:px-4 @[40rem]/main:py-3 @[50rem]/main:gap-4 @[50rem]/main:px-5 dark:border-blue-900/60 dark:from-blue-950/20 dark:to-blue-900/30'>
       <div className='col-span-full flex items-center justify-between gap-1 @max-[14rem]/wallet:contents'>
